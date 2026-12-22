@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ольха — современная русская кухня в Москве</title>
+<meta name="description" content="«Ольха» — ресторан современной русской кухни в центре Москвы. Сезонное меню, открытый огонь, вино и доставка по городу.">
+<meta name="theme-color" content="#14251b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2314251b'/%3E%3Cpath d='M32 13c-9 5.6-13 13.2-10.6 24 10.8 1.7 19-3.8 21.4-15.2-5.7.9-10.3 3.4-13.8 7.8 1.1-6 4.1-10.7 8.4-14.8-6.1 1.4-10.4 4.8-12.8 9.4-.2-4.9 2.2-9.1 7.4-11.2Z' fill='%23f4efe5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f4efe5;
+  --cream-2:#ebe4d5;
+  --white:#fffdf8;
+  --ink:#1c241d;
+  --muted:#6d7569;
+  --green:#20372a;
+  --green-deep:#14251b;
+  --sage:#8d9d80;
+  --terra:#c46a4e;
+  --gold:#c7a46b;
+  --line:rgba(28,36,29,.14);
+  --line-light:rgba(244,239,229,.18);
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --sans:'Manrope',Arial,sans-serif;
+  --shadow:0 24px 60px rgba(28,36,29,.12);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:300;opacity:.026;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+body.no-scroll{overflow:hidden}
+::selection{background:var(--terra);color:#fff}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button,input,select,textarea{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--terra);outline-offset:3px}
+[hidden]{display:none!important}
+.container{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+section{scroll-margin-top:96px}
+.section{padding:112px 0}
+.eyebrow{display:flex;align-items:center;gap:12px;margin:0;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--terra)}
+.eyebrow::before{content:'';width:34px;height:1px;background:currentColor;opacity:.65}
+.eyebrow.light{color:var(--gold)}
+.display{font-family:var(--serif);font-size:clamp(44px,5.2vw,70px);font-weight:500;line-height:.96;letter-spacing:-.035em;margin:16px 0 0}
+.display em{font-weight:400;font-style:italic;color:var(--terra)}
+.display.light{color:var(--cream)}
+.display.light em{color:var(--gold)}
+.lead{font-size:15px;line-height:1.75;color:var(--muted);margin:20px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:15px 25px;border:1px solid transparent;border-radius:999px;background:none;font-size:11px;font-weight:700;line-height:1;letter-spacing:.1em;text-transform:uppercase;transition:transform .25s,background .25s,color .25s,border-color .25s,box-shadow .25s;white-space:nowrap}
+.btn svg{width:16px;height:16px;flex-shrink:0;transition:transform .25s}
+.btn:hover svg{transform:translate(3px,-3px)}
+.btn-primary{background:var(--green);color:var(--cream)}
+.btn-primary:hover{background:var(--green-deep);transform:translateY(-2px);box-shadow:0 14px 28px rgba(31,55,42,.22)}
+.btn-outline{border-color:var(--line);color:var(--ink)}
+.btn-outline:hover{background:var(--white);border-color:var(--green);transform:translateY(-2px)}
+.btn-light{background:var(--cream);color:var(--green-deep)}
+.btn-light:hover{background:#fff;transform:translateY(-2px);box-shadow:0 14px 28px rgba(0,0,0,.16)}
+.btn-sm{min-height:44px;padding:12px 19px;font-size:10px}
+.btn.full{width:100%}
+.link-arrow{display:inline-flex;align-items:center;gap:9px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid rgba(28,36,29,.28);padding-bottom:5px;transition:color .2s,border-color .2s}
+.link-arrow svg{width:14px;height:14px;transition:transform .25s}
+.link-arrow:hover{color:var(--terra);border-color:var(--terra)}
+.link-arrow:hover svg{transform:translate(3px,-3px)}
+.icon-btn{width:48px;height:48px;border:1px solid var(--line);border-radius:50%;background:transparent;display:grid;place-items:center;transition:background .25s,color .25s,border-color .25s,transform .25s}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn:hover{background:var(--green);color:var(--cream);border-color:var(--green);transform:translateY(-2px)}
+.announcement{position:relative;z-index:60;background:var(--green-deep);color:var(--cream);font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase}
+.announcement-inner{position:relative;display:flex;align-items:center;justify-content:center;gap:16px;min-height:40px;padding:8px 48px;text-align:center}
+.announcement a{color:var(--gold);border-bottom:1px solid rgba(199,164,107,.55);padding-bottom:1px}
+.announcement a:hover{color:#fff;border-color:#fff}
+.announcement-dot{width:3px;height:3px;border-radius:50%;background:var(--gold);opacity:.7}
+.announcement-close{position:absolute;right:18px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:rgba(244,239,229,.7);font-size:20px;line-height:1;display:grid;place-items:center}
+.announcement-close:hover{background:rgba(255,255,255,.1);color:#fff}
+.site-header{position:sticky;top:0;z-index:50;background:rgba(244,239,229,.84);border-bottom:1px solid transparent;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:background .3s,border-color .3s,box-shadow .3s}
+.site-header.is-scrolled{background:rgba(244,239,229,.96);border-color:var(--line);box-shadow:0 12px 30px rgba(28,36,29,.05)}
+.header-inner{height:82px;display:flex;align-items:center;justify-content:space-between;gap:26px}
+.logo{display:flex;align-items:center;gap:11px;flex-shrink:0}
+.logo-mark{width:42px;height:42px;border-radius:50%;background:var(--green);color:var(--cream);display:grid;place-items:center;flex-shrink:0}
+.logo-mark svg{width:25px;height:25px}
+.logo-name{display:block;font-family:var(--serif);font-size:27px;font-weight:600;line-height:.9;letter-spacing:.01em}
+.logo-sub{display:block;margin-top:4px;font-size:7px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--muted)}
+.main-nav{display:flex;align-items:center;gap:27px}
+.main-nav a{position:relative;padding:9px 0;font-size:12px;font-weight:600;white-space:nowrap}
+.main-nav a::after{content:'';position:absolute;left:0;right:0;bottom:3px;height:1px;background:var(--terra);transform:scaleX(0);transform-origin:right;transition:transform .3s}
+.main-nav a:hover::after{transform:scaleX(1);transform-origin:left}
+.header-actions{display:flex;align-items:center;gap:9px}
+.header-phone{display:flex;align-items:center;gap:6px;margin-right:3px;font-size:11px;font-weight:700;white-space:nowrap}
+.header-phone svg{width:14px;height:14px;color:var(--terra)}
+.cart-btn{position:relative;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:transparent;display:grid;place-items:center;transition:background .25s,color .25s,border-color .25s}
+.cart-btn svg{width:18px;height:18px}
+.cart-btn:hover{background:var(--green);color:var(--cream);border-color:var(--green)}
+.cart-count{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--terra);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;transition:opacity .2s,transform .2s}
+.cart-count.is-empty{opacity:0;transform:scale(.55)}
+.cart-btn.bump{animation:bump .45s}
+@keyframes bump{0%,100%{transform:scale(1)}45%{transform:scale(1.13)}}
+.burger{display:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:transparent;position:relative;flex-shrink:0}
+.burger span{position:absolute;left:12px;right:12px;height:1.5px;background:var(--ink);border-radius:2px;transition:transform .3s,opacity .3s,top .3s}
+.burger span:nth-child(1){top:16px}
+.burger span:nth-child(2){top:21px}
+.burger span:nth-child(3){top:26px}
+.burger.is-open span:nth-child(1){top:21px;transform:rotate(45deg)}
+.burger.is-open span:nth-child(2){opacity:0}
+.burger.is-open span:nth-child(3){top:21px;transform:rotate(-45deg)}
+.mobile-menu{position:fixed;inset:0;z-index:45;padding:118px 24px 40px;background:var(--cream);overflow-y:auto;opacity:0;visibility:hidden;transform:translateY(-12px);transition:opacity .3s,visibility .3s,transform .3s}
+.mobile-menu.is-open{opacity:1;visibility:visible;transform:none}
+.mobile-nav{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line)}
+.mobile-nav a{padding:18px 0;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:38px;font-weight:500;line-height:1;display:flex;align-items:center;justify-content:space-between}
+.mobile-nav a span{font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--terra)}
+.mobile-contact{margin-top:30px;display:grid;gap:12px;font-size:12px;color:var(--muted)}
+.mobile-contact a{font-weight:700;color:var(--ink)}
+.mobile-contact .btn{margin-top:8px;width:100%}
+.hero{position:relative;padding:64px 0 82px;overflow:hidden}
+.hero::before{content:'';position:absolute;width:760px;height:760px;right:-270px;top:-260px;border-radius:50%;background:radial-gradient(circle,rgba(141,157,128,.18),rgba(244,239,229,0) 68%);pointer-events:none}
+.hero::after{content:'';position:absolute;width:320px;height:320px;left:-180px;bottom:40px;border-radius:50%;border:1px solid rgba(31,55,42,.08);pointer-events:none}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.08fr .92fr;gap:58px;align-items:center;min-height:calc(100vh - 230px)}
+.hero-copy h1{font-family:var(--serif);font-size:clamp(54px,5.8vw,84px);font-weight:500;line-height:.88;letter-spacing:-.045em;margin:22px 0 25px}
+.hero-copy h1 em{font-weight:400;font-style:italic;color:var(--terra)}
+.hero-lead{max-width:510px;margin:0 0 31px;font-size:15px;line-height:1.72;color:var(--muted)}
+.hero-actions{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.hero-meta{display:flex;gap:32px;max-width:530px;margin-top:42px;padding-top:23px;border-top:1px solid var(--line)}
+.hero-meta strong{display:block;font-family:var(--serif);font-size:30px;font-weight:600;line-height:1;letter-spacing:-.02em}
+.hero-meta span{display:block;margin-top:5px;font-size:9px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.hero-visual{position:relative;justify-self:end;width:min(100%,510px);padding:16px 16px 0 0}
+.hero-visual::before{content:'';position:absolute;inset:0 0 18px 18px;border:1px solid rgba(31,55,42,.24);border-radius:270px 270px 26px 26px;pointer-events:none}
+.hero-frame{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:270px 270px 26px 26px;background:linear-gradient(145deg,#d8c7aa,#7f8d77);box-shadow:0 30px 70px rgba(28,36,29,.17)}
+.hero-frame img{width:100%;height:100%;object-fit:cover;object-position:center 34%;transition:transform 1.2s}
+.hero-frame:hover img{transform:scale(1.035)}
+.hero-frame::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,37,27,0) 52%,rgba(20,37,27,.34));pointer-events:none}
+.hero-stamp{position:absolute;z-index:3;left:-34px;top:44px;width:106px;height:106px;border-radius:50%;background:var(--cream);box-shadow:0 12px 30px rgba(28,36,29,.14);display:grid;place-items:center}
+.hero-stamp svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 24s linear infinite}
+.hero-stamp svg text{fill:var(--green);font-family:var(--sans);font-size:8px;font-weight:700;letter-spacing:.2em}
+.hero-stamp .stamp-center{position:relative;font-family:var(--serif);font-size:37px;font-weight:600;line-height:1;color:var(--green)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero-card{position:absolute;z-index:4;left:-36px;bottom:46px;width:264px;padding:16px 18px;border:1px solid var(--line);border-radius:17px;background:rgba(255,253,248,.95);box-shadow:0 20px 40px rgba(28,36,29,.13);backdrop-filter:blur(8px)}
+.hero-card .stars{display:flex;align-items:center;gap:7px;color:var(--gold);font-size:12px;letter-spacing:2px}
+.hero-card .stars span{font-family:var(--sans);font-size:10px;font-weight:800;letter-spacing:0;color:var(--ink)}
+.hero-card p{margin:8px 0 8px;font-family:var(--serif);font-size:17px;line-height:1.22;color:var(--ink)}
+.hero-card small{font-size:8px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.hero-scroll{display:flex;align-items:center;gap:8px;margin-top:30px;font-size:9px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.hero-scroll svg{width:14px;height:14px;animation:floatDown 2.2s ease-in-out infinite}
+@keyframes floatDown{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+.marquee{overflow:hidden;background:var(--green-deep);color:var(--cream);padding:17px 0;border-top:1px solid rgba(244,239,229,.08);border-bottom:1px solid rgba(244,239,229,.08)}
+.marquee-track{display:flex;width:max-content;animation:marquee 32s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-group{display:flex;align-items:center;gap:38px;padding-right:38px}
+.marquee-group span{font-family:var(--serif);font-size:19px;letter-spacing:.06em;white-space:nowrap}
+.marquee-group i{display:block;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:48px;margin-bottom:46px}
+.section-head .side-copy{max-width:350px;margin:0 0 7px;font-size:13px;line-height:1.75;color:var(--muted)}
+.section-head .side-copy strong{color:var(--ink);font-weight:600}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .75s cubic-bezier(.2,.8,.2,1),transform .75s cubic-bezier(.2,.8,.2,1)}
+.reveal.is-visible{opacity:1;transform:none}
+.about{position:relative;overflow:hidden}
+.about::before{content:'ОЛЬХА';position:absolute;right:-40px;top:80px;font-family:var(--serif);font-size:260px;line-height:1;letter-spacing:.02em;color:rgba(31,55,42,.035);pointer-events:none;white-space:nowrap}
+.about-grid{position:relative;z-index:1;display:grid;grid-template-columns:.95fr 1.05fr;gap:86px;align-items:center}
+.about-visual{position:relative;min-height:620px}
+.about-main{position:absolute;inset:0 78px 58px 0;overflow:hidden;border-radius:24px 24px 180px 24px;background:linear-gradient(145deg,#d4c4a8,#7e8b75)}
+.about-main img{width:100%;height:100%;object-fit:cover}
+.about-small{position:absolute;right:0;bottom:0;width:236px;height:298px;overflow:hidden;border:10px solid var(--cream);border-radius:120px 120px 20px 20px;background:linear-gradient(145deg,#c9b694,#8d9d80);box-shadow:0 18px 40px rgba(28,36,29,.12)}
+.about-small img{width:100%;height:100%;object-fit:cover}
+.about-badge{position:absolute;left:26px;bottom:96px;width:132px;height:132px;border-radius:50%;background:var(--green);color:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 18px 36px rgba(20,37,27,.25)}
+.about-badge strong{font-family:var(--serif);font-size:45px;font-weight:600;line-height:.9}
+.about-badge span{margin-top:5px;font-size:8px;font-weight:700;line-height:1.45;letter-spacing:.16em;text-transform:uppercase}
+.about-copy .display{margin-top:15px}
+.about-copy > p{max-width:540px;font-size:14px;line-height:1.78;color:var(--muted);margin:20px 0 0}
+.about-copy > p strong{color:var(--ink);font-weight:600}
+.about-features{display:grid;gap:0;margin:30px 0 33px;max-width:540px}
+.about-feature{display:flex;gap:17px;padding:17px 0;border-top:1px solid var(--line)}
+.about-feature:last-child{border-bottom:1px solid var(--line)}
+.about-feature > span{min-width:26px;padding-top:1px;font-family:var(--serif);font-size:20px;line-height:1;color:var(--terra)}
+.about-feature strong{display:block;margin-bottom:4px;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.about-feature p{margin:0;font-size:12px;line-height:1.55;color:var(--muted)}
+.about-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.menu-section{background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.menu-section .display em{color:var(--terra)}
+.menu-toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:32px;flex-wrap:wrap}
+.menu-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.menu-tab{padding:10px 17px;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:11px;font-weight:700;letter-spacing:.03em;transition:background .25s,color .25s,border-color .25s,transform .25s}
+.menu-tab:hover{border-color:var(--green);transform:translateY(-1px)}
+.menu-tab.active{background:var(--green);border-color:var(--green);color:var(--cream)}
+.menu-note{display:flex;align-items:center;gap:8px;font-size:9px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.menu-note svg{width:16px;height:16px;color:var(--sage)}
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.menu-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid rgba(28,36,29,.1);border-radius:21px;background:var(--cream);transition:transform .35s,box-shadow .35s,border-color .35s}
+.menu-card:hover{transform:translateY(-6px);border-color:rgba(31,55,42,.24);box-shadow:0 20px 44px rgba(28,36,29,.09)}
+.menu-card.is-hidden{display:none}
+.menu-card.anim{animation:cardIn .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+.menu-photo{position:relative;aspect-ratio:4/3;overflow:hidden;background:linear-gradient(135deg,#d8c9b1,#819076)}
+.menu-photo img{width:100%;height:100%;object-fit:cover;transition:transform .85s}
+.menu-card:hover .menu-photo img{transform:scale(1.05)}
+.menu-tag{position:absolute;top:13px;left:13px;padding:6px 9px;border-radius:999px;background:rgba(255,253,248,.92);backdrop-filter:blur(8px);font-size:8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+.menu-tag.hit{background:var(--terra);color:#fff}
+.quick-add{position:absolute;right:13px;bottom:13px;width:43px;height:43px;border:0;border-radius:50%;background:var(--white);color:var(--green);font-size:23px;font-weight:400;line-height:1;display:grid;place-items:center;box-shadow:0 10px 22px rgba(28,36,29,.18);transition:background .25s,color .25s,transform .25s}
+.quick-add:hover{background:var(--green);color:var(--cream);transform:scale(1.08)}
+.quick-add.added{background:var(--green);color:var(--cream);transform:scale(.94)}
+.menu-body{display:flex;flex-direction:column;flex:1;padding:19px 19px 20px}
+.menu-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.menu-title-row h3{font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.04;letter-spacing:-.015em;margin:0}
+.menu-price{padding-top:2px;font-size:12px;font-weight:800;white-space:nowrap}
+.menu-body > p{margin:9px 0 17px;font-size:11.5px;line-height:1.58;color:var(--muted)}
+.menu-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.menu-weight{font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.menu-badge{padding:5px 8px;border-radius:999px;background:rgba(141,157,128,.17);font-size:8px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--green)}
+.menu-cta{display:flex;align-items:center;justify-content:center;gap:13px;flex-wrap:wrap;margin-top:36px;font-size:12px;color:var(--muted)}
+.link-button{padding:0;border:0;border-bottom:1px solid currentColor;background:none;color:var(--terra);font-size:12px;font-weight:700;transition:color .2s}
+.link-button:hover{color:var(--green)}
+.delivery-section{position:relative;overflow:hidden;background:var(--green-deep);color:var(--cream);padding:0}
+.delivery-section::before{content:'';position:absolute;width:680px;height:680px;right:-190px;top:-260px;border-radius:50%;background:radial-gradient(circle,rgba(199,164,107,.18),rgba(20,37,27,0) 66%);pointer-events:none}
+.delivery-section::after{content:'';position:absolute;left:-180px;bottom:-230px;width:520px;height:520px;border:1px solid rgba(244,239,229,.09);border-radius:50%;pointer-events:none}
+.delivery-shell{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:68px;padding:104px 0}
+.delivery-info .display{color:var(--cream)}
+.delivery-info .display em{color:var(--gold)}
+.delivery-info > p{max-width:480px;margin:21px 0 0;font-size:14px;line-height:1.75;color:rgba(244,239,229,.68)}
+.delivery-features{list-style:none;display:grid;max-width:520px;margin:37px 0 0;padding:0}
+.delivery-features li{display:flex;gap:17px;padding:19px 0;border-top:1px solid var(--line-light)}
+.delivery-features li:last-child{border-bottom:1px solid var(--line-light)}
+.delivery-features .num{padding-top:2px;font-family:var(--serif);font-size:19px;line-height:1;color:var(--gold)}
+.delivery-features strong{display:block;margin-bottom:4px;font-size:10px;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+.delivery-features p{margin:0;font-size:11.5px;line-height:1.55;color:rgba(244,239,229,.58)}
+.delivery-note{display:inline-flex;align-items:center;gap:8px;margin-top:27px;padding:9px 13px;border:1px solid var(--line-light);border-radius:999px;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(244,239,229,.7)}
+.delivery-note i{width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.delivery-form-card{align-self:start;padding:34px;border-radius:25px;background:var(--cream);color:var(--ink);box-shadow:0 32px 80px rgba(0,0,0,.28)}
+.form-head span{font-size:9px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--terra)}
+.form-head h3{font-family:var(--serif);font-size:36px;font-weight:600;line-height:1;letter-spacing:-.02em;margin:8px 0 7px}
+.form-head p{margin:0 0 22px;font-size:11.5px;line-height:1.6;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 13px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+.field.full{grid-column:1/-1}
+.field label{font-size:8px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;border:1px solid rgba(28,36,29,.17);border-radius:11px;background:rgba(255,253,248,.64);padding:12px 13px;font-size:12px;line-height:1.4;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s,background .2s;appearance:none}
+.field textarea{min-height:84px;resize:vertical}
+.field input::placeholder,.field textarea::placeholder{color:rgba(28,36,29,.35)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);background:var(--white);box-shadow:0 0 0 3px rgba(31,55,42,.09)}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%231c241d' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+.field input[type="date"]{min-height:41px}
+.check{display:flex;align-items:flex-start;gap:9px;margin:3px 0 16px;font-size:9.5px;line-height:1.55;color:var(--muted);cursor:pointer}
+.check input{width:15px;height:15px;margin:0;accent-color:var(--green);flex-shrink:0}
+.form-note{margin:9px 0 0;text-align:center;font-size:8.5px;line-height:1.5;color:var(--muted)}
+.reviews{position:relative;overflow:hidden;background:#e9e3d5}
+.reviews::before{content:'“';position:absolute;right:3%;top:-180px;font-family:var(--serif);font-size:560px;line-height:1;color:rgba(31,55,42,.055);pointer-events:none}
+.reviews-head{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;gap:30px;margin-bottom:24px}
+.reviews-nav{display:flex;gap:8px}
+.review-stage{position:relative;z-index:1;max-width:900px;margin:0 auto;text-align:center;padding:10px 0 0}
+.review-stars{color:var(--gold);font-size:15px;letter-spacing:5px}
+.review-text{min-height:140px;margin:22px auto 30px;font-family:var(--serif);font-size:clamp(28px,3.2vw,42px);font-weight:500;line-height:1.16;letter-spacing:-.025em}
+.review-author{display:flex;align-items:center;justify-content:center;gap:11px}
+.review-avatar{width:44px;height:44px;border-radius:50%;background:var(--green);color:var(--cream);display:grid;place-items:center;font-family:var(--serif);font-size:17px;font-weight:600}
+.review-author div{text-align:left}
+.review-author strong{display:block;font-size:11px;font-weight:800}
+.review-author div span{display:block;margin-top:2px;font-size:9px;letter-spacing:.06em;color:var(--muted)}
+.review-dots{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:27px}
+.review-dot{width:7px;height:7px;padding:0;border:0;border-radius:999px;background:rgba(28,36,29,.2);transition:width .3s,background .3s}
+.review-dot.active{width:24px;background:var(--green)}
+.careers{background:var(--cream)}
+.careers-grid{display:grid;grid-template-columns:.88fr 1.12fr;gap:76px;align-items:start}
+.careers-intro{position:sticky;top:118px}
+.careers-intro .lead{max-width:450px}
+.benefits{list-style:none;display:grid;gap:11px;margin:28px 0 0;padding:0;max-width:450px}
+.benefits li{display:flex;align-items:flex-start;gap:9px;font-size:11.5px;line-height:1.55;color:var(--muted)}
+.benefits svg{width:16px;height:16px;margin-top:1px;flex-shrink:0;color:var(--sage)}
+.career-quote{margin:30px 0 0;padding-left:17px;border-left:2px solid var(--gold);font-family:var(--serif);font-size:19px;line-height:1.35;color:var(--green)}
+.career-quote span{display:block;margin-top:8px;font-family:var(--sans);font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.jobs-list{display:grid;gap:11px}
+.job-card{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:23px 24px;border:1px solid var(--line);border-radius:18px;background:var(--white);transition:transform .3s,border-color .3s,box-shadow .3s}
+.job-card:hover{transform:translateX(4px);border-color:rgba(31,55,42,.28);box-shadow:0 14px 30px rgba(28,36,29,.06)}
+.job-info h3{font-family:var(--serif);font-size:26px;font-weight:600;line-height:1;margin:0 0 8px}
+.job-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:9px;font-weight:600;letter-spacing:.03em;color:var(--muted)}
+.job-meta span{display:inline-flex;align-items:center;gap:4px}
+.job-meta svg{width:12px;height:12px;color:var(--sage)}
+.job-salary{margin-top:9px;font-size:11px;font-weight:800;color:var(--green)}
+.job-card .btn{flex-shrink:0}
+.jobs-foot{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-top:17px;padding:16px 2px 0;font-size:10px;color:var(--muted)}
+.jobs-foot .link-button{font-size:10px}
+.booking-cta{position:relative;overflow:hidden;padding:108px 0;background:var(--green-deep);color:var(--cream)}
+.booking-bg{position:absolute;inset:0;background-image:url("https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1600&q=80");background-size:cover;background-position:center;opacity:.3;transform:scale(1.02)}
+.booking-cta::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--green-deep) 8%,rgba(20,37,27,.75) 55%,rgba(20,37,27,.34))}
+.booking-inner{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;gap:60px}
+.booking-inner .display{font-size:clamp(50px,6vw,82px);color:var(--cream);margin-top:14px}
+.booking-inner .display em{color:var(--gold)}
+.booking-side{max-width:370px;padding-bottom:6px}
+.booking-side p{margin:0 0 21px;font-size:13px;line-height:1.72;color:rgba(244,239,229,.68)}
+.booking-contacts{display:flex;gap:25px;margin-top:26px;padding-top:18px;border-top:1px solid var(--line-light);font-size:10px;line-height:1.7;color:rgba(244,239,229,.62)}
+.booking-contacts strong{display:block;margin-bottom:2px;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.site-footer{background:var(--green-deep);color:var(--cream);padding:68px 0 23px;border-top:1px solid rgba(244,239,229,.1)}
+.footer-top{display:grid;grid-template-columns:1.5fr .65fr 1fr .9fr;gap:46px;padding-bottom:45px}
+.footer-brand .logo-name{color:var(--cream)}
+.footer-brand .logo-sub{color:rgba(244,239,229,.42)}
+.footer-brand > p{max-width:290px;margin:18px 0 0;font-size:11px;line-height:1.7;color:rgba(244,239,229,.56)}
+.footer-col h4{margin:0 0 15px;font-size:8px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.footer-col a,.footer-col p{display:block;margin:0 0 7px;font-size:11px;line-height:1.65;color:rgba(244,239,229,.62)}
+.footer-col a:hover{color:var(--cream)}
+.footer-col p:last-child{margin-bottom:0}
+.socials{display:flex;gap:7px;margin-top:18px}
+.socials a{width:36px;height:36px;border:1px solid rgba(244,239,229,.18);border-radius:50%;display:grid;place-items:center;transition:background .25s,color .25s,transform .25s}
+.socials a svg{width:15px;height:15px}
+.socials a:hover{background:var(--cream);color:var(--green-deep);transform:translateY(-2px)}
+.newsletter{margin-top:19px;max-width:300px}
+.newsletter form{display:flex;align-items:center;gap:7px;padding-bottom:7px;border-bottom:1px solid rgba(244,239,229,.28)}
+.newsletter input{flex:1;min-width:0;border:0;background:none;padding:0;color:var(--cream);font-size:10px;outline:none}
+.newsletter input::placeholder{color:rgba(244,239,229,.38)}
+.newsletter button{width:27px;height:27px;border:0;border-radius:50%;background:rgba(244,239,229,.1);color:var(--gold);display:grid;place-items:center;transition:background .25s,color .25s}
+.newsletter button:hover{background:var(--gold);color:var(--green-deep)}
+.newsletter button svg{width:13px;height:13px}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:20px;border-top:1px solid rgba(244,239,229,.11);font-size:8px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:rgba(244,239,229,.38)}
+.scrim{position:fixed;inset:0;z-index:70;background:rgba(14,23,17,.48);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.scrim.is-visible{opacity:1;visibility:visible}
+.cart-drawer{position:fixed;top:0;right:0;z-index:80;display:flex;flex-direction:column;width:min(440px,100%);height:100dvh;background:var(--cream);box-shadow:-24px 0 60px rgba(0,0,0,.16);transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.cart-drawer.is-open{transform:none}
+.cart-head{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:22px 24px;border-bottom:1px solid var(--line)}
+.cart-head h3{margin:0;font-family:var(--serif);font-size:29px;font-weight:600;line-height:1}
+.cart-head small{display:block;margin-top:4px;font-family:var(--sans);font-size:8px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.cart-close{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:transparent;display:grid;place-items:center;font-size:19px;line-height:1;transition:background .25s,color .25s}
+.cart-close:hover{background:var(--green);color:var(--cream)}
+.cart-body{flex:1;overflow-y:auto;padding:8px 24px}
+.cart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:48px 15px;text-align:center}
+.cart-empty svg{width:58px;height:58px;color:var(--sage);margin-bottom:17px}
+.cart-empty h4{margin:0;font-family:var(--serif);font-size:28px;font-weight:600}
+.cart-empty p{max-width:250px;margin:9px 0 19px;font-size:11px;line-height:1.6;color:var(--muted)}
+.cart-item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:13px;padding:16px 0;border-bottom:1px solid var(--line)}
+.cart-item-img{width:64px;height:64px;overflow:hidden;border-radius:12px;background:linear-gradient(145deg,#d8c9b1,#819076)}
+.cart-item-img img{width:100%;height:100%;object-fit:cover}
+.cart-item-info{min-width:0}
+.cart-item-info h4{margin:0 0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--serif);font-size:18px;font-weight:600;line-height:1.1}
+.cart-item-price{font-size:10px;font-weight:700;color:var(--muted)}
+.qty{display:inline-flex;align-items:center;margin-top:7px;overflow:hidden;border:1px solid var(--line);border-radius:999px}
+.qty button{width:25px;height:25px;border:0;background:none;display:grid;place-items:center;font-size:14px;line-height:1;transition:background .2s,color .2s}
+.qty button:hover{background:var(--green);color:var(--cream)}
+.qty span{min-width:23px;text-align:center;font-size:10px;font-weight:800}
+.cart-remove{align-self:start;padding:3px 0;border:0;background:none;font-size:8px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);transition:color .2s}
+.cart-remove:hover{color:var(--terra)}
+.cart-foot{padding:18px 24px 23px;border-top:1px solid var(--line);background:var(--white)}
+.free-delivery{margin-bottom:12px;font-size:10px;line-height:1.5;color:var(--muted)}
+.free-delivery strong{color:var(--ink)}
+.free-bar{height:4px;margin-top:7px;overflow:hidden;border-radius:999px;background:rgba(28,36,29,.1)}
+.free-bar span{display:block;width:0;height:100%;border-radius:999px;background:var(--green);transition:width .4s}
+.cart-total-row{display:flex;align-items:baseline;justify-content:space-between;gap:15px;margin:16px 0 14px}
+.cart-total-row span{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.cart-total-row strong{font-family:var(--serif);font-size:31px;font-weight:600;line-height:1}
+.cart-foot .note{margin:8px 0 0;text-align:center;font-size:8px;color:var(--muted)}
+.modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.modal.is-open{opacity:1;visibility:visible}
+.modal-backdrop{position:absolute;inset:0;background:rgba(14,23,17,.6);backdrop-filter:blur(5px)}
+.modal-panel{position:relative;width:min(690px,100%);max-height:calc(100dvh - 48px);overflow-y:auto;padding:36px;border-radius:25px;background:var(--cream);box-shadow:0 35px 90px rgba(0,0,0,.28);transform:translateY(18px) scale(.985);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.modal.is-open .modal-panel{transform:none}
+.modal-panel.wide{width:min(760px,100%)}
+.modal-close{position:absolute;top:16px;right:16px;z-index:2;width:37px;height:37px;border:1px solid var(--line);border-radius:50%;background:rgba(244,239,229,.7);display:grid;place-items:center;font-size:19px;line-height:1;transition:background .25s,color .25s}
+.modal-close:hover{background:var(--green);color:var(--cream)}
+.modal-head h2{margin:9px 0 7px;font-family:var(--serif);font-size:44px;font-weight:600;line-height:.98;letter-spacing:-.025em}
+.modal-head p{max-width:470px;margin:0 0 22px;font-size:11.5px;line-height:1.6;color:var(--muted)}
+.choice-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:15px}
+.choice{display:flex;align-items:flex-start;gap:9px;padding:13px;border:1px solid var(--line);border-radius:12px;background:rgba(255,253,248,.45);cursor:pointer;transition:border-color .2s,background .2s}
+.choice:hover{border-color:rgba(31,55,42,.4)}
+.choice:has(input:checked){border-color:var(--green);background:rgba(141,157,128,.11)}
+.choice input{margin:2px 0 0;accent-color:var(--green);flex-shrink:0}
+.choice strong{display:block;font-size:10.5px;font-weight:800}
+.choice small{display:block;margin-top:3px;font-size:8.5px;line-height:1.45;color:var(--muted)}
+.order-summary{margin:14px 0 16px;padding:14px 15px;border:1px solid var(--line);border-radius:13px;background:var(--white)}
+.summary-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:3px 0;font-size:10.5px;color:var(--muted)}
+.summary-row.total{margin-top:6px;padding-top:9px;border-top:1px solid var(--line);font-size:12px;font-weight:800;color:var(--ink)}
+.success-panel{width:min(550px,100%);padding:39px 36px 34px;text-align:center}
+.success-icon{width:72px;height:72px;margin:3px auto 20px;border-radius:50%;background:rgba(141,157,128,.2);color:var(--green);display:grid;place-items:center}
+.success-icon svg{width:31px;height:31px}
+.success-panel h2{margin:0 0 9px;font-family:var(--serif);font-size:43px;font-weight:600;line-height:.98;letter-spacing:-.02em}
+.success-panel > p{max-width:410px;margin:0 auto 20px;font-size:11.5px;line-height:1.65;color:var(--muted)}
+.success-details{display:grid;gap:8px;margin:0 0 21px;padding:15px 16px;border:1px solid var(--line);border-radius:13px;background:var(--white);text-align:left}
+.success-details div{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;font-size:10px;line-height:1.45}
+.success-details span{color:var(--muted)}
+.success-details strong{max-width:62%;text-align:right;font-weight:700}
+.success-actions{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
+.toast-stack{position:fixed;right:22px;bottom:22px;z-index:65;display:flex;flex-direction:column;align-items:flex-end;gap:9px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:9px;max-width:320px;padding:13px 16px;border-radius:13px;background:var(--green-deep);color:var(--cream);font-size:10.5px;line-height:1.45;box-shadow:0 16px 35px rgba(0,0,0,.2);animation:toastIn .35s cubic-bezier(.2,.8,.2,1) both}
+.toast.removing{animation:toastOut .3s both}
+.toast svg{width:17px;height:17px;flex-shrink:0;color:var(--gold)}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(8px) scale(.97)}}
+.is-hidden{display:none!important}
+@media (max-width:1180px){
+  .main-nav{gap:18px}
+  .header-phone span{display:none}
+  .hero-grid{gap:38px}
+  .about-grid{gap:55px}
+  .careers-grid{gap:48px}
+  .delivery-shell{gap:42px}
+}
+@media (max-width:1080px){
+  .main-nav{display:none}
+  .burger{display:block}
+  .header-phone{display:flex}
+  .hero-grid{grid-template-columns:1fr .88fr;min-height:auto;padding:22px 0 0}
+  .hero-copy h1{font-size:clamp(50px,6.8vw,76px)}
+  .hero-meta{gap:24px}
+  .about-grid{grid-template-columns:1fr;gap:54px}
+  .about-visual{min-height:600px;max-width:650px;width:100%;margin:0 auto}
+  .about-copy{max-width:650px}
+  .menu-grid{grid-template-columns:repeat(2,1fr)}
+  .delivery-shell{grid-template-columns:1fr;gap:38px;padding:88px 0}
+  .delivery-info{max-width:700px}
+  .delivery-form-card{max-width:700px;width:100%}
+  .careers-grid{grid-template-columns:1fr;gap:40px}
+  .careers-intro{position:static}
+  .careers-intro .lead{max-width:650px}
+  .benefits{grid-template-columns:1fr 1fr;max-width:650px;column-gap:25px}
+  .career-quote{max-width:650px}
+  .booking-inner{align-items:flex-start;flex-direction:column;gap:35px}
+  .booking-side{max-width:520px}
+  .footer-top{grid-template-columns:1.4fr 1fr 1fr;gap:35px}
+  .footer-brand{grid-column:1/-1}
+  .footer-brand > p{max-width:480px}
+  .footer-brand .newsletter{max-width:350px}
+}
+@media (max-width:860px){
+  .section{padding:84px 0}
+  .section-head{align-items:flex-start;flex-direction:column;gap:17px;margin-bottom:35px}
+  .section-head .side-copy{max-width:550px}
+  .hero{padding:44px 0 66px}
+  .hero-grid{grid-template-columns:1fr;gap:48px}
+  .hero-copy{max-width:650px}
+  .hero-copy h1{font-size:clamp(58px,10.4vw,86px)}
+  .hero-visual{justify-self:center;width:min(100%,480px);padding:16px 16px 0 0}
+  .hero-stamp{left:-20px;top:32px}
+  .hero-card{left:-20px}
+  .hero-scroll{display:none}
+  .about-visual{min-height:560px}
+  .about-main{inset:0 65px 55px 0}
+  .about-small{width:205px;height:265px}
+  .about-badge{left:18px;bottom:88px;width:118px;height:118px}
+  .about-badge strong{font-size:40px}
+  .reviews-head{align-items:flex-start;flex-direction:column;gap:20px}
+  .review-text{min-height:175px}
+  .review-stage{padding-top:0}
+  .footer-top{grid-template-columns:1fr 1fr}
+  .footer-brand{grid-column:1/-1}
+  .footer-bottom{align-items:flex-start;flex-direction:column;gap:8px}
+}
+@media (max-width:680px){
+  .container{width:calc(100% - 36px)}
+  .announcement-inner{justify-content:flex-start;padding:8px 42px 8px 18px;text-align:left;font-size:8px;line-height:1.45;letter-spacing:.09em}
+  .announcement-inner .announcement-extra{display:none}
+  .announcement-dot{display:none}
+  .announcement-close{right:9px}
+  .header-inner{height:70px;gap:12px}
+  .logo-mark{width:38px;height:38px}
+  .logo-name{font-size:24px}
+  .logo-sub{font-size:6px}
+  .header-actions .btn{display:none}
+  .header-phone{display:none}
+  .cart-btn,.burger{width:40px;height:40px}
+  .burger span{left:11px;right:11px}
+  .burger span:nth-child(1){top:14px}
+  .burger span:nth-child(2){top:19px}
+  .burger span:nth-child(3){top:24px}
+  .burger.is-open span:nth-child(1),.burger.is-open span:nth-child(3){top:19px}
+  .mobile-menu{padding-top:100px}
+  .mobile-nav a{font-size:34px;padding:16px 0}
+  .hero{padding-top:38px}
+  .hero-copy h1{font-size:clamp(50px,14vw,72px);line-height:.9}
+  .hero-lead{font-size:13px;line-height:1.7}
+  .hero-actions{display:grid;grid-template-columns:1fr;gap:9px}
+  .hero-actions .btn{width:100%}
+  .hero-meta{gap:0;justify-content:space-between;margin-top:31px}
+  .hero-meta strong{font-size:25px}
+  .hero-meta span{font-size:7px;max-width:80px;line-height:1.4}
+  .hero-visual{width:min(100%,410px);padding:12px 12px 0 0}
+  .hero-frame{border-radius:210px 210px 22px 22px}
+  .hero-visual::before{border-radius:210px 210px 22px 22px;inset:0 0 14px 14px}
+  .hero-stamp{width:88px;height:88px;left:-7px;top:24px}
+  .hero-stamp .stamp-center{font-size:31px}
+  .hero-stamp svg text{font-size:7.6px}
+  .hero-card{left:0;bottom:22px;width:230px;padding:13px 14px}
+  .hero-card p{font-size:15px}
+  .hero-card small{font-size:7px}
+  .marquee{padding:13px 0}
+  .marquee-group{gap:26px;padding-right:26px}
+  .marquee-group span{font-size:16px}
+  .section{padding:70px 0}
+  .display{font-size:clamp(38px,10vw,54px)}
+  .about-visual{min-height:460px}
+  .about-main{inset:0 38px 45px 0;border-radius:18px 18px 120px 18px}
+  .about-small{width:145px;height:195px;border-width:7px;border-radius:90px 90px 15px 15px}
+  .about-badge{left:9px;bottom:75px;width:96px;height:96px}
+  .about-badge strong{font-size:33px}
+  .about-badge span{font-size:6px;letter-spacing:.1em}
+  .about-actions{align-items:flex-start;flex-direction:column;gap:16px}
+  .menu-toolbar{align-items:flex-start;flex-direction:column;gap:12px}
+  .menu-tabs{gap:5px}
+  .menu-tab{padding:9px 13px;font-size:9.5px}
+  .menu-note{font-size:7.5px}
+  .menu-grid{grid-template-columns:1fr;gap:16px}
+  .menu-title-row h3{font-size:24px}
+  .delivery-shell{padding:70px 0}
+  .delivery-form-card{padding:23px 19px;border-radius:20px}
+  .form-head h3{font-size:32px}
+  .form-grid{grid-template-columns:1fr}
+  .form-grid .field{grid-column:1/-1}
+  .review-text{min-height:220px;font-size:clamp(25px,7.2vw,34px)}
+  .reviews::before{font-size:380px;top:-100px;right:-25px}
+  .reviews-nav{display:none}
+  .benefits{grid-template-columns:1fr}
+  .job-card{align-items:flex-start;flex-direction:column;gap:15px;padding:20px}
+  .job-card .btn{width:100%}
+  .job-info h3{font-size:24px}
+  .jobs-foot{align-items:flex-start;flex-direction:column}
+  .booking-cta{padding:76px 0}
+  .booking-inner .display{font-size:clamp(46px,13vw,62px)}
+  .booking-contacts{flex-direction:column;gap:13px}
+  .footer-top{grid-template-columns:1fr;gap:28px}
+  .footer-brand{grid-column:auto}
+  .footer-col{padding-top:18px;border-top:1px solid rgba(244,239,229,.11)}
+  .footer-col h4{margin-bottom:10px}
+  .cart-drawer{width:100%}
+  .cart-head{padding:18px}
+  .cart-body{padding:6px 18px}
+  .cart-foot{padding:16px 18px 20px}
+  .modal{padding:12px}
+  .modal-panel{max-height:calc(100dvh - 24px);padding:27px 19px 23px;border-radius:20px}
+  .modal-head h2{font-size:37px}
+  .modal-close{top:12px;right:12px}
+  .choice-row{grid-template-columns:1fr}
+  .success-panel{padding:32px 20px 26px}
+  .success-panel h2{font-size:36px}
+  .success-details strong{max-width:58%}
+  .toast-stack{right:12px;bottom:12px;left:12px;align-items:stretch}
+  .toast{max-width:none}
+}
+@media (max-width:390px){
+  .hero-copy h1{font-size:46px}
+  .hero-card{width:210px}
+  .about-visual{min-height:410px}
+  .about-small{width:130px;height:175px}
+  .menu-tabs{gap:4px}
+  .menu-tab{padding:8px 11px;font-size:9px}
+  .success-actions .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="announcement" id="announcement">
+  <div class="announcement-inner">
+    <span>Зимнее меню уже в «Ольхе»</span>
+    <span class="announcement-dot"></span>
+    <span class="announcement-extra">Бесплатная доставка от 2 500 ₽</span>
+    <span class="announcement-dot announcement-extra"></span>
+    <a href="#menu">Смотреть меню</a>
+    <button class="announcement-close" id="announcementClose" type="button" aria-label="Закрыть уведомление">×</button>
+  </div>
+</div>
+
+<header class="site-header" id="siteHeader">
+  <div class="container header-inner">
+    <a class="logo" href="#home" aria-label="Ольха — на главную">
+      <span class="logo-mark">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C8.8 7.5 5.5 14.2 7.4 23.4c8.9 1.4 15.7-3.1 17.8-12.5-4.8.7-8.7 2.9-11.6 6.5.9-5 3.5-8.9 7.4-12.3-5.1 1.2-8.8 4-10.8 7.9-.2-4.1 1.8-7.6 5.8-10Z" fill="currentColor"/></svg>
+      </span>
+      <span class="logo-type">
+        <span class="logo-name">Ольха</span>
+        <span class="logo-sub">kitchen &amp; wine</span>
+      </span>
+    </a>
+    <nav class="main-nav" aria-label="Основная навигация">
+      <a href="#about">О ресторане</a>
+      <a href="#menu">Меню</a>
+      <a href="#delivery">Доставка</a>
+      <a href="#careers">Вакансии</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-phone" href="tel:+74951204707">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.6 3.5 9 8.1 6.9 9.7c1 2.4 3 4.4 5.4 5.4l1.6-2.1 4.6 2.4-.7 2.7c-.3 1-1.2 1.7-2.3 1.6C8.9 19 5 15.1 4.2 8.5c-.1-1.1.6-2 1.6-2.3l.8-.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        <span>+7 (495) 120-47-07</span>
+      </a>
+      <button class="cart-btn" type="button" data-open-cart aria-label="Открыть корзину">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 8h14l-1 11H6L5 8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 9V6.8a3 3 0 0 1 6 0V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span class="cart-count is-empty" id="cartCount">0</span>
+      </button>
+      <button class="btn btn-primary btn-sm" type="button" data-open="reservation">Забронировать</button>
+      <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileMenu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <nav class="mobile-nav" aria-label="Мобильная навигация">
+    <a href="#about">О ресторане <span>01</span></a>
+    <a href="#menu">Меню <span>02</span></a>
+    <a href="#delivery">Доставка <span>03</span></a>
+    <a href="#careers">Вакансии <span>04</span></a>
+    <a href="#contacts">Контакты <span>05</span></a>
+  </nav>
+  <div class="mobile-contact">
+    <a href="tel:+74951204707">+7 (495) 120-47-07</a>
+    <span>Москва, Большая Никитская, 12</span>
+    <span>Ежедневно с 12:00 до 23:00</span>
+    <button class="btn btn-primary" type="button" data-open="reservation">Забронировать стол</button>
+  </div>
+</div>
+
+<main>
+  <section class="hero" id="home">
+    <div class="container hero-grid">
+      <div class="hero-copy reveal">
+        <p class="eyebrow">Современная русская кухня · Москва</p>
+        <h1>Вкус,<br><em>к которому</em><br>хочется вернуться</h1>
+        <p class="hero-lead">Сезонные продукты, открытый огонь и вино, подобранное под каждый вечер. «Ольха» — место, где знакомые вкусы звучат по-новому.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" type="button" data-open="reservation">
+            Забронировать стол
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18 18 6M9 6h9v9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <a class="btn btn-outline" href="#menu">Смотреть меню</a>
+        </div>
+        <div class="hero-meta">
+          <div><strong>4.9</strong><span>рейтинг гостей</span></div>
+          <div><strong>12 лет</strong><span>в центре Москвы</span></div>
+          <div><strong>60 мин</strong><span>доставка по городу</span></div>
+        </div>
+        <a class="hero-scroll" href="#about">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16m0 0 5-5m-5 5-5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Листайте вниз
+        </a>
+      </div>
+      <div class="hero-visual reveal">
+        <div class="hero-frame">
+          <img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Шеф-повар ресторана «Ольха» за работой" onerror="this.style.opacity='0'">
+        </div>
+        <div class="hero-stamp" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <defs><path id="stampPath" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs>
+            <text><textPath href="#stampPath" startOffset="0%">СЕЗОННАЯ КУХНЯ · ОТКРЫТЫЙ ОГОНЬ · </textPath></text>
+          </svg>
+          <span class="stamp-center">с 2014</span>
+        </div>
+        <div class="hero-card">
+          <div class="stars">★★★★★ <span>4.9</span></div>
+          <p>«Идеальный вечер: сложные вкусы, простая подача и очень тёплый сервис».</p>
+          <small>Яндекс Карты · 1 284 отзыва</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <div class="marquee-group">
+        <span>Сезонные продукты</span><i></i>
+        <span>Открытый огонь</span><i></i>
+        <span>Натуральное вино</span><i></i>
+        <span>Домашняя выпечка</span><i></i>
+        <span>Ужины до полуночи</span><i></i>
+        <span>Сезонные продукты</span><i></i>
+        <span>Открытый огонь</span><i></i>
+        <span>Натуральное вино</span><i></i>
+        <span>Домашняя выпечка</span><i></i>
+        <span>Ужины до полуночи</span><i></i>
+      </div>
+      <div class="marquee-group">
+        <span>Сезонные продукты</span><i></i>
+        <span>Открытый огонь</span><i></i>
+        <span>Натуральное вино</span><i></i>
+        <span>Домашняя выпечка</span><i></i>
+        <span>Ужины до полуночи</span><i></i>
+        <span>Сезонные продукты</span><i></i>
+        <span>Открытый огонь</span><i></i>
+        <span>Натуральное вино</span><i></i>
+        <span>Домашняя выпечка</span><i></i>
+        <span>Ужины до полуночи</span><i></i>
+      </div>
+    </div>
+  </div>
+
+  <section class="section about" id="about">
+    <div class="container about-grid">
+      <div class="about-visual reveal">
+        <div class="about-main">
+          <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Интерьер ресторана «Ольха»" loading="lazy" onerror="this.style.opacity='0'">
+        </div>
+        <div class="about-small">
+          <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&amp;fit=crop&amp;w=500&amp;q=85" alt="Блюдо из сезонного меню" loading="lazy" onerror="this.style.opacity='0'">
+        </div>
+        <div class="about-badge"><strong>12</strong><span>лет<br>гостеприимства</span></div>
+      </div>
+      <div class="about-copy reveal">
+        <p class="eyebrow">О ресторане</p>
+        <h2 class="display">Больше, чем<br><em>просто ужин</em></h2>
+        <p>«Ольха» открылась в 2014 году в старом доме на Большой Никитской. Мы хотели создать место, куда приходят не по случаю, а потому что здесь хорошо: <strong>тёплый свет, честная еда и люди, которым важно, как вы проведёте вечер.</strong></p>
+        <p>Наша кухня — это современное прочтение русской классики. Мы работаем с небольшими фермерскими хозяйствами, готовим на угольном гриле и в дровяной печи, а вино подбираем так, чтобы оно продолжало разговор.</p>
+        <div class="about-features">
+          <div class="about-feature"><span>01</span><div><strong>Сезонные продукты</strong><p>Меню меняется четыре раза в год. В основе — то, что созрело сегодня, а не приехало издалека.</p></div></div>
+          <div class="about-feature"><span>02</span><div><strong>Огонь и дым</strong><p>Угольный гриль и дровяная печь сохраняют вкус живым, а текстуру — выразительной.</p></div></div>
+          <div class="about-feature"><span>03</span><div><strong>Вино с историей</strong><p>Более 120 позиций: от петнатов и оранжевых вин до классики Бордо. Сомелье поможет выбрать.</p></div></div>
+        </div>
+        <div class="about-actions">
+          <button class="btn btn-primary" type="button" data-open="reservation">Забронировать стол</button>
+          <a class="link-arrow" href="#menu">Смотреть меню
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18 18 6M9 6h9v9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section menu-section" id="menu">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Меню</p>
+          <h2 class="display">Готовим из того,<br><em>что даёт сезон</em></h2>
+        </div>
+        <p class="side-copy">Обновляем меню каждые три месяца. В основе — продукты от небольших фермерских хозяйств, открытый огонь и минимум лишнего. <strong>Каждое блюдо можно заказать с доставкой.</strong></p>
+      </div>
+      <div class="menu-toolbar reveal">
+        <div class="menu-tabs" role="tablist" aria-label="Категории меню">
+          <button class="menu-tab active" type="button" role="tab" aria-selected="true" data-filter="all">Всё меню</button>
+          <button class="menu-tab" type="button" role="tab" aria-selected="false" data-filter="breakfast">Завтраки</button>
+          <button class="menu-tab" type="button" role="tab" aria-selected="false" data-filter="main">Основные</button>
+          <button class="menu-tab" type="button" role="tab" aria-selected="false" data-filter="pasta">Паста</button>
+          <button class="menu-tab" type="button" role="tab" aria-selected="false" data-filter="dessert">Десерты</button>
+          <button class="menu-tab" type="button" role="tab" aria-selected="false" data-filter="drinks">Напитки</button>
+        </div>
+        <div class="menu-note">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21c5-3 8-7 7-13-5-1-10 1-12 6-1 3 1 5 5 7Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 20c1-4 4-7 8-9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          Сезонное меню · зима 2026
+        </div>
+      </div>
+      <div class="menu-grid" id="menuGrid">
+        <article class="menu-card reveal" data-category="breakfast" data-id="syrniki" data-name="Сырники из фермерского творога" data-price="590">
+          <div class="menu-photo">
+            <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Сырники с яблоком и карамелью" loading="lazy" onerror="this.style.opacity='0'">
+            <span class="menu-tag">завтрак</span>
+            <button class="quick-add" type="button" data-add="syrniki" aria-label="Добавить сырники в корзину">+</button>
+          </div>
+          <div class="menu-body">
+            <div class="menu-title-row"><h3>Сырники из фермерского творога</h3><span class="menu-price">590 ₽</span></div>
+            <p>Сметана из печёного яблока, солёная карамель и свежая малина.</p>
+            <div class="menu-foot"><span class="menu-weight">220 г</span><span class="menu-badge">вегетарианское</span></div>
+          </div>
+        </article>
+        <article class="menu-card reveal" data-category="breakfast" data-id="eggs" data-name="Яйца бенедикт с лососем" data-price="690">
+          <div class="menu-photo">
+            <img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Яйца бенедикт с лососем" loading="lazy" onerror="this.style.opacity='0'">
+            <span class="menu-tag hit">хит</span>
+            <button class="quick-add" type="button" data-add="eggs" aria-label="Добавить яйца бенедикт в корзину">+</button>
+          </div>
+          <div class="menu-body">
+            <div class="menu-title-row"><h3>Яйца бенедикт с лососем</h3><span class="menu-price">690 ₽</span></div>
+            <p>Бриошь, голландез на укропе и икра форели.</p>
+            <div class="menu-foot"><span class="menu-weight">210 г</span></div>
+          </div>
+        </article>
+        <article class="menu-card reveal" data-category="main" data-id="beef" data-name="Томлёная говяжья щека" data-price="1190">
+          <div class="menu-photo">
+            <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Томлёная говяжья щека" loading="lazy" onerror="this.style.opacity='0'">
+            <span class="menu-tag hit">выбор шефа</span>
+            <button class="quick-add" type="button" data-add="beef" aria-label="Добавить говяжью щёку в корзину">+</button>
+          </div>
+          <div class="menu-body">
+            <div class="menu-title-row"><h3>Томлёная говяжья щека</h3><span class="menu-price">1 190 ₽</span></div>
+            <p>Пюре из печёного картофеля, соус из красного вина и хрустящий лук.</p>
+            <div class="menu-foot"><span class="menu-weight">260 г</span></div>
+          </div>
+        </article>
+        <article class="menu-card reveal" data-category="main" data-id="dorado" data-name="Дорадо на открытом огне" data-price="980">
+          <div class="menu-photo">
+            <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Дорадо на открытом огне" loading="lazy" onerror="this.style.opacity='0'">
+            <span class="menu-tag">рыба</span>
+            <button class="quick-add" type="button" data-add="dorado" aria-label="Добавить дорадо в корзину">+</button>
+          </div>
+          <div class="menu-body">
+            <div class="menu-title-row"><h3>Дорадо на открытом огне</h3><span class="menu-price">980 ₽</span></div>
+            <p>Овощи гриль, зелёное масло и обжаренный лимон.</p>
+            <div class="menu-foot"><span class="menu-weight">320 г</span></div>
+          </div>
+        </article>
+        <article class="menu-card reveal" data-category="main" data-id="duck" data-name="Утиная грудка с грушей" data-price="1090">
+          <div class="menu-photo">
+            <img src="https://images.unsplash.com/photo-1514516345957-556ca7d90a29?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Утиная грудка с грушей" loading="lazy" onerror="this.style.opacity='0'">
+            <span class="menu-tag">сезон</span>
+            <button class="quick-add" type="button" data-add="duck" aria-label="Добавить утиную грудку в корзину">+</button>
+          </div>
+          <div class="menu-body">
+            <div class="menu-title-row"><h3>Утиная грудка с грушей</h3><span class="menu-price">1 090 ₽</span></div>
+            <p>Крем из тыквы, соус из портвейна и свежий тимьян.</p>
+            <div class="menu-foot"><span class="menu-weight">240 г</span></div>
+          </div>
+        </article>
+        <article class="menu-card reveal" data-category="main" data-id="chicken" data-name="Цыплёнок на углях" data-price="790">
+          <div class="menu-photo">
+            <img src="https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Цыплёнок на углях с овощами" loading="lazy" onerror="this.style.opacity='0'">
+            <span class="menu-tag">гриль</span>
+            <button class="quick-add" type="button" data-add="chicken" aria-label="Добавить цыплёнка в корзину">+</button>
+          </div>
+          <div class="menu-body">
+            <div class="menu-title-row"><h3>Цыплёнок на углях</h3><span class="menu-price">790 ₽</span></div>
+            <p>Пюре из молодого картофеля, соус чимичурри и печёные овощи.</p>
+            <div class="menu-foot"><span class="menu-weight">290 г</span></div>
+          </div>
+        </article>
+        <article class="menu-card reveal" data-category="pasta" data-id="pasta" data-name="Паста с белыми грибами" data-price="850">
+          <div class="menu-photo">
+            <img src="https://images.unsplash.com/photo-1595295333158-4742f28fbd85?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Паста с белыми грибами" loading="lazy" onerror="this.style.opacity='0'">
+            <span class="menu-tag">паста</span>
+            <button class="quick-add" type="button" data-add="pasta" aria-label="Добавить пасту с грибами в корзину">+</button>
+          </div>
+          <div class="menu-body">
+            <div class="menu-title-row"><h3>Паста с белыми грибами</h3><span class="menu-price">850 ₽</span></div>
+            <p>Тальятелле, сливочный соус, трюфельное масло и пармезан.</p>
+            <div class="menu-foot"><span class="menu-weight">280 г</span><span class="menu-badge">вегетарианское</span></div>
+          </div>
+        </article>
+        <article class="menu-card reveal" data-category="pasta" data-id="risotto" data-name="Ризотто с пармезаном" data-price="720">
+          <div class="menu-photo">
+            <img src="https://images.unsplash.com/photo-1633964913295-ceb43826e7c9?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Ризотто с пармезаном" loading="lazy" onerror="this.style.opacity='0'">
+            <span class="menu-tag">паста</span>
+            <button class="quick-add" type="button" data-add="risotto" aria-label="Добавить ризотто в корзину">+</button>
+          </div>
+          <div class="menu-body">
+            <div class="menu-title-row"><h3>Ризотто с пармезаном</h3><span class="menu-price">720 ₽</span></div>
+            <p>Шалфей, тыквенные семечки и пармезан 24 месяца.</p>
+            <div class="menu-foot"><span class="menu-weight">270 г</span><span class="menu-badge">вегетарианское</span></div>
+          </div>
+        </article>
+        <article class="menu-card reveal" data-category="dessert" data-id="medovik" data-name="Медовик с облепихой" data-price="420">
+          <div class="menu-photo">
+            <img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Медовик с облепихой" loading="lazy" onerror="this.style.opacity='0'">
+            <span class="menu-tag hit">любимое</span>
+            <button class="quick-add" type="button" data-add="medovik" aria-label="Добавить медовик в корзину">+</button>
+          </div>
+          <div class="menu-body">
+            <div class="menu-title-row"><h3>Медовик с облепихой</h3><span class="menu-price">420 ₽</span></div>
+            <p>Крем-чиз, облепиховое кули и крошка из медовых коржей.</p>
+            <div class="menu-foot"><span class="menu-weight">160 г</span></div>
+          </div>
+        </article>
+        <article class="menu-card reveal" data-category="dessert" data-id="fondant" data-name="Шоколадный фондан" data-price="490">
+          <div class="menu-photo">
+            <img src="https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Шоколадный фондан" loading="lazy" onerror="this.style.opacity='0'">
+            <span class="menu-tag">десерт</span>
+            <button class="quick-add" type="button" data-add="fondant" aria-label="Добавить шоколадный фондан в корзину">+</button>
+          </div>
+          <div class="menu-body">
+            <div class="menu-title-row"><h3>Шоколадный фондан</h3><span class="menu-price">490 ₽</span></div>
+            <p>Мороженое из солёной карамели и какао-крупка.</p>
+            <div class="menu-foot"><span class="menu-weight">180 г</span></div>
+          </div>
+        </article>
+        <article class="menu-card reveal" data-category="drinks" data-id="tea" data-name="Чай с чабрецом и мёдом" data-price="320">
+          <div class="menu-photo">
+            <img src="https://images.unsplash.com/photo-1571934811356-5cc061b6821f?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Чай с чабрецом и мёдом" loading="lazy" onerror="this.style.opacity='0'">
+            <span class="menu-tag">напиток</span>
+            <button class="quick-add" type="button" data-add="tea" aria-label="Добавить чай в корзину">+</button>
+          </div>
+          <div class="menu-body">
+            <div class="menu-title-row"><h3>Чай с чабрецом и мёдом</h3><span class="menu-price">320 ₽</span></div>
+            <p>Чёрный чай, свежий чабрец, апельсин и цветочный мёд.</p>
+            <div class="menu-foot"><span class="menu-weight">400 мл</span></div>
+          </div>
+        </article>
+        <article class="menu-card reveal" data-category="drinks" data-id="lemonade" data-name="Домашний лимонад «Хвойный»" data-price="380">
+          <div class="menu-photo">
+            <img src="https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Домашний лимонад «Хвойный»" loading="lazy" onerror="this.style.opacity='0'">
+            <span class="menu-tag">напиток</span>
+            <button class="quick-add" type="button" data-add="lemonade" aria-label="Добавить лимонад в корзину">+</button>
+          </div>
+          <div class="menu-body">
+            <div class="menu-title-row"><h3>Домашний лимонад «Хвойный»</h3><span class="menu-price">380 ₽</span></div>
+            <p>Сосновые почки, лимон, эстрагон и немного тростникового сахара.</p>
+            <div class="menu-foot"><span class="menu-weight">400 мл</span></div>
+          </div>
+        </article>
+      </div>
+      <div class="menu-cta reveal">Не можете определиться? <button class="link-button" type="button" data-open="reservation">Приходите — подскажем за ужином</button></div>
+    </div>
+  </section>
+  <section class="delivery-section" id="delivery">
+    <div class="container delivery-shell">
+      <div class="delivery-info reveal">
+        <p class="eyebrow light">Доставка</p>
+        <h2 class="display light">Ужин из «Ольхи»<br><em>у вас дома</em></h2>
+        <p>Собираем заказ вручную, упаковываем так, чтобы блюдо доехало в идеальном виде, и привозим в течение часа. Всё, что нужно для хорошего вечера, — уже в коробке.</p>
+        <ul class="delivery-features">
+          <li><span class="num">01</span><div><strong>60 минут</strong><p>Доставляем по Москве в пределах ТТК. Курьер приедет точно ко времени.</p></div></li>
+          <li><span class="num">02</span><div><strong>Бесплатно от 2 500 ₽</strong><p>По Москве — 199 ₽. Заказ от 2 500 ₽ доставим бесплатно.</p></div></li>
+          <li><span class="num">03</span><div><strong>Термобоксы</strong><p>Сохраняют температуру и текстуру блюд. Соусы едут отдельно.</p></div></li>
+        </ul>
+        <div class="delivery-note"><i></i> Ежедневно с 12:00 до 22:30</div>
+      </div>
+      <div class="delivery-form-card reveal">
+        <div class="form-head">
+          <span>Быстрая заявка</span>
+          <h3>Оформить доставку</h3>
+          <p>Оставьте контакты — перезвоним в течение 5 минут, чтобы подтвердить заказ и время.</p>
+        </div>
+        <form id="deliveryForm" novalidate>
+          <div class="form-grid">
+            <div class="field"><label for="deliveryName">Имя</label><input id="deliveryName" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" required></div>
+            <div class="field"><label for="deliveryPhone">Телефон</label><input id="deliveryPhone" name="phone" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required></div>
+            <div class="field full"><label for="deliveryAddress">Адрес</label><input id="deliveryAddress" name="address" type="text" autocomplete="street-address" placeholder="Улица, дом, квартира" required></div>
+            <div class="field full"><label for="deliveryTime">Когда привезти</label><select id="deliveryTime" name="time" required><option value="">Выберите время</option><option>Как можно скорее</option><option>В течение часа</option><option>К 18:00</option><option>К 19:00</option><option>К 20:00</option><option>К 21:00</option></select></div>
+            <div class="field full"><label for="deliveryComment">Что приготовить</label><textarea id="deliveryComment" name="comment" placeholder="Например: говяжья щека, паста с грибами и два лимонада"></textarea></div>
+          </div>
+          <button class="btn btn-primary full" type="submit">Оформить доставку
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18 18 6M9 6h9v9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <p class="form-note">Нажимая кнопку, вы соглашаетесь с условиями обработки персональных данных.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reviews" id="reviews">
+    <div class="container">
+      <div class="reviews-head reveal">
+        <div>
+          <p class="eyebrow">Отзывы</p>
+          <h2 class="display">Гости <em>говорят</em></h2>
+        </div>
+        <div class="reviews-nav">
+          <button class="icon-btn" type="button" id="reviewPrev" aria-label="Предыдущий отзыв">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m0 0 6-6m-6 6 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="icon-btn" type="button" id="reviewNext" aria-label="Следующий отзыв">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="review-stage reveal" id="reviewStage">
+        <div class="review-stars" aria-label="Оценка 5 из 5">★★★★★</div>
+        <blockquote class="review-text" id="reviewText">«Заказывали ужин на годовщину. Утиная грудка и медовик — это что-то невероятное. А сервис такой, будто мы давно знакомы».</blockquote>
+        <div class="review-author">
+          <span class="review-avatar" id="reviewAvatar">А</span>
+          <div><strong id="reviewName">Анна К.</strong><span id="reviewMeta">гость ресторана · ужин на двоих</span></div>
+        </div>
+        <div class="review-dots" id="reviewDots" aria-label="Выбор отзыва"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section careers" id="careers">
+    <div class="container careers-grid">
+      <div class="careers-intro reveal">
+        <p class="eyebrow">Команда</p>
+        <h2 class="display">Работать у нас —<br><em>значит расти</em></h2>
+        <p class="lead">Мы ищем людей, которым нравится делать чуть больше, чем от них ждут. Взамен — обучение, честные чаевые и команда, на которую можно положиться.</p>
+        <ul class="benefits">
+          <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Бесплатное обучение и стажировки</li>
+          <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Прозрачные чаевые каждый день</li>
+          <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Гибкий график и оплачиваемый отпуск</li>
+          <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Питание и скидка 30% для близких</li>
+        </ul>
+        <blockquote class="career-quote">«Хороший сервис начинается с хорошей команды. Поэтому мы инвестируем в людей, а не в скрипты».<span>Артём Левин · шеф-повар</span></blockquote>
+      </div>
+      <div class="jobs-list reveal">
+        <article class="job-card">
+          <div class="job-info">
+            <h3>Су-шеф</h3>
+            <div class="job-meta"><span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.3"/><path d="M12 8v4l2.5 2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Полная занятость</span><span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h16M6 20V9l6-4 6 4v11" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>Смена 12 часов</span></div>
+            <div class="job-salary">от 110 000 ₽</div>
+          </div>
+          <button class="btn btn-outline btn-sm" type="button" data-open="career" data-position="Су-шеф">Откликнуться</button>
+        </article>
+        <article class="job-card">
+          <div class="job-info">
+            <h3>Официант</h3>
+            <div class="job-meta"><span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.3"/><path d="M12 8v4l2.5 2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Полная / частичная</span><span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h16M6 20V9l6-4 6 4v11" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>Гибкий график</span></div>
+            <div class="job-salary">от 65 000 ₽ + чаевые</div>
+          </div>
+          <button class="btn btn-outline btn-sm" type="button" data-open="career" data-position="Официант">Откликнуться</button>
+        </article>
+        <article class="job-card">
+          <div class="job-info">
+            <h3>Бармен</h3>
+            <div class="job-meta"><span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.3"/><path d="M12 8v4l2.5 2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Полная занятость</span><span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h16M6 20V9l6-4 6 4v11" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>Вечерние смены</span></div>
+            <div class="job-salary">от 75 000 ₽ + чаевые</div>
+          </div>
+          <button class="btn btn-outline btn-sm" type="button" data-open="career" data-position="Бармен">Откликнуться</button>
+        </article>
+        <div class="jobs-foot">
+          <span>Не нашли подходящую вакансию? Мы всегда рады знакомству.</span>
+          <button class="link-button" type="button" data-open="career" data-position="Другое">Отправить резюме</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="booking-cta" id="contacts">
+    <div class="booking-bg" aria-hidden="true"></div>
+    <div class="container booking-inner">
+      <div class="reveal">
+        <p class="eyebrow light">Бронирование</p>
+        <h2 class="display">Ваш стол<br><em>уже ждёт</em></h2>
+      </div>
+      <div class="booking-side reveal">
+        <p>Забронируйте стол на вечер — подтвердим бронь в течение 10 минут. Для компаний от 8 человек позвоните нам напрямую.</p>
+        <button class="btn btn-light" type="button" data-open="reservation">Забронировать стол
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18 18 6M9 6h9v9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="booking-contacts">
+          <div><strong>Адрес</strong>Москва, Большая Никитская, 12</div>
+          <div><strong>Телефон</strong><a href="tel:+74951204707">+7 (495) 120-47-07</a></div>
+          <div><strong>Сегодня</strong>12:00 — 23:00</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="logo" href="#home" aria-label="Ольха — на главную">
+          <span class="logo-mark">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C8.8 7.5 5.5 14.2 7.4 23.4c8.9 1.4 15.7-3.1 17.8-12.5-4.8.7-8.7 2.9-11.6 6.5.9-5 3.5-8.9 7.4-12.3-5.1 1.2-8.8 4-10.8 7.9-.2-4.1 1.8-7.6 5.8-10Z" fill="currentColor"/></svg>
+          </span>
+          <span class="logo-type"><span class="logo-name">Ольха</span><span class="logo-sub">kitchen &amp; wine</span></span>
+        </a>
+        <p>Современная русская кухня в центре Москвы. Сезонные продукты, открытый огонь и вино, которое хочется пить.</p>
+        <div class="socials">
+          <a href="https://t.me/olha_moscow" target="_blank" rel="noopener" aria-label="Ольха в Telegram">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m20 4-4 16-5-4-3 3 .5-5L19 5.5 8.5 14 4 12l16-8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="https://vk.com/olha_moscow" target="_blank" rel="noopener" aria-label="Ольха во ВКонтакте">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 8c.7 5 3.3 8 7 8h1v-3c1.4 1 2.4 2 3 3h3c-.7-2-2-3.8-4-5 1.7-1.3 2.8-3 3.5-5h-2.8c-.6 1.4-1.5 2.6-2.7 3.5V6h-1v5c-2.4-.5-4-3-4.2-5H5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+        <div class="newsletter">
+          <form id="newsletterForm">
+            <input type="email" name="email" placeholder="Email для новостей и закрытых ужинов" aria-label="Email для подписки" required>
+            <button type="submit" aria-label="Подписаться">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Навигация</h4>
+        <a href="#about">О ресторане</a>
+        <a href="#menu">Меню</a>
+        <a href="#delivery">Доставка</a>
+        <a href="#careers">Вакансии</a>
+        <a href="#contacts">Контакты</a>
+      </div>
+      <div class="footer-col">
+        <h4>Контакты</h4>
+        <p>Москва,<br>Большая Никитская, 12</p>
+        <a href="tel:+74951204707">+7 (495) 120-47-07</a>
+        <a href="mailto:hello@olha.restaurant">hello@olha.restaurant</a>
+        <a href="https://yandex.ru/maps/?text=Москва%2C%20Большая%20Никитская%2C%2012" target="_blank" rel="noopener">Построить маршрут</a>
+      </div>
+      <div class="footer-col">
+        <h4>Часы работы</h4>
+        <p>Пн–Чт · 12:00–23:00</p>
+        <p>Пт–Сб · 12:00–00:00</p>
+        <p>Вс · 12:00–22:00</p>
+        <p>Доставка до 22:30</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Ольха. Все права защищены.</span>
+      <span>Москва · Большая Никитская, 12</span>
+    </div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+
+<aside class="cart-drawer" id="cartDrawer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+  <div class="cart-head">
+    <div>
+      <h3 id="cartTitle">Ваш заказ</h3>
+      <small>Доставка по Москве</small>
+    </div>
+    <button class="cart-close" type="button" data-close-cart aria-label="Закрыть корзину">×</button>
+  </div>
+  <div class="cart-body" id="cartItems"></div>
+  <div class="cart-foot">
+    <div class="free-delivery" id="freeDelivery">Бесплатная доставка от 2 500 ₽</div>
+    <div class="free-bar"><span id="freeBar"></span></div>
+    <div class="cart-total-row"><span>Итого</span><strong id="cartTotal">0 ₽</strong></div>
+    <button class="btn btn-primary full" type="button" id="checkoutBtn">Перейти к оформлению</button>
+    <p class="note">Доставка 199 ₽ · бесплатно от 2 500 ₽</p>
+  </div>
+</aside>
+
+<div class="modal" id="reservationModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="reservationTitle">
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-panel">
+    <button class="modal-close" type="button" data-close-modal aria-label="Закрыть">×</button>
+    <div class="modal-head">
+      <p class="eyebrow">Бронирование</p>
+      <h2 id="reservationTitle">Забронировать стол</h2>
+      <p>Оставьте детали — подтвердим бронь в течение 10 минут по телефону.</p>
+    </div>
+    <form id="reservationForm" novalidate>
+      <div class="form-grid">
+        <div class="field"><label for="resName">Имя</label><input id="resName" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" required></div>
+        <div class="field"><label for="resPhone">Телефон</label><input id="resPhone" name="phone" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required></div>
+        <div class="field"><label for="resDate">Дата</label><input id="resDate" name="date" type="date" required></div>
+        <div class="field"><label for="resTime">Время</label><select id="resTime" name="time" required><option value="">Выберите время</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option></select></div>
+        <div class="field"><label for="resGuests">Гостей</label><select id="resGuests" name="guests" required><option value="">Сколько вас</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>Больше 8</option></select></div>
+        <div class="field"><label for="resOccasion">Повод</label><select id="resOccasion" name="occasion"><option>Ужин</option><option>День рождения</option><option>Годовщина</option><option>Деловая встреча</option><option>Просто так</option></select></div>
+        <div class="field full"><label for="resComment">Комментарий</label><textarea id="resComment" name="comment" placeholder="Аллергии, детское кресло, любимый столик — всё учтём"></textarea></div>
+      </div>
+      <label class="check"><input type="checkbox" name="consent" required><span>Согласен с условиями бронирования и обработкой персональных данных.</span></label>
+      <button class="btn btn-primary full" type="submit">Забронировать стол
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18 18 6M9 6h9v9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="checkoutModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-panel wide">
+    <button class="modal-close" type="button" data-close-modal aria-label="Закрыть">×</button>
+    <div class="modal-head">
+      <p class="eyebrow">Оформление</p>
+      <h2 id="checkoutTitle">Доставка заказа</h2>
+      <p>Курьер приедет в течение 45–60 минут. Перед выездом позвоним, чтобы уточнить детали.</p>
+    </div>
+    <form id="checkoutForm" novalidate>
+      <div class="choice-row">
+        <label class="choice"><input type="radio" name="deliveryMethod" value="delivery" checked><span><strong>Доставка</strong><small>45–60 минут · 199 ₽</small></span></label>
+        <label class="choice"><input type="radio" name="deliveryMethod" value="pickup"><span><strong>Самовывоз</strong><small>Большая Никитская, 12 · 25 минут</small></span></label>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="checkoutName">Имя</label><input id="checkoutName" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" required></div>
+        <div class="field"><label for="checkoutPhone">Телефон</label><input id="checkoutPhone" name="phone" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required></div>
+        <div class="field full" id="checkoutAddressField"><label for="checkoutAddress">Адрес доставки</label><input id="checkoutAddress" name="address" type="text" autocomplete="street-address" placeholder="Улица, дом, квартира" required></div>
+        <div class="field"><label for="checkoutTime">Время</label><select id="checkoutTime" name="time"><option>Как можно скорее</option><option>К 18:00</option><option>К 19:00</option><option>К 20:00</option><option>К 21:00</option></select></div>
+        <div class="field"><label for="checkoutPayment">Оплата</label><select id="checkoutPayment" name="payment"><option value="online">Онлайн</option><option value="cash">При получении</option></select></div>
+        <div class="field full"><label for="checkoutComment">Комментарий</label><textarea id="checkoutComment" name="comment" placeholder="Домофон, этаж, пожелания к заказу"></textarea></div>
+      </div>
+      <div class="order-summary">
+        <div class="summary-row"><span>Позиции</span><span id="summaryCount">0</span></div>
+        <div class="summary-row"><span>Стоимость блюд</span><span id="summarySubtotal">0 ₽</span></div>
+        <div class="summary-row"><span>Доставка</span><span id="summaryDelivery">0 ₽</span></div>
+        <div class="summary-row total"><span>Итого</span><span id="summaryTotal">0 ₽</span></div>
+      </div>
+      <button class="btn btn-primary full" type="submit">Подтвердить заказ
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18 18 6M9 6h9v9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <p class="form-note">Нажимая кнопку, вы подтверждаете состав заказа и согласие на обработку данных.</p>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="careerModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="careerTitle">
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-panel">
+    <button class="modal-close" type="button" data-close-modal aria-label="Закрыть">×</button>
+    <div class="modal-head">
+      <p class="eyebrow">Команда</p>
+      <h2 id="careerTitle">Откликнуться</h2>
+      <p>Расскажите немного о себе — HR-менеджер свяжется с вами в течение двух рабочих дней.</p>
+    </div>
+    <form id="careerForm" novalidate>
+      <div class="form-grid">
+        <div class="field"><label for="careerName">Имя</label><input id="careerName" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" required></div>
+        <div class="field"><label for="careerPhone">Телефон</label><input id="careerPhone" name="phone" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required></div>
+        <div class="field"><label for="careerPosition">Вакансия</label><select id="careerPosition" name="position" required><option value="">Выберите вакансию</option><option>Су-шеф</option><option>Официант</option><option>Бармен</option><option>Повар</option><option>Хостес</option><option>Другое</option></select></div>
+        <div class="field"><label for="careerExperience">Опыт</label><select id="careerExperience" name="experience"><option>Без опыта</option><option>До 1 года</option><option>1–3 года</option><option>Более 3 лет</option></select></div>
+        <div class="field full"><label for="careerResume">Ссылка на резюме</label><input id="careerResume" name="resume" type="url" placeholder="hh.ru, Google Drive или портфолио"></div>
+        <div class="field full"><label for="careerMessage">Пара слов о себе</label><textarea id="careerMessage" name="message" placeholder="Почему вам интересна «Ольха» и что вы умеете делать лучше всего"></textarea></div>
+      </div>
+      <label class="check"><input type="checkbox" name="consent" required><span>Согласен с обработкой персональных данных для рассмотрения отклика.</span></label>
+      <button class="btn btn-primary full" type="submit">Отправить отклик
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18 18 6M9 6h9v9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="successModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-panel success-panel">
+    <button class="modal-close" type="button" data-close-modal aria-label="Закрыть">×</button>
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h2 id="successTitle">Готово</h2>
+    <p id="successText"></p>
+    <div class="success-details" id="successDetails"></div>
+    <div class="success-actions">
+      <button class="btn btn-primary" type="button" id="calendarBtn" hidden>Добавить в календарь</button>
+      <button class="btn btn-outline" type="button" data-close-modal>Понятно</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (selector, context = document) => context.querySelector(selector);
+  const $$ = (selector, context = document) => Array.from(context.querySelectorAll(selector));
+  const body = document.body;
+  const header = $('#siteHeader');
+  const cartDrawer = $('#cartDrawer');
+  const scrim = $('#scrim');
+  const cartItemsEl = $('#cartItems');
+  const cartCountEl = $('#cartCount');
+  const cartTotalEl = $('#cartTotal');
+  const freeDeliveryEl = $('#freeDelivery');
+  const freeBarEl = $('#freeBar');
+  const checkoutBtn = $('#checkoutBtn');
+  const mobileMenu = $('#mobileMenu');
+  const burger = $('#burger');
+  const toastStack = $('#toastStack');
+  const DELIVERY_FEE = 199;
+  const FREE_FROM = 2500;
+  const CART_KEY = 'olha_cart_v1';
+
+  let activeModal = null;
+  let cart = loadCart();
+  let pendingCalendar = null;
+  let reviewIndex = 0;
+
+  function formatPrice(value) {
+    return new Intl.NumberFormat('ru-RU').format(Math.max(0, Math.round(value))) + ' ₽';
+  }
+
+  function loadCart() {
+    try {
+      const raw = localStorage.getItem(CART_KEY);
+      const data = raw ? JSON.parse(raw) : [];
+      return Array.isArray(data)
+        ? data.filter(item => item && item.id && Number(item.price) > 0 && Number(item.qty) > 0)
+        : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function saveCart() {
+    try {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    } catch (error) {
+      /* Storage can be unavailable in private mode. */
+    }
+  }
+
+  function getSubtotal() {
+    return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  }
+
+  function getItemCount() {
+    return cart.reduce((sum, item) => sum + item.qty, 0);
+  }
+
+  function syncBodyLock() {
+    const isLocked = Boolean(activeModal) || cartDrawer.classList.contains('is-open') || mobileMenu.classList.contains('is-open');
+    body.classList.toggle('no-scroll', isLocked);
+  }
+
+  function showToast(message) {
+    if (!toastStack) return;
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
+    toast.querySelector('span').textContent = message;
+    toastStack.appendChild(toast);
+    window.setTimeout(() => {
+      toast.classList.add('removing');
+      window.setTimeout(() => toast.remove(), 320);
+    }, 3200);
+  }
+
+  function openModal(modal) {
+    if (typeof modal === 'string') modal = document.getElementById(modal);
+    if (!modal) return;
+    if (activeModal && activeModal !== modal) closeModal(activeModal, true);
+    activeModal = modal;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    syncBodyLock();
+    const focusTarget = modal.querySelector('input:not([type="hidden"]):not([type="checkbox"]), select, textarea, button:not(.modal-close)');
+    window.setTimeout(() => {
+      if (activeModal === modal && focusTarget) focusTarget.focus({ preventScroll: true });
+    }, 180);
+  }
+
+  function closeModal(modal = activeModal, skipSync = false) {
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    if (activeModal === modal) activeModal = null;
+    if (!skipSync) syncBodyLock();
+  }
+
+  function openCart() {
+    if (activeModal) {
+      closeModal(activeModal, true);
+      activeModal = null;
+    }
+    closeMobileMenu();
+    cartDrawer.classList.add('is-open');
+    cartDrawer.setAttribute('aria-hidden', 'false');
+    scrim.classList.add('is-visible');
+    syncBodyLock();
+    window.setTimeout(() => {
+      const closeButton = $('.cart-close', cartDrawer);
+      if (closeButton) closeButton.focus({ preventScroll: true });
+    }, 180);
+  }
+
+  function closeCart() {
+    cartDrawer.classList.remove('is-open');
+    cartDrawer.setAttribute('aria-hidden', 'true');
+    scrim.classList.remove('is-visible');
+    syncBodyLock();
+  }
+
+  function closeMobileMenu() {
+    mobileMenu.classList.remove('is-open');
+    burger.classList.remove('is-open');
+    burger.setAttribute('aria-expanded', 'false');
+    syncBodyLock();
+  }
+
+  function toggleMobileMenu() {
+    const isOpen = mobileMenu.classList.toggle('is-open');
+    burger.classList.toggle('is-open', isOpen);
+    burger.setAttribute('aria-expanded', String(isOpen));
+    syncBodyLock();
+  }
+
+  function formatPhone(value) {
+    let digits = value.replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits[0] === '8') digits = '7' + digits.slice(1);
+    if (digits[0] !== '7') digits = '7' + digits;
+    digits = digits.slice(0, 11);
+    const rest = digits.slice(1);
+    let result = '+7';
+    if (rest.length) result += ' (' + rest.slice(0, 3);
+    if (rest.length >= 3) result += ')';
+    if (rest.length > 3) result += ' ' + rest.slice(3, 6);
+    if (rest.length > 6) result += '-' + rest.slice(6, 8);
+    if (rest.length > 8) result += '-' + rest.slice(8, 10);
+    return result;
+  }
+
+  function validatePhones(form) {
+    let valid = true;
+    form.querySelectorAll('input[type="tel"]').forEach(input => {
+      const digits = input.value.replace(/\D/g, '');
+      if (digits.length !== 11) {
+        input.setCustomValidity('Введите номер телефона полностью');
+        valid = false;
+      } else {
+        input.setCustomValidity('');
+      }
+    });
+    if (!valid) form.reportValidity();
+    return valid;
+  }
+
+  function toISODate(date) {
+    return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+  }
+
+  $$('input[type="tel"]').forEach(input => {
+    input.addEventListener('input', () => {
+      input.value = formatPhone(input.value);
+      input.setCustomValidity('');
+    });
+    input.addEventListener('focus', () => {
+      if (!input.value) input.value = '+7 (';
+    });
+    input.addEventListener('blur', () => {
+      if (input.value === '+7 (' || input.value === '+7') input.value = '';
+    });
+  });
+
+  const today = new Date();
+  const tomorrow = new Date(today);
+  tomorrow.setDate(today.getDate() + 1);
+  const resDate = $('#resDate');
+  if (resDate) {
+    resDate.min = toISODate(today);
+    resDate.value = toISODate(tomorrow);
+  }
+
+  const updateHeader = () => header.classList.toggle('is-scrolled', window.scrollY > 14);
+  updateHeader();
+  window.addEventListener('scroll', updateHeader, { passive: true });
+
+  const announcementClose = $('#announcementClose');
+  if (announcementClose) {
+    announcementClose.addEventListener('click', () => {
+      const announcement = $('#announcement');
+      if (announcement) announcement.remove();
+    });
+  }
+
+  burger.addEventListener('click', toggleMobileMenu);
+  $$('#mobileMenu a').forEach(link => link.addEventListener('click', () => window.setTimeout(closeMobileMenu, 0)));
+  scrim.addEventListener('click', closeCart);
+
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-open]');
+    if (opener) {
+      event.preventDefault();
+      const type = opener.dataset.open;
+      if (type === 'reservation') {
+        closeMobileMenu();
+        openModal('reservationModal');
+      }
+      if (type === 'career') {
+        closeMobileMenu();
+        const position = opener.dataset.position;
+        const positionSelect = $('#careerPosition');
+        if (position && positionSelect) positionSelect.value = position;
+        openModal('careerModal');
+      }
+    }
+
+    const cartOpener = event.target.closest('[data-open-cart]');
+    if (cartOpener) {
+      event.preventDefault();
+      openCart();
+    }
+
+    const cartCloser = event.target.closest('[data-close-cart]');
+    if (cartCloser) {
+      event.preventDefault();
+      closeCart();
+    }
+
+    const modalCloser = event.target.closest('[data-close-modal]');
+    if (modalCloser) {
+      event.preventDefault();
+      const modal = modalCloser.closest('.modal');
+      if (modal) closeModal(modal);
+    }
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (activeModal) {
+      closeModal();
+    } else if (cartDrawer.classList.contains('is-open')) {
+      closeCart();
+    } else if (mobileMenu.classList.contains('is-open')) {
+      closeMobileMenu();
+    }
+  });
+
+  const revealElements = $$('.reveal');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+    revealElements.forEach(element => observer.observe(element));
+  } else {
+    revealElements.forEach(element => element.classList.add('is-visible'));
+  }
+
+  const menuTabs = $$('.menu-tab');
+  const menuCards = $$('.menu-card');
+
+  function filterMenu(filter) {
+    menuTabs.forEach(tab => {
+      const isActive = tab.dataset.filter === filter;
+      tab.classList.toggle('active', isActive);
+      tab.setAttribute('aria-selected', String(isActive));
+    });
+    menuCards.forEach((card, index) => {
+      const show = filter === 'all' || card.dataset.category === filter;
+      card.classList.toggle('is-hidden', !show);
+      if (show) {
+        card.classList.remove('anim');
+        void card.offsetWidth;
+        card.style.animationDelay = Math.min(index, 7) * 32 + 'ms';
+        card.classList.add('anim');
+      }
+    });
+  }
+
+  menuTabs.forEach(tab => tab.addEventListener('click', () => filterMenu(tab.dataset.filter)));
+
+  function plural(number, one, few, many) {
+    const mod10 = number % 10;
+    const mod100 = number % 100;
+    if (mod10 === 1 && mod100 !== 11) return one;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
+    return many;
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+    }[character]));
+  }
+
+  function updateCartCount() {
+    const count = getItemCount();
+    cartCountEl.textContent = String(count);
+    cartCountEl.classList.toggle('is-empty', count === 0);
+  }
+
+  function renderCart() {
+    updateCartCount();
+    const subtotal = getSubtotal();
+    cartTotalEl.textContent = formatPrice(subtotal);
+
+    if (subtotal === 0) {
+      freeDeliveryEl.innerHTML = 'Бесплатная доставка от 2 500 ₽';
+    } else if (subtotal >= FREE_FROM) {
+      freeDeliveryEl.innerHTML = 'Бесплатная доставка — уже ваша';
+    } else {
+      freeDeliveryEl.innerHTML = 'До бесплатной доставки <strong>' + formatPrice(FREE_FROM - subtotal) + '</strong>';
+    }
+    freeBarEl.style.width = Math.min(100, subtotal / FREE_FROM * 100) + '%';
+
+    if (!cart.length) {
+      cartItemsEl.innerHTML = '<div class="cart-empty">' +
+        '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 8h14l-1 11H6L5 8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9 9V6.8a3 3 0 0 1 6 0V9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>' +
+        '<h4>Пока пусто</h4><p>Добавьте блюда из меню — и мы всё привезём.</p>' +
+        '<a class="btn btn-outline btn-sm" href="#menu" data-close-cart>Перейти в меню</a></div>';
+      return;
+    }
+
+    cartItemsEl.innerHTML = cart.map(item => {
+      const image = item.image ? '<img src="' + item.image + '" alt="" loading="lazy" onerror="this.style.opacity=\'0\'">' : '';
+      return '<div class="cart-item" data-cart-id="' + escapeHTML(item.id) + '">' +
+        '<div class="cart-item-img">' + image + '</div>' +
+        '<div class="cart-item-info"><h4>' + escapeHTML(item.name) + '</h4>' +
+        '<div class="cart-item-price">' + formatPrice(item.price) + '</div>' +
+        '<div class="qty"><button type="button" data-qty="dec" aria-label="Уменьшить количество">−</button><span>' + item.qty + '</span><button type="button" data-qty="inc" aria-label="Увеличить количество">+</button></div></div>' +
+        '<button class="cart-remove" type="button" data-qty="remove" aria-label="Удалить ' + escapeHTML(item.name) + '">Удалить</button></div>';
+    }).join('');
+  }
+
+  function addToCart(item) {
+    const existing = cart.find(cartItem => cartItem.id === item.id);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({ ...item, qty: 1 });
+    }
+    saveCart();
+    renderCart();
+    const cartButton = $('[data-open-cart]');
+    if (cartButton) {
+      cartButton.classList.remove('bump');
+      void cartButton.offsetWidth;
+      cartButton.classList.add('bump');
+    }
+    showToast('«' + item.name + '» добавлено в корзину');
+  }
+
+  const menuGrid = $('#menuGrid');
+  if (menuGrid) {
+    menuGrid.addEventListener('click', event => {
+      const button = event.target.closest('[data-add]');
+      if (!button) return;
+      const card = button.closest('.menu-card');
+      if (!card) return;
+      const image = card.querySelector('img');
+      addToCart({
+        id: card.dataset.id,
+        name: card.dataset.name,
+        price: Number(card.dataset.price),
+        image: image ? image.currentSrc || image.src : ''
+      });
+      const original = button.textContent;
+      button.textContent = '✓';
+      button.classList.add('added');
+      window.setTimeout(() => {
+        button.textContent = original;
+        button.classList.remove('added');
+      }, 850);
+    });
+  }
+
+  cartItemsEl.addEventListener('click', event => {
+    const button = event.target.closest('[data-qty]');
+    if (!button) return;
+    const row = button.closest('[data-cart-id]');
+    if (!row) return;
+    const item = cart.find(cartItem => cartItem.id === row.dataset.cartId);
+    if (!item) return;
+    const action = button.dataset.qty;
+    if (action === 'inc') item.qty += 1;
+    if (action === 'dec') {
+      if (item.qty > 1) item.qty -= 1;
+      else cart = cart.filter(cartItem => cartItem.id !== item.id);
+    }
+    if (action === 'remove') cart = cart.filter(cartItem => cartItem.id !== item.id);
+    saveCart();
+    renderCart();
+  });
+
+  function getCheckoutMethod() {
+    const checked = $('input[name="deliveryMethod"]:checked');
+    return checked ? checked.value : 'delivery';
+  }
+
+  function getCheckoutFee() {
+    const subtotal = getSubtotal();
+    if (getCheckoutMethod() === 'pickup' || subtotal >= FREE_FROM || subtotal === 0) return 0;
+    return DELIVERY_FEE;
+  }
+
+  function updateCheckoutSummary() {
+    const subtotal = getSubtotal();
+    const method = getCheckoutMethod();
+    const fee = getCheckoutFee();
+    const isPickup = method === 'pickup';
+    const addressField = $('#checkoutAddressField');
+    const addressInput = $('#checkoutAddress');
+    if (addressField) addressField.classList.toggle('is-hidden', isPickup);
+    if (addressInput) addressInput.required = !isPickup;
+    $('#summaryCount').textContent = getItemCount() + ' ' + plural(getItemCount(), 'позиция', 'позиции', 'позиций');
+    $('#summarySubtotal').textContent = formatPrice(subtotal);
+    $('#summaryDelivery').textContent = isPickup ? 'Самовывоз' : fee === 0 ? 'Бесплатно' : formatPrice(fee);
+    $('#summaryTotal').textContent = formatPrice(subtotal + fee);
+  }
+
+  $$('input[name="deliveryMethod"]').forEach(radio => radio.addEventListener('change', updateCheckoutSummary));
+
+  checkoutBtn.addEventListener('click', () => {
+    if (!cart.length) {
+      showToast('Сначала добавьте блюда из меню');
+      return;
+    }
+    closeCart();
+    updateCheckoutSummary();
+    openModal('checkoutModal');
+  });
+
+  const checkoutForm = $('#checkoutForm');
+  checkoutForm.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!validatePhones(checkoutForm)) return;
+    if (!checkoutForm.reportValidity()) return;
+    if (!cart.length) {
+      showToast('Корзина пуста');
+      return;
+    }
+
+    const formData = new FormData(checkoutForm);
+    const method = formData.get('deliveryMethod');
+    const subtotal = getSubtotal();
+    const fee = method === 'pickup' || subtotal >= FREE_FROM ? 0 : DELIVERY_FEE;
+    const total = subtotal + fee;
+    const orderNumber = 'OL-' + Math.floor(10000 + Math.random() * 90000);
+    const name = String(formData.get('name') || '').trim();
+    const itemCount = getItemCount();
+    const details = [
+      ['Номер заказа', orderNumber],
+      ['Состав', itemCount + ' ' + plural(itemCount, 'позиция', 'позиции', 'позиций') + ' на ' + formatPrice(subtotal)],
+      [method === 'pickup' ? 'Самовывоз' : 'Доставка', method === 'pickup' ? 'Большая Никитская, 12 · 25–30 минут' : 'Курьером · 45–60 минут'],
+      ['Оплата', formData.get('payment') === 'online' ? 'Онлайн' : 'При получении'],
+      ['Итого', formatPrice(total)]
+    ];
+
+    checkoutForm.reset();
+    cart = [];
+    saveCart();
+    renderCart();
+    updateCheckoutSummary();
+    closeModal($('#checkoutModal'));
+    showSuccess({
+      title: 'Заказ принят',
+      text: (name ? name + ', спасибо! ' : 'Спасибо! ') + (method === 'pickup'
+        ? 'Мы уже собираем ваш заказ. Заберите его через 25–30 минут по адресу: Большая Никитская, 12.'
+        : 'Курьер выедет в течение 15 минут и привезёт заказ в течение 45–60 минут.'),
+      details
+    });
+  });
+
+  function downloadCalendar() {
+    if (!pendingCalendar) return;
+    const { dateRaw, time, name, guests, code } = pendingCalendar;
+    const start = new Date(dateRaw + 'T' + time + ':00');
+    const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+    const stamp = date => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const escapeICS = value => String(value).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'CALSCALE:GREGORIAN',
+      'PRODID:-//Olha//Reservation//RU',
+      'BEGIN:VEVENT',
+      'UID:' + Date.now() + '@olha.restaurant',
+      'DTSTAMP:' + stamp(new Date()),
+      'DTSTART:' + stamp(start),
+      'DTEND:' + stamp(end),
+      'SUMMARY:' + escapeICS('Ужин в ресторане «Ольха»'),
+      'LOCATION:' + escapeICS('Москва, Большая Никитская, 12'),
+      'DESCRIPTION:' + escapeICS('Бронь ' + code + '. Гостей: ' + guests + '. Имя: ' + name + '.'),
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n');
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'olha-reservation.ics';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    showToast('Бронирование добавлено в календарь');
+  }
+
+  function showSuccess({ title, text, details = [], calendar = false }) {
+    $('#successTitle').textContent = title;
+    $('#successText').textContent = text;
+    const detailsContainer = $('#successDetails');
+    detailsContainer.replaceChildren();
+    details.forEach(([label, value]) => {
+      const row = document.createElement('div');
+      const labelElement = document.createElement('span');
+      const valueElement = document.createElement('strong');
+      labelElement.textContent = label;
+      valueElement.textContent = value;
+      row.append(labelElement, valueElement);
+      detailsContainer.appendChild(row);
+    });
+    detailsContainer.hidden = details.length === 0;
+    $('#calendarBtn').hidden = !calendar;
+    openModal('successModal');
+  }
+
+  const reservationForm = $('#reservationForm');
+  reservationForm.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!validatePhones(reservationForm)) return;
+    if (!reservationForm.reportValidity()) return;
+
+    const formData = new FormData(reservationForm);
+    const name = String(formData.get('name') || '').trim();
+    const dateRaw = String(formData.get('date') || '');
+    const time = String(formData.get('time') || '');
+    const guests = String(formData.get('guests') || '');
+    const dateObject = new Date(dateRaw + 'T12:00:00');
+    if (Number.isNaN(dateObject.getTime())) {
+      showToast('Выберите дату визита');
+      return;
+    }
+
+    const dateText = dateObject.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+    const code = 'OL-' + Math.floor(1000 + Math.random() * 9000);
+    pendingCalendar = { dateRaw, time, name, guests, code };
+
+    const details = [
+      ['Дата', dateText],
+      ['Время', time],
+      ['Гостей', guests],
+      ['Бронь', code]
+    ];
+
+    reservationForm.reset();
+    if (resDate) {
+      resDate.min = toISODate(today);
+      resDate.value = toISODate(tomorrow);
+    }
+    closeModal($('#reservationModal'));
+    showSuccess({
+      title: 'Стол забронирован',
+      text: (name ? name + ', ждём вас ' : 'Ждём вас ') + dateText + ' в ' + time + '. Бронь ' + code + '. За 2 часа до визита отправим напоминание.',
+      details,
+      calendar: true
+    });
+  });
+
+  const deliveryForm = $('#deliveryForm');
+  deliveryForm.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!validatePhones(deliveryForm)) return;
+    if (!deliveryForm.reportValidity()) return;
+
+    const formData = new FormData(deliveryForm);
+    const name = String(formData.get('name') || '').trim();
+    const requestNumber = 'D-' + Math.floor(1000 + Math.random() * 9000);
+    pendingCalendar = null;
+    const details = [
+      ['Заявка', requestNumber],
+      ['Адрес', String(formData.get('address') || '')],
+      ['Время', String(formData.get('time') || '')],
+      ['Телефон', String(formData.get('phone') || '')]
+    ];
+
+    deliveryForm.reset();
+    showSuccess({
+      title: 'Заявка принята',
+      text: (name ? name + ', спасибо! ' : 'Спасибо! ') + 'Перезвоним в течение 5 минут, чтобы подтвердить состав заказа и время доставки.',
+      details
+    });
+  });
+
+  const careerForm = $('#careerForm');
+  careerForm.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!validatePhones(careerForm)) return;
+    if (!careerForm.reportValidity()) return;
+
+    const formData = new FormData(careerForm);
+    const name = String(formData.get('name') || '').trim();
+    const position = String(formData.get('position') || '');
+    const positionText = position === 'Другое' ? 'в команду «Ольхи»' : 'на вакансию «' + position + '»';
+    pendingCalendar = null;
+    const details = [
+      ['Вакансия', position],
+      ['Имя', name],
+      ['Телефон', String(formData.get('phone') || '')]
+    ];
+
+    careerForm.reset();
+    showSuccess({
+      title: 'Отклик отправлен',
+      text: (name ? name + ', спасибо! ' : 'Спасибо! ') + 'Мы получили ваш отклик ' + positionText + '. HR-менеджер свяжется с вами в течение двух рабочих дней.',
+      details
+    });
+  });
+
+  const newsletterForm = $('#newsletterForm');
+  if (newsletterForm) {
+    newsletterForm.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!newsletterForm.reportValidity()) return;
+      const formData = new FormData(newsletterForm);
+      const email = String(formData.get('email') || '');
+      newsletterForm.reset();
+      showToast('Готово! Подписка оформлена на ' + email);
+    });
+  }
+
+  const calendarBtn = $('#calendarBtn');
+  if (calendarBtn) calendarBtn.addEventListener('click', downloadCalendar);
+
+  const reviews = [
+    {
+      text: 'Заказывали ужин на годовщину. Утиная грудка и медовик — это что-то невероятное. А сервис такой, будто мы давно знакомы.',
+      name: 'Анна К.',
+      meta: 'гость ресторана · ужин на двоих',
+      avatar: 'А'
+    },
+    {
+      text: 'Лучшая доставка в центре: приехало за 45 минут, всё горячее, упаковка как из витрины. Теперь заказываем по пятницам.',
+      name: 'Дмитрий С.',
+      meta: 'доставка · заказ на дом',
+      avatar: 'Д'
+    },
+    {
+      text: 'Уютно, красиво и без пафоса. Идеальное место для долгого обеда с бокалом вина. Отдельное спасибо за внимание к деталям.',
+      name: 'Екатерина В.',
+      meta: 'гость ресторана · обед',
+      avatar: 'Е'
+    },
+    {
+      text: 'Бронировали стол на восемь человек — всё организовали идеально. Отдельное спасибо за детское меню и терпение к нашей компании.',
+      name: 'Илья и Наталья',
+      meta: 'гости ресторана · семейный ужин',
+      avatar: 'И'
+    }
+  ];
+
+  const reviewText = $('#reviewText');
+  const reviewName = $('#reviewName');
+  const reviewMeta = $('#reviewMeta');
+  const reviewAvatar = $('#reviewAvatar');
+  const reviewDots = $('#reviewDots');
+  const reviewStage = $('#reviewStage');
+
+  function renderReview() {
+    const review = reviews[reviewIndex];
+    reviewText.textContent = '«' + review.text + '»';
+    reviewName.textContent = review.name;
+    reviewMeta.textContent = review.meta;
+    reviewAvatar.textContent = review.avatar;
+    $$('.review-dot', reviewDots).forEach((dot, index) => dot.classList.toggle('active', index === reviewIndex));
+    if (reviewStage && typeof reviewStage.animate === 'function') {
+      reviewStage.animate(
+        [{ opacity: 0.35, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 380, easing: 'ease-out' }
+      );
+    }
+  }
+
+  if (reviewDots) {
+    reviews.forEach((review, index) => {
+      const dot = document.createElement('button');
+      dot.className = 'review-dot';
+      dot.type = 'button';
+      dot.setAttribute('aria-label', 'Отзыв ' + (index + 1));
+      dot.addEventListener('click', () => {
+        if (reviewIndex === index) return;
+        reviewIndex = index;
+        renderReview();
+      });
+      reviewDots.appendChild(dot);
+    });
+  }
+
+  $('#reviewPrev').addEventListener('click', () => {
+    reviewIndex = (reviewIndex - 1 + reviews.length) % reviews.length;
+    renderReview();
+  });
+
+  $('#reviewNext').addEventListener('click', () => {
+    reviewIndex = (reviewIndex + 1) % reviews.length;
+    renderReview();
+  });
+
+  renderCart();
+  updateCheckoutSummary();
+  renderReview();
+})();
+</script>
+</body>
+</html>

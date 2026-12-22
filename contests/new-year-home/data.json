@@ -1,0 +1,43 @@
+{
+  "title": "Ney Year Home",
+  "description": "Осмотри новогодний домик в зимнем лесу",
+  "date": "2026-12-22",
+  "models": {
+    "gigachat.html": {
+      "shortName": "GigaChat",
+      "fullName": "GigaChat 4 (Reasoning) ",
+      "time": "34м 57с",
+      "revisions": 5
+    },
+    "aliceai.html": {
+      "shortName": "Алиса AI",
+      "fullName": "Alice AI LLM (Expert)",
+      "time": "10м 51с",
+      "revisions": 2
+    },
+    "deepseek-browser.html": {
+      "shortName": "DeepSeek Browser",
+      "fullName": "DeepSeek Browser (Thinking)",
+      "time": "13м 12с",
+      "revisions": 2
+    },
+    "deepseek.html": {
+      "shortName": "DeepSeek",  
+      "fullName": "DeepSeek V4.1 Flash 1214 (high)",
+      "time": "33м 7с",
+      "revisions": 0
+    },
+    "gpt.html": {
+      "shortName": "ChatGPT",
+      "fullName": "GPT-5.6 Luna (Thinking)",
+      "time": "19м 27с",
+      "revisions": 4
+    },
+    "claude.html": {
+      "shortName": "Claude",
+      "fullName": "Claude Sonnet 5.6 (Medium)",
+      "time": "2м 15с",
+      "revisions": 0
+    }
+  }
+}

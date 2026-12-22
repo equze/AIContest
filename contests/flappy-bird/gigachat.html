@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flappy Bird — пиксельная копия</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #1b1c2a; color: #e8e8ec; font-family: "Courier New", monospace;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 10px; padding: 12px; user-select: none;
+  }
+  h1 { font-size: 22px; letter-spacing: 6px; color: #ffd23f; text-shadow: 3px 3px 0 #b8860b; }
+  .wrap { position: relative; }
+  canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges;
+           background: #6ecbf5; border: 4px solid #2a2d3a; border-radius: 6px; }
+  #hint { font-size: 12px; color: #9aa0b4; text-align: center; }
+  .bar { display: flex; gap: 14px; font-size: 13px; color: #c6ccd8; }
+  .bar b { color: #ffd23f; }
+  .skinrow { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+  .skinrow button, .btn {
+    font-family: inherit; font-size: 13px; padding: 8px 14px; cursor: pointer;
+    background: #2a2d3a; color: #e8e8ec; border: 2px solid #4a4f63; border-radius: 4px;
+  }
+  .skinrow button.on, .btn:hover { border-color: #ffd23f; }
+  .skinrow button.locked { color: #6b7084; cursor: not-allowed; }
+  #overlay { position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px; text-align: center;
+    background: rgba(18,20,30,.82); border-radius: 4px; padding: 18px; }
+  #overlay.hidden { display: none; }
+  #overlay h2 { font-size: 34px; letter-spacing: 8px; color: #ffd23f; text-shadow: 3px 3px 0 #000; }
+  #overlay p { font-size: 14px; color: #d7dbdd; }
+  #overlay .big { font-size: 24px; color: #7ce85c; font-weight: bold; }
+  .msg { font-size: 13px; color: #ffd23f; min-height: 16px; }
+</style>
+</head>
+<body>
+  <h1>FLAPPY BIRD</h1>
+  <div class="wrap">
+    <canvas id="game" width="288" height="512"></canvas>
+    <div id="overlay">
+      <h2 id="ovTitle">FLAPPY</h2>
+      <p id="ovText">Пробел / клик — взмах · P — пауза · M — звук</p>
+      <div id="ovScore" class="big"></div>
+      <button class="btn" id="ovBtn">ИГРАТЬ</button>
+      <div class="msg" id="ovMsg"></div>
+    </div>
+  </div>
+  <div class="bar">
+    <span>Рекорд: <b id="best">0</b></span>
+    <span>Игр: <b id="games">0</b></span>
+    <span>Труб: <b id="pipes">0</b></span>
+  </div>
+  <div class="skinrow" id="skins"></div>
+  <div id="hint">Пробел / клик / тап — взмах · P — пауза · M — звук</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const cv = $("game"), ctx = cv.getContext("2d");
+ctx.imageSmoothingEnabled = false;
+
+const W = 288, H = 512, GROUND = 40, GAP = 122, PIPE_W = 52;
+const GRAVITY = 0.42, JUMP = -5.3, MAX_FALL = 8.5, SPEED = 2.2;
+
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem("flappy_" + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("flappy_" + k, JSON.stringify(v)); } catch {} }
+};
+
+const SKINS = [
+  { id: "yellow", name: "Классика", need: 0,   pal: ["#f7d34a","#f5b360","#e8a02a","#3a2a1a","#d9c57a"] },
+  { id: "blue",   name: "Синее небо", need: 10,  pal: ["#4aa8e8","#7fc6f0","#2f7fb8","#1c2a3a","#a8d6e8"] },
+  { id: "red",    name: "Огонь",    need: 25,  pal: ["#e8523a","#f5987c","#b83a22","#2a1210","#e8c48a"] },
+  { id: "green",  name: "Лес",      need: 50,  pal: ["#52c84a","#8fd87a","#3a982a","#14221c","#b8d8a0"] },
+  { id: "shadow", name: "Тень",     need: 100, pal: ["#2d3440","#4a5566","#1a2028","#0a0d12","#7a8290"] }
+];
+
+let state = "menu";          // menu | ready | playing | paused | over
+let bird, pipes, clouds, groundX, score, frame, best, skinIdx;
+let games = store.get("games", 0), totalPipes = store.get("pipes", 0);
+let audioCtx = null, muted = store.get("muted", false);
+
+function bestNow() { return store.get("best", 0); }
+function unlockedCount() { return SKINS.filter(s => s.need <= bestNow()).length; }
+
+function beep(freq, dur, type = "square", vol = 0.08) {
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = vol;
+    o.connect(g); g.connect(audioCtx.destination);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch {}
+}
+
+function showOverlay(show) {
+  $("overlay").classList.toggle("hidden", !show);
+}
+
+function reset() {
+  bird = { x: 68, y: H / 2 - 12, v: 0, rot: 0 };
+  pipes = []; groundX = 0; score = 0; frame = 0;
+  clouds = [];
+  for (let i = 0; i < 5; i++) clouds.push({ x: Math.random() * W, y: 40 + Math.random() * 190, s: 2 + Math.random() * 3 });
+}
+
+function addPipe() {
+  const MIN_TOP = 54, MIN_BOTTOM = 44;
+  const maxTop = H - GROUND - GAP - MIN_BOTTOM;
+  const top = MIN_TOP + Math.random() * (maxTop - MIN_TOP);
+  pipes.push({ x: W + 8, top, w: PIPE_W, gap: GAP, counted: false });
+}
+
+function birdBox() {
+  return { x: bird.x + 4, y: bird.y + 3, w: 16, h: 17 };
+}
+
+function update() {
+  if (state === "paused") return;
+  frame++;
+
+  for (const c of clouds) { c.x -= 0.22; if (c.x < -44) { c.x = W + 24; c.y = 40 + Math.random() * 190; } }
+
+  if (state === "ready") {
+    bird.v = 0;
+    bird.y = H / 2 - 10 + Math.sin(frame / 14) * 3;
+    bird.rot = 0;
+    return;
+  }
+
+  if (state === "playing") {
+    bird.v = Math.min(bird.v + GRAVITY, MAX_FALL);
+    bird.y += bird.v;
+    bird.rot = Math.min(Math.max(bird.v * 2.4, -0.55), 0.85);
+
+    if (frame >= 60 && (frame - 60) % 100 === 0) addPipe();
+
+    for (let i = pipes.length - 1; i >= 0; i--) {
+      const p = pipes[i];
+      p.x -= SPEED;
+      if (!p.counted && bird.x > p.x + p.w) { p.counted = true; score++; totalPipes++; beep(900, 0.09, "square", 0.06); }
+      if (p.x + p.w < -8) pipes.splice(i, 1);
+    }
+
+    const b = birdBox();
+    if (b.y < -8 || b.y + b.h > H - GROUND + 4) { die(); return; }
+    for (const p of pipes) {
+      if (b.x + b.w > p.x + 3 && b.x < p.x + p.w - 3) {
+        if (b.y < p.top + 3 || b.y + b.h > p.top + p.gap - 3) { die(); return; }
+      }
+    }
+  }
+}
+
+function die() {
+  const prevBest = bestNow();
+  state = "over";
+  games++;
+  store.set("games", games);
+  store.set("pipes", totalPipes);
+  if (score > prevBest) { store.set("best", score); }
+  best = bestNow();
+  $("best").textContent = best;
+  $("games").textContent = games;
+  $("pipes").textContent = totalPipes;
+
+  const unlockedNow = unlockedCount();
+  $("ovTitle").textContent = "GAME OVER";
+  $("ovScore").textContent = "Счёт: " + score + "   Рекорд: " + best;
+  $("ovText").textContent = "Пробел / клик — заново";
+  $("ovBtn").textContent = "ЕЩЁ РАЗ";
+  $("ovMsg").textContent = unlockedNow > (SKINS.filter(s => s.need <= prevBest).length)
+    ? "Новый скин открыт в меню ниже!"
+    : "";
+  showOverlay(true);
+  buildSkins();
+  beep(120, 0.35, "sawtooth", 0.1);
+  beep(70, 0.5, "sawtooth", 0.12);
+}
+
+function start() {
+  best = bestNow();
+  reset();
+  state = "ready";
+  showOverlay(false);
+  buildSkins();
+}
+
+function jump() {
+  if (state === "menu" || state === "over") return;
+  if (state === "ready") state = "playing";
+  bird.v = JUMP;
+  bird.rot = -0.5;
+  beep(660, 0.1, "square", 0.07);
+}
+
+// ---------- пиксельная отрисовка ----------
+
+const DIGITS = {
+  "0": ["01110","10001","10011","10101","11001","10001","01110"],
+  "1": ["00100","01100","00100","00100","00100","00100","01110"],
+  "2": ["01110","10001","00001","00110","01000","10000","11111"],
+  "3": ["11110","00001","00001","01110","00001","00001","11110"],
+  "4": ["00010","00110","01010","10010","11111","00010","00010"],
+  "5": ["11111","10000","10000","11110","00001","00001","11110"],
+  "6": ["01110","10000","10000","11110","10001","10001","01110"],
+  "7": ["11111","00001","00010","00100","01000","01000","01000"],
+  "8": ["01110","10001","10001","01110","10001","10001","01110"],
+  "9": ["01110","10001","10001","01111","00001","00010","01100"]
+};
+
+function drawDigit(n, x, y, s) {
+  const rows = DIGITS[String(n)];
+  if (!rows) return;
+  for (let r = 0; r < rows.length; r++)
+    for (let c = 0; c < rows[r].length; c++)
+      if (rows[r][c] === "1") ctx.fillRect(x + c * s, y + r * s, s, s);
+}
+
+function drawNumber(n, x, y, s) {
+  ctx.fillStyle = "#1a1a1a";
+  const str = String(n), step = 6 * s + 2;
+  const totalW = str.length * step - 2;
+  let cx = x;
+  for (const ch of str) { drawDigit(ch, cx, y + 2, s); cx += step; }
+  cx = x - 2;
+  ctx.fillStyle = "#fff6c0";
+  for (const ch of str) { drawDigit(ch, cx, y, s); cx += step; }
+  return totalW;
+}
+
+function sky() {
+  for (let row = 0; row < H - GROUND; row += 4) {
+    const t = row / (H - GROUND);
+    ctx.fillStyle = "rgb(" + Math.round(110 + t * 40) + "," + Math.round(195 + t * 30) + "," + Math.round(245 - t * 20) + ")";
+    ctx.fillRect(0, row, W, 4);
+  }
+  ctx.fillStyle = "#f5e86a";
+  for (let ry = 0; ry < 3; ry++) for (let rx = 0; rx < 3; rx++) ctx.fillRect(230 + rx * 10, 30 + ry * 10, 9, 9);
+}
+
+function drawClouds() {
+  ctx.fillStyle = "#dfe9f5";
+  for (const c of clouds) {
+    const g = 3;
+    ctx.fillRect(c.x, c.y, 16 * c.s, g);
+    ctx.fillRect(c.x + 4 * c.s, c.y - g * 2, 12 * c.s, g * 2);
+    ctx.fillRect(c.x + 8 * c.s, c.y - g * 4, 8 * c.s, g * 2);
+  }
+}
+
+function drawHills() {
+  ctx.fillStyle = "#8fd8a0";
+  for (let x = -20; x < W + 60; x += 60) ctx.fillRect((x + groundX * 0.3 % 60 + 60) % 60 - 20, H - GROUND - 26, 40, 26);
+  ctx.fillStyle = "#6fb880";
+  for (let x = -20; x < W + 60; x += 70) ctx.fillRect((x - groundX * 0.2 % 70 + 70) % 70 - 20, H - GROUND - 14, 50, 14);
+}
+
+function drawGround() {
+  ctx.fillStyle = "#d8b86a";
+  ctx.fillRect(0, H - GROUND, W, GROUND);
+  ctx.fillStyle = "#b89850";
+  for (let x = groundX % 16; x < W; x += 16) ctx.fillRect(x, H - GROUND, 10, 4);
+  ctx.fillStyle = "#7a5c2a";
+  ctx.fillRect(0, H - GROUND + 4, W, 4);
+  for (let x = (-groundX % 48 + 48) % 48; x < W; x += 48) {
+    ctx.fillRect(x, H - GROUND + 9, 6, 6);
+    ctx.fillRect(x + 14, H - GROUND + 9, 5, 4);
+  }
+}
+
+// Нижняя труба: тело от p.top+gap до земли. Верхняя: от 0 до p.top.
+// Колпачок рисуем ровно по кромке проёма, полосы — только внутри тела трубы.
+function drawPipeBody(p, top) {
+  const x = p.x, w = p.w - 4;
+  if (top) {
+    ctx.fillStyle = "#3aa84a";
+    ctx.fillRect(x + 2, 0, w, p.top);
+    ctx.fillStyle = "#4ac85a";
+    for (let y = 14; y < p.top - 6; y += 26) ctx.fillRect(x + 2, y, w, 4);
+    ctx.fillStyle = "#2a883a";
+    ctx.fillRect(x, p.top - 6, PIPE_W, 6);
+    ctx.fillStyle = "#52d86a";
+    ctx.fillRect(x + 2, p.top - 4, w - 4, 2);
+    ctx.fillStyle = "#1c6828";
+    ctx.fillRect(x + 6, p.top - 9, w - 8, 3);
+  } else {
+    const bodyY = p.top + p.gap;
+    const bodyH = H - GROUND - bodyY;
+    ctx.fillStyle = "#3aa84a";
+    ctx.fillRect(x + 2, bodyY, w, bodyH);
+    ctx.fillStyle = "#4ac85a";
+    for (let y = bodyY + 14; y < H - GROUND - 6; y += 26) ctx.fillRect(x + 2, y, w, 4);
+    ctx.fillStyle = "#2a883a";
+    ctx.fillRect(x, bodyY, PIPE_W, 6);
+    ctx.fillStyle = "#52d86a";
+    ctx.fillRect(x + 2, bodyY + 2, w - 4, 2);
+    ctx.fillStyle = "#1c6828";
+    ctx.fillRect(x + 6, bodyY - 3, w - 8, 3);
+  }
+}
+
+function drawPipes() { for (const p of pipes) { drawPipeBody(p, true); drawPipeBody(p, false); } }
+
+function drawBird() {
+  const s = SKINS[skinIdx], p = s.pal;
+  const bx = Math.round(bird.x), by = Math.round(bird.y);
+  ctx.save();
+  ctx.translate(bx + 12, by + 12);
+  ctx.rotate(bird.rot);
+  ctx.translate(-12, -12);
+  ctx.fillStyle = p[3];
+  ctx.fillRect(1, 10, 5, 5);
+  ctx.fillStyle = p[0];
+  ctx.fillRect(0, 11, 4, 4);
+  ctx.fillStyle = p[0];
+  ctx.fillRect(6, 12, 11, 9);
+  ctx.fillStyle = p[1];
+  ctx.fillRect(8, 15, 8, 6);
+  ctx.fillStyle = p[0];
+  ctx.fillRect(5, 3, 12, 10);
+  ctx.fillStyle = p[1];
+  ctx.fillRect(7, 5, 8, 7);
+  ctx.fillStyle = p[2];
+  ctx.fillRect(16, 8, 6, 4);
+  ctx.fillRect(18, 7, 3, 2);
+  ctx.fillStyle = p[4];
+  ctx.fillRect(9, 16, 8, 5);
+  ctx.fillStyle = p[0];
+  ctx.fillRect(10, 17, 6, 3);
+  ctx.fillStyle = "#101018";
+  ctx.fillRect(13, 7, 3, 3);
+  ctx.fillStyle = p[1];
+  ctx.fillRect(14, 8, 1, 1);
+  ctx.restore();
+}
+
+// ---------- цикл отрисовки ----------
+
+function draw() {
+  sky();
+  drawClouds();
+  drawHills();
+  drawPipes();
+  drawGround();
+  if (state !== "menu") drawBird();
+
+  if (state === "playing") {
+    drawNumber(score, (W - (String(score).length * 20 - 2)) / 2, 32, 3);
+  }
+
+  if (state === "ready") {
+    ctx.fillStyle = "rgba(0,0,0,.22)";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#ffe8a0";
+    ctx.font = "bold 13px 'Courier New'";
+    ctx.textAlign = "center";
+    ctx.fillText("ЖМИ ПРОБЕЛ, ЧТОБЫ ВЗЛЕТЕТЬ", W / 2, 250);
+    ctx.fillStyle = "#d8dce0";
+    ctx.fillText("затем удерживай ритм нажатий", W / 2, 270);
+    ctx.textAlign = "left";
+  }
+
+  if (state === "paused") {
+    ctx.fillStyle = "rgba(0,0,0,.6)";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#ffd23f";
+    ctx.font = "bold 22px 'Courier New'";
+    ctx.textAlign = "center";
+    ctx.fillText("ПАУЗА", W / 2, 240);
+    ctx.textAlign = "left";
+  }
+}
+
+function loop() {
+  if (state === "playing" || state === "ready" || state === "over" || state === "menu") {
+    if (state === "playing") groundX += SPEED;
+    else if (state === "ready") groundX += 0.5;
+    update();
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// ---------- управление ----------
+document.addEventListener("keydown", e => {
+  if (e.code === "Space") { e.preventDefault(); if (state === "menu" || state === "over") start(); else jump(); }
+  if (e.code === "KeyP") { if (state === "playing") state = "paused"; else if (state === "paused") state = "playing"; }
+  if (e.code === "KeyM") { muted = !muted; store.set("muted", muted); }
+  if (e.code === "Enter" && state === "over") start();
+});
+cv.addEventListener("mousedown", () => { if (state === "menu" || state === "over") start(); else jump(); });
+cv.addEventListener("touchstart", e => { e.preventDefault(); if (state === "menu" || state === "over") start(); else jump(); }, { passive: false });
+$("ovBtn").addEventListener("click", start);
+
+function buildSkins() {
+  const row = $("skins");
+  row.innerHTML = "";
+  const cur = bestNow();
+  for (let i = 0; i < SKINS.length; i++) {
+    const s = SKINS[i];
+    const b = document.createElement("button");
+    b.textContent = s.name + (s.need > cur ? " 🔒" : (i === skinIdx ? " ✓" : ""));
+    if (i === skinIdx) b.classList.add("on");
+    if (s.need > cur) b.classList.add("locked");
+    b.title = s.need > cur ? "Откроется при счёте " + s.need : "Выбрать";
+    b.addEventListener("click", () => {
+      if (s.need <= cur) { skinIdx = i; store.set("skin", i); buildSkins(); }
+    });
+    row.appendChild(b);
+  }
+}
+
+// ---------- запуск ----------
+best = bestNow();
+skinIdx = Math.min(store.get("skin", 0), SKINS.length - 1);
+$("best").textContent = best;
+$("games").textContent = games;
+$("pipes").textContent = totalPipes;
+buildSkins();
+reset();
+state = "menu";
+showOverlay(true);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

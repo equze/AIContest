@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Flappy Pixel</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{background:#15151f;display:flex;align-items:center;justify-content:center;overflow:hidden;
+       font-family:'Press Start 2P',monospace;-webkit-user-select:none;user-select:none}
+  #wrap{position:relative}
+  #game{display:block;image-rendering:pixelated;image-rendering:crisp-edges;background:#71c5cf;touch-action:none}
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+          gap:1em;background:rgba(24,26,38,.45);z-index:2}
+  .screen[hidden]{display:none}
+  [hidden]{display:none!important}
+  .panel{background:#ded895;border:.4em solid #543847;box-shadow:0 .5em 0 rgba(0,0,0,.35),inset 0 0 0 .2em #f7f0c0;
+         padding:1.2em 1.4em;display:flex;flex-direction:column;align-items:center;gap:1em;
+         max-width:92%;max-height:94%;overflow:auto}
+  .panel.wide{min-width:min(26em,88%)}
+  .ph{color:#543847;font-size:1.4em;text-shadow:.15em .15em 0 rgba(84,56,71,.25)}
+  .title{font-size:2.2em;color:#fff;text-shadow:.18em .18em 0 #543847;text-align:center;letter-spacing:.05em}
+  .sub{color:#fff;font-size:.55em;opacity:.85;text-shadow:.15em .15em 0 rgba(0,0,0,.4);text-align:center}
+  .hint{color:#fff;font-size:.55em;text-align:center;opacity:.8;line-height:2;text-shadow:.15em .15em 0 rgba(0,0,0,.4)}
+  .row{display:flex;gap:1em}
+  .btn{font:inherit;font-size:1.1em;padding:.9em 1.3em;background:#f27d21;color:#fff;border:.3em solid #543847;
+       box-shadow:0 .35em 0 #543847,inset 0 .25em 0 rgba(255,255,255,.35);cursor:pointer;
+       text-shadow:.1em .1em 0 rgba(0,0,0,.3)}
+  .btn:active{transform:translateY(.2em);box-shadow:0 .15em 0 #543847,inset 0 .25em 0 rgba(255,255,255,.35)}
+  .btn.alt{background:#4fb6e0}
+  .btn.danger{background:#d9484a}
+  .btn.mini{font-size:.8em;padding:.7em 1em}
+  #skin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em}
+  .skin-card{background:#f7f0c0;border:.3em solid #543847;padding:.6em .4em;display:flex;flex-direction:column;
+             align-items:center;gap:.4em;cursor:pointer;width:9.5em}
+  .skin-card canvas{width:68px;height:48px;image-rendering:pixelated}
+  .skin-card.sel{outline:.35em solid #f27d21}
+  .skin-card.lock{filter:grayscale(.9);opacity:.75}
+  .skin-card.lock:hover{cursor:not-allowed}
+  .skin-name{font-size:.65em;color:#543847}
+  .skin-st{font-size:.5em;color:#6b5a3a;text-align:center}
+  .skin-card.lock .skin-st{color:#a33}
+  .shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .tip{font-size:.55em;color:#7a6a45;text-align:center}
+  .go-row{display:flex;align-items:center;gap:1.4em}
+  .medal{width:4.5em;height:4.5em;border-radius:50%;border:.35em solid #543847;box-shadow:inset -.4em -.4em 0 rgba(0,0,0,.15)}
+  .medal.m1{background:#cd7f32}.medal.m2{background:#cfd2d6}.medal.m3{background:#ffd700}.medal.m4{background:#b5e8e2}
+  .go-scores{display:grid;grid-template-columns:auto auto;gap:.4em .9em}
+  .lbl{font-size:.6em;color:#7a6a45;align-self:center}
+  .val{font-size:1.1em;color:#543847;text-align:right}
+  #go-new{color:#e0a400;font-size:.85em;animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .unlock{font-size:.6em;color:#2e7d32;text-align:center;line-height:1.8}
+  .stats{display:grid;grid-template-columns:auto auto;gap:.6em 1.4em;font-size:.65em}
+  .stats .k{color:#7a6a45;align-self:center}
+  .stats .v{color:#543847;text-align:right}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="288" height="512"></canvas>
+
+  <div class="screen" id="scr-start">
+    <div class="title">FLAPPY<br>PIXEL</div>
+    <div class="sub">клон Flappy Bird в одном файле</div>
+    <button class="btn" id="b-play">Играть</button>
+    <div class="row">
+      <button class="btn alt" id="b-skins">Скины</button>
+      <button class="btn alt" id="b-stats">Статистика</button>
+    </div>
+    <button class="btn mini" id="b-sound">Звук: вкл</button>
+    <div class="hint">Пробел / клик / тап — взмах крыльев<br>P или Esc — пауза</div>
+  </div>
+
+  <div class="screen" id="scr-over" hidden>
+    <div class="panel">
+      <div class="ph">ИГРА ОКОНЧЕНА</div>
+      <div id="go-new" hidden>НОВЫЙ РЕКОРД!</div>
+      <div class="go-row">
+        <div id="medal" class="medal" style="display:none"></div>
+        <div class="go-scores">
+          <div class="lbl">Счёт</div><div class="val" id="go-score">0</div>
+          <div class="lbl">Рекорд</div><div class="val" id="go-best">0</div>
+        </div>
+      </div>
+      <div id="go-unlock" class="unlock"></div>
+      <button class="btn" id="b-again">Ещё раз</button>
+      <button class="btn alt" id="b-menu">В меню</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-skins" hidden>
+    <div class="panel wide">
+      <div class="ph">СКИНЫ</div>
+      <div id="skin-grid"></div>
+      <div class="tip">Скины открываются за рекорды и количество игр</div>
+      <button class="btn alt" id="b-skins-back">Назад</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-stats" hidden>
+    <div class="panel wide">
+      <div class="ph">СТАТИСТИКА</div>
+      <div class="stats" id="stats-list"></div>
+      <button class="btn danger" id="b-reset">Сбросить прогресс</button>
+      <button class="btn alt" id="b-stats-back">Назад</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-pause" hidden>
+    <div class="panel">
+      <div class="ph">ПАУЗА</div>
+      <button class="btn" id="b-resume">Продолжить</button>
+      <button class="btn alt" id="b-pmenu">В меню</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+/* ============ константы (физика как в оригинале при 60 FPS) ============ */
+const W = 288, H = 512, GROUND_Y = 400, GROUND_H = 112;
+const GRAV = 0.25, FLAP = -4.6, MAXV = 10;
+const PIPE_W = 52, GAP = 100, SPEED = 2, SPACING = 148;
+const BIRD_X = 60, BIRD_W = 34, BIRD_H = 24;
+const OUT = "#3a2b1e";
+const WING_FRAMES = [0, 1, 2, 1];
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const wrap = document.getElementById("wrap");
+ctx.imageSmoothingEnabled = false;
+
+function fit() {
+  const s = Math.min(window.innerWidth / W, window.innerHeight / H) * 0.98;
+  canvas.style.width = (W * s) + "px";
+  canvas.style.height = (H * s) + "px";
+}
+window.addEventListener("resize", fit);
+fit();
+
+/* ============ сохранение ============ */
+const SKEY = "flappypixel_v1";
+let save = { best: 0, games: 0, total: 0, flaps: 0, skin: "classic", sound: true };
+try {
+  const raw = localStorage.getItem(SKEY);
+  if (raw) Object.assign(save, JSON.parse(raw) || {});
+} catch (e) {}
+function persist() { try { localStorage.setItem(SKEY, JSON.stringify(save)); } catch (e) {} }
+
+/* ============ скины ============ */
+const SKINS = [
+  { id: "classic", name: "Классика", y: "#f8dc4c", l: "#fdeecb", o: "#f27d21", d: "#d95a15", cond: null,             hint: "доступен сразу" },
+  { id: "fire",    name: "Огонёк",   y: "#f4502c", l: "#ffc9a3", o: "#ffd23e", d: "#e8a012", cond: s => s.best >= 10,  hint: "рекорд 10" },
+  { id: "mint",    name: "Мята",     y: "#67d6a0", l: "#d9f5e4", o: "#f27d21", d: "#d95a15", cond: s => s.best >= 25,  hint: "рекорд 25" },
+  { id: "berry",   name: "Ягодка",   y: "#e75480", l: "#ffd6e6", o: "#ffd23e", d: "#e8a012", cond: s => s.best >= 50,  hint: "рекорд 50" },
+  { id: "ghost",   name: "Призрак",  y: "#eef2f7", l: "#c9d2dd", o: "#8a93a6", d: "#6b7486", cond: s => s.games >= 25, hint: "25 игр" },
+  { id: "gold",    name: "Золото",   y: "#ffd23e", l: "#fff3b8", o: "#e8892c", d: "#c56a10", cond: s => s.best >= 100, hint: "рекорд 100" }
+];
+const unlocked = sk => !sk.cond || sk.cond(save);
+const skinById = id => SKINS.find(s => s.id === id) || SKINS[0];
+
+/* ============ пиксельные спрайты ============ */
+const BODY = [
+"......kkkkk......",
+"....kkyyyyykk....",
+"...kyyyyyyywwwwk.",
+"..kyyyyyyywwwwwk.",
+".kyyyyyyyywwkkwk.",
+".kyyyyyyyywwkkwk.",
+"kyyyyyyyyyywwwwk.",
+"kyyyylllllllkk...",
+"kyyllllllllk.....",
+".kylllllllk......",
+"..kylllllk.......",
+"...kkkkkkk......."
+];
+const WINGMAP = ["kkkkk..", "kllllk.", "klllllk", ".kkkkk."];
+const BEAK = ["kkkkkk", "oooooo", "dddddd", ".kkkkk"];
+
+const spriteCache = {};
+function drawMap(g, map, pal, ox, oy, cell) {
+  for (let r = 0; r < map.length; r++) {
+    const row = map[r];
+    for (let c = 0; c < row.length; c++) {
+      const ch = row[c];
+      if (ch === ".") continue;
+      g.fillStyle = pal[ch];
+      g.fillRect((ox + c) * cell, (oy + r) * cell, cell, cell);
+    }
+  }
+}
+function birdSprite(sk, wy) {
+  const key = sk.id + "_" + wy;
+  if (spriteCache[key]) return spriteCache[key];
+  const cv = document.createElement("canvas");
+  cv.width = BIRD_W; cv.height = BIRD_H;
+  const g = cv.getContext("2d");
+  drawMap(g, BODY, { k: OUT, y: sk.y, l: sk.l, w: "#ffffff" }, 0, 0, 2);
+  drawMap(g, BEAK, { k: OUT, o: sk.o, d: sk.d }, 11, 7, 2);
+  drawMap(g, WINGMAP, { k: OUT, l: sk.l }, 3, wy, 2);
+  spriteCache[key] = cv;
+  return cv;
+}
+
+/* ============ звук (WebAudio, без файлов) ============ */
+let actx = null;
+function ensureAudio() {
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (actx && actx.state === "suspended") actx.resume();
+}
+function tone(f1, f2, dur, type, vol, delay) {
+  if (!actx) return;
+  const t = actx.currentTime + (delay || 0);
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type || "square";
+  o.frequency.setValueAtTime(f1, t);
+  if (f2 && f2 !== f1) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(vol || 0.08, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function sfx(n) {
+  if (!save.sound) return;
+  ensureAudio();
+  if (!actx) return;
+  if (n === "flap") tone(600, 900, 0.08, "square", 0.06);
+  else if (n === "score") { tone(920, 920, 0.07, "square", 0.07); tone(1240, 1240, 0.09, "square", 0.07, 0.08); }
+  else if (n === "hit") tone(180, 60, 0.25, "sawtooth", 0.14);
+  else if (n === "die") tone(400, 120, 0.4, "triangle", 0.1, 0.1);
+  else if (n === "click") tone(700, 700, 0.05, "square", 0.05);
+  else if (n === "unlock") { tone(660, 660, 0.09, "square", 0.07); tone(880, 880, 0.09, "square", 0.07, 0.1); tone(1320, 1320, 0.15, "square", 0.07, 0.2); }
+}
+
+/* ============ состояние игры ============ */
+let state = "start"; // start | ready | play | dying | over | pause
+let bird = { y: 230, v: 0, rot: 0, fi: 0 };
+let pipes = [];
+let score = 0, tick = 0;
+let groundX = 0, cloudX = 0, hillX = 0;
+let newBest = false, overShown = false;
+
+const scr = {
+  start: document.getElementById("scr-start"),
+  over:  document.getElementById("scr-over"),
+  skins: document.getElementById("scr-skins"),
+  stats: document.getElementById("scr-stats"),
+  pause: document.getElementById("scr-pause")
+};
+function show(name) {
+  for (const k in scr) scr[k].hidden = (name === null ? true : k !== name);
+}
+
+function spawnPipe(x) {
+  const top = 60 + Math.floor(Math.random() * 160);
+  pipes.push({ x: x, top: top, passed: false });
+}
+
+function startGame() {
+  pipes = []; score = 0; newBest = false; overShown = false;
+  bird = { y: 230, v: 0, rot: 0, fi: 0 };
+  state = "ready";
+  show(null);
+}
+
+function die() {
+  if (state !== "play") return;
+  state = "dying";
+  sfx("hit");
+  if (bird.y < GROUND_Y - 40) sfx("die");
+  wrap.classList.remove("shake");
+  void wrap.offsetWidth;
+  wrap.classList.add("shake");
+}
+
+function endGame() {
+  const before = SKINS.filter(unlocked).map(s => s.id);
+  save.games++; save.total += score;
+  if (score > save.best) { save.best = score; newBest = true; } else newBest = false;
+  persist();
+
+  document.getElementById("go-score").textContent = score;
+  document.getElementById("go-best").textContent = save.best;
+  document.getElementById("go-new").hidden = !newBest;
+
+  const medal = document.getElementById("medal");
+  const m = score >= 40 ? ["m4", "платина"] : score >= 30 ? ["m3", "золото"]
+        : score >= 20 ? ["m2", "серебро"] : score >= 10 ? ["m1", "бронза"] : null;
+  if (m) { medal.style.display = ""; medal.className = "medal " + m[0]; medal.title = m[1]; }
+  else medal.style.display = "none";
+
+  const newly = SKINS.filter(s => unlocked(s) && before.indexOf(s.id) < 0);
+  document.getElementById("go-unlock").textContent =
+    newly.length ? ("Открыт скин: " + newly.map(s => s.name).join(", ") + "!") : "";
+  if (newly.length) sfx("unlock");
+
+  setTimeout(() => { if (state === "over") { show("over"); overShown = true; } }, 450);
+}
+
+/* ============ управление ============ */
+function flapAction() {
+  ensureAudio();
+  if (state === "ready") { state = "play"; spawnPipe(W + 90); }
+  if (state === "play") { bird.v = FLAP; sfx("flap"); save.flaps++; }
+}
+
+canvas.addEventListener("pointerdown", e => {
+  e.preventDefault();
+  if (state === "play" || state === "ready") flapAction();
+});
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+
+window.addEventListener("keydown", e => {
+  if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+    e.preventDefault();
+    if (state === "play" || state === "ready") flapAction();
+    else if (state === "start") startGame();
+    else if (state === "over" && overShown) startGame();
+  } else if (e.code === "KeyP" || e.code === "Escape") {
+    if (state === "play") { state = "pause"; show("pause"); }
+    else if (state === "pause") { state = "play"; show(null); }
+  }
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && state === "play") { state = "pause"; show("pause"); }
+});
+
+/* ============ кнопки ============ */
+document.getElementById("b-play").onclick = () => { sfx("click"); startGame(); };
+document.getElementById("b-skins").onclick = () => { sfx("click"); renderSkins(); show("skins"); };
+document.getElementById("b-skins-back").onclick = () => { sfx("click"); show("start"); };
+document.getElementById("b-stats").onclick = () => { sfx("click"); renderStats(); show("stats"); };
+document.getElementById("b-stats-back").onclick = () => { sfx("click"); show("start"); };
+document.getElementById("b-again").onclick = () => { sfx("click"); startGame(); };
+document.getElementById("b-menu").onclick = () => { sfx("click"); state = "start"; show("start"); };
+document.getElementById("b-resume").onclick = () => { sfx("click"); state = "play"; show(null); };
+document.getElementById("b-pmenu").onclick = () => { sfx("click"); state = "start"; show("start"); };
+document.getElementById("b-reset").onclick = () => {
+  if (confirm("Точно сбросить весь прогресс?")) {
+    save = { best: 0, games: 0, total: 0, flaps: 0, skin: save.skin, sound: save.sound };
+    persist(); renderStats(); sfx("click");
+  }
+};
+const bSound = document.getElementById("b-sound");
+bSound.onclick = () => {
+  save.sound = !save.sound; persist();
+  bSound.textContent = "Звук: " + (save.sound ? "вкл" : "выкл");
+  sfx("click");
+};
+bSound.textContent = "Звук: " + (save.sound ? "вкл" : "выкл");
+
+/* ============ экраны: скины и статистика ============ */
+function renderSkins() {
+  const grid = document.getElementById("skin-grid");
+  grid.innerHTML = "";
+  for (const sk of SKINS) {
+    const card = document.createElement("div");
+    card.className = "skin-card" + (save.skin === sk.id ? " sel" : "") + (unlocked(sk) ? "" : " lock");
+    const cv = document.createElement("canvas");
+    cv.width = BIRD_W; cv.height = BIRD_H;
+    cv.getContext("2d").drawImage(birdSprite(sk, 1), 0, 0);
+    const nm = document.createElement("div");
+    nm.className = "skin-name"; nm.textContent = sk.name;
+    const st = document.createElement("div");
+    st.className = "skin-st";
+    st.textContent = unlocked(sk) ? (save.skin === sk.id ? "выбран" : "доступен") : sk.hint;
+    card.appendChild(cv); card.appendChild(nm); card.appendChild(st);
+    card.onclick = () => {
+      if (!unlocked(sk)) { sfx("hit"); return; }
+      save.skin = sk.id; persist(); sfx("click"); renderSkins();
+    };
+    grid.appendChild(card);
+  }
+}
+
+function renderStats() {
+  const list = document.getElementById("stats-list");
+  const rows = [
+    ["Рекорд", save.best],
+    ["Игр сыграно", save.games],
+    ["Всего очков", save.total],
+    ["Всего взмахов", save.flaps],
+    ["Средний счёт", save.games ? (save.total / save.games).toFixed(1) : "—"],
+    ["Скинов открыто", SKINS.filter(unlocked).length + " / " + SKINS.length]
+  ];
+  list.innerHTML = "";
+  for (const kv of rows) {
+    const d1 = document.createElement("div"); d1.className = "k"; d1.textContent = kv[0];
+    const d2 = document.createElement("div"); d2.className = "v"; d2.textContent = kv[1];
+    list.appendChild(d1); list.appendChild(d2);
+  }
+}
+
+/* ============ логика ============ */
+function animWing() { if (tick % 5 === 0) bird.fi = (bird.fi + 1) % 4; }
+
+function step() {
+  tick++;
+  if (state === "start" || state === "ready") {
+    groundX = (groundX + SPEED) % 48; cloudX += 0.15; hillX += 0.35;
+    bird.y = 230 + Math.sin(tick / 14) * 5;
+    bird.rot = 0;
+    animWing();
+  } else if (state === "play") {
+    groundX = (groundX + SPEED) % 48; cloudX += 0.15; hillX += 0.35;
+    bird.v = Math.min(bird.v + GRAV, MAXV);
+    bird.y += bird.v;
+    const target = bird.v < 0 ? -0.45 : Math.min(1.3, bird.v * 0.13);
+    bird.rot += (target - bird.rot) * 0.25;
+    animWing();
+
+    for (const p of pipes) p.x -= SPEED;
+    if (pipes.length && pipes[pipes.length - 1].x < W - SPACING)
+      spawnPipe(pipes[pipes.length - 1].x + SPACING);
+    pipes = pipes.filter(p => p.x > -70);
+
+    for (const p of pipes) {
+      if (!p.passed && p.x + PIPE_W < BIRD_X) { p.passed = true; score++; sfx("score"); }
+    }
+
+    const bx = BIRD_X + 3, by = bird.y + 3, bw = BIRD_W - 6, bh = BIRD_H - 6;
+    for (const p of pipes) {
+      if (bx < p.x + PIPE_W && bx + bw > p.x && (by < p.top || by + bh > p.top + GAP)) { die(); break; }
+    }
+    if (state === "play" && by + bh > GROUND_Y) { bird.y = GROUND_Y - BIRD_H; die(); }
+  } else if (state === "dying") {
+    bird.v = Math.min(bird.v + GRAV, MAXV + 3);
+    bird.y += bird.v;
+    bird.rot = Math.min(bird.rot + 0.09, 1.5);
+    if (bird.y + BIRD_H >= GROUND_Y) {
+      bird.y = GROUND_Y - BIRD_H; bird.v = 0;
+      state = "over";
+      endGame();
+    }
+  }
+}
+
+/* ============ отрисовка ============ */
+function px(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x | 0, y | 0, w, h); }
+
+function drawCloud(x, y, s) {
+  px(x, y + 4 * s, 28 * s, 8 * s, "#ffffff");
+  px(x + 5 * s, y, 15 * s, 6 * s, "#ffffff");
+  px(x - 4 * s, y + 5 * s, 10 * s, 6 * s, "#ffffff");
+}
+function drawBG() {
+  px(0, 0, W, GROUND_Y, "#71c5cf");
+  px(0, 0, W, 36, "#8fd9e2");
+  const span = W + 80;
+  const cxs = [20, 110, 200, 260];
+  for (let i = 0; i < cxs.length; i++) {
+    let x = cxs[i] - (cloudX % span);
+    if (x < -40) x += span;
+    drawCloud(x, 34 + i * 26, i % 2 ? 1.2 : 1);
+  }
+  for (let x = -40 - (hillX % 32); x < W + 40; x += 32) {
+    ctx.fillStyle = "#8fdc5a";
+    ctx.beginPath(); ctx.arc(x, GROUND_Y, 20, Math.PI, 0); ctx.fill();
+  }
+  for (let x = -16 - (hillX % 28); x < W + 28; x += 28) {
+    ctx.fillStyle = "#5ec029";
+    ctx.beginPath(); ctx.arc(x, GROUND_Y, 13, Math.PI, 0); ctx.fill();
+  }
+}
+
+function pipeBody(x, y, w, h) {
+  px(x, y, w, h, "#74c043");
+  px(x + 4, y, 6, h, "#9ade62");
+  px(x + w - 8, y, 8, h, "#4e9420");
+  ctx.strokeStyle = "#2e5a0a"; ctx.lineWidth = 2;
+  ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+}
+function pipeCap(x, y, w, h) {
+  px(x, y, w, h, "#74c043");
+  px(x, y, w, 3, "#9ade62");
+  px(x, y + h - 3, w, 3, "#4e9420");
+  ctx.strokeStyle = "#2e5a0a"; ctx.lineWidth = 2;
+  ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+}
+function drawPipe(p) {
+  const x = Math.round(p.x);
+  const capH = 24, capW = PIPE_W + 6;
+  pipeBody(x, -4, PIPE_W, p.top - capH + 4);
+  pipeCap(x - 3, p.top - capH, capW, capH);
+  pipeCap(x - 3, p.top + GAP, capW, capH);
+  pipeBody(x, p.top + GAP + capH, PIPE_W, GROUND_Y - (p.top + GAP + capH) + 4);
+}
+
+function drawGround() {
+  const gy = GROUND_Y;
+  px(0, gy, W, GROUND_H, "#ded895");
+  px(0, gy, W, 4, "#a4e05e");
+  px(0, gy + 4, W, 6, "#73bf2e");
+  const off = groundX % 12;
+  for (let x = 0; x < W + 12; x += 12) px(x - off, gy + 4, 6, 6, "#5a9e22");
+  px(0, gy + 10, W, 3, "#b39b55");
+  const o2 = groundX % 16;
+  for (let x = 0; x < W + 16; x += 16) {
+    px(x - o2, gy + 26, 4, 4, "#c9b264");
+    px(x - o2 + 8, gy + 40, 4, 4, "#c9b264");
+    px(x - o2, gy + 54, 4, 4, "#c9b264");
+    px(x - o2 + 8, gy + 68, 4, 4, "#c9b264");
+    px(x - o2, gy + 82, 4, 4, "#c9b264");
+    px(x - o2 + 8, gy + 96, 4, 4, "#c9b264");
+  }
+}
+
+function drawBird() {
+  const sk = skinById(save.skin);
+  const sp = birdSprite(sk, WING_FRAMES[bird.fi]);
+  ctx.save();
+  ctx.translate(BIRD_X + BIRD_W / 2, bird.y + BIRD_H / 2);
+  ctx.rotate(bird.rot);
+  ctx.drawImage(sp, -BIRD_W / 2, -BIRD_H / 2);
+  ctx.restore();
+}
+
+function drawHint(txt, y, size) {
+  ctx.font = size + 'px "Press Start 2P",monospace';
+  ctx.textAlign = "center"; ctx.lineJoin = "round";
+  ctx.lineWidth = 4; ctx.strokeStyle = "#000";
+  ctx.strokeText(txt, W / 2, y);
+  ctx.fillStyle = "#fff";
+  ctx.fillText(txt, W / 2, y);
+}
+function drawScore() {
+  ctx.font = '20px "Press Start 2P",monospace';
+  ctx.textAlign = "center"; ctx.lineJoin = "round";
+  ctx.lineWidth = 5; ctx.strokeStyle = "#000";
+  ctx.strokeText(score, W / 2, 70);
+  ctx.fillStyle = "#fff";
+  ctx.fillText(score, W / 2, 70);
+}
+
+function render() {
+  drawBG();
+  for (const p of pipes) drawPipe(p);
+  drawGround();
+  drawBird();
+  if (state === "play") drawScore();
+  if (state === "ready" && tick % 40 < 26) drawHint("НАЖМИ, ЧТОБЫ ЛЕТЕТЬ", 150, 9);
+}
+
+/* ============ игровой цикл (фиксированный шаг 60 Гц) ============ */
+let last = performance.now(), acc = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  let dt = (now - last) / 1000; last = now;
+  if (dt > 0.25) dt = 0.25;
+  acc += dt;
+  while (acc >= 1 / 60) { step(); acc -= 1 / 60; }
+  render();
+}
+show("start");
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>

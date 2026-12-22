@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flappy Bird Pixel</title>
+<meta name="claude:search" content="Pixel-art Flappy Bird browser game in Russian with five bird skins, score, personal records, statistics and sound effects. Tap or press space to flap through green pipes.">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+html,body{height:100%;margin:0}
+body{background:#14181f;display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:'Press Start 2P',monospace;color:#fff;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#wrap{position:relative;width:min(96vw,calc(92vh*288/512));aspect-ratio:288/512}
+#c{width:100%;height:100%;display:block;image-rendering:pixelated}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;box-sizing:border-box;background:rgba(10,14,22,.6);font-size:9px;line-height:1.6}
+.ov.show{display:flex}
+.title{font-size:24px;line-height:1.4;text-shadow:4px 4px 0 #222;text-align:center;margin-bottom:14px}
+.hint{font-size:7px;text-align:center;margin-top:10px;text-shadow:1px 1px 0 #222}
+button{font-family:inherit;font-size:9px;background:#ffcf40;color:#222;border:3px solid #222;box-shadow:0 4px 0 #222;padding:9px 10px;cursor:pointer;min-width:170px;margin:3px}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #222}
+.card{background:#f4ecd8;color:#222;border:4px solid #222;box-shadow:0 5px 0 #222;padding:12px;width:100%;max-width:250px;box-sizing:border-box;max-height:78%;overflow:auto;text-align:center}
+.card h2{font-size:12px;margin:4px 0 10px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:2px dashed #b9a98a;text-align:left;font-size:8px}
+.skins{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.skin{border:3px solid #222;background:#fff;padding:6px 4px;cursor:pointer;font-size:7px}
+.skin.sel{background:#ffe27a}
+.skin.lock{opacity:.45;cursor:not-allowed}
+.skin canvas{width:72px;height:48px;image-rendering:pixelated;background:#70c5ce;border:2px solid #222;display:block;margin:0 auto 6px}
+.msg{font-size:7px;margin-top:8px;line-height:1.8;color:#5a3d00}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="288" height="512"></canvas>
+  <div class="ov show" id="menu">
+    <div class="title">FLAPPY<br>PIXEL</div>
+    <button id="bPlay">ИГРАТЬ</button>
+    <button id="bSkins">СКИНЫ</button>
+    <button id="bStats">СТАТИСТИКА</button>
+    <button id="bRec">РЕКОРДЫ</button>
+    <button id="bSound">ЗВУК: ВКЛ</button>
+    <div class="hint">ПРОБЕЛ / КЛИК / ТАП - ПРЫЖОК<br>P - ПАУЗА</div>
+  </div>
+  <div class="ov" id="pause">
+    <div class="title">ПАУЗА</div>
+    <button id="bResume">ПРОДОЛЖИТЬ</button>
+    <button id="bQuit">В МЕНЮ</button>
+  </div>
+  <div class="ov" id="over">
+    <div class="card">
+      <h2>КОНЕЦ ИГРЫ</h2>
+      <div class="row"><span>Счет</span><b id="oScore">0</b></div>
+      <div class="row"><span>Рекорд</span><b id="oBest">0</b></div>
+      <div class="msg" id="oMsg"></div>
+    </div>
+    <button id="bAgain">ЕЩЕ РАЗ</button>
+    <button id="bMenu2">МЕНЮ</button>
+  </div>
+  <div class="ov" id="panel">
+    <div class="card" id="pcard"></div>
+    <button id="bBack">НАЗАД</button>
+  </div>
+</div>
+
+<script>
+const W=288,H=512,GROUND=448,BX=70,PW=26,GAP=100,STEP=1/60,GRAV=0.32,FLAP=-6.2,MAXV=7.5;
+const SAVE='flappy_pixel_v1';
+const DEF={best:0,games:0,flaps:0,pipes:0,totalScore:0,playtime:0,records:[],skin:'yellow',sound:true};
+let S;
+try{S={...DEF,...JSON.parse(localStorage.getItem(SAVE)||'{}')}}catch(e){S={...DEF}}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
+
+const SKINS=[
+  {id:'yellow',name:'Классика',need:0, pal:{Y:'#f5d442',B:'#e0a526',T:'#fbe9a0'}},
+  {id:'blue',  name:'Синяя',   need:10,pal:{Y:'#4aa8ff',B:'#2a6fc4',T:'#bfe3ff'}},
+  {id:'red',   name:'Огонь',   need:25,pal:{Y:'#ff5a4a',B:'#c02a1e',T:'#ffc2b8'}},
+  {id:'gold',  name:'Золото',  need:50,pal:{Y:'#ffd700',B:'#c99a00',T:'#fff3b0'}},
+  {id:'ghost', name:'Призрак', need:100,pal:{Y:'#e8f7ff',B:'#9fc4d9',T:'#ffffff'}}
+];
+const SPR=[
+  ["....OOOO....","..OOYYYYOO..",".OYYYYYYYWO.","OYYYYYYYWKRR","OYYYYYYYYORR","OBBYYYYYYTTO",".OBBBYYYTTO.","..OOOOOOOO.."],
+  ["....OOOO....","..OOYYYYOO..",".OYYYYYYYWO.","OYYYYYYYWKRR","OBBBYYYYYORR","OYYYYYYYYTTO",".OYYYYYYTTO.","..OOOOOOOO.."]
+];
+const CLOUD=[[1,1,4,1],[0,2,8,2],[1,4,6,1],[2,0,2,1]];
+
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+g.imageSmoothingEnabled=false;
+const $=id=>document.getElementById(id);
+
+let st='menu',bird,pipes,score,overAt=0,bgOff=0,groundX=0,acc=0,last=0,t=0,resetArmed=false;
+let clouds=[];
+for(let i=0;i<5;i++)clouds.push({x:Math.random()*W*2,y:30+Math.random()*180,s:0.3+Math.random()*0.4});
+
+function skinOf(){return SKINS.find(s=>s.id===S.skin)||SKINS[0]}
+function reset(){bird={y:200,v:0};pipes=[];score=0;acc=0}
+function speed(){return 2+Math.min(score/15,1.5)}
+
+function drawSprite(c,x,y,f,pal,p){
+  const rows=SPR[f];
+  for(let r=0;r<rows.length;r++)for(let k=0;k<rows[r].length;k++){
+    const ch=rows[r][k];if(ch==='.')continue;
+    c.fillStyle=ch==='O'?'#222':ch==='W'?'#fff':ch==='K'?'#111':ch==='R'?'#ff8c1a':pal[ch];
+    c.fillRect(x+k*p,y+r*p,p,p);
+  }
+}
+
+let actx=null;
+function beep(freq,dur,type){
+  if(!S.sound)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume();
+    const o=actx.createOscillator(),gn=actx.createGain();
+    o.type=type;o.frequency.value=freq;gn.gain.value=0.05;
+    o.connect(gn);gn.connect(actx.destination);
+    o.start();gn.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+dur);o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+
+function hideOverlays(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'))}
+function show(id){hideOverlays();$(id).classList.add('show')}
+
+function flap(){
+  if(st!=='play')return;
+  bird.v=FLAP;S.flaps++;beep(640,0.05,'square');
+}
+
+function startGame(){reset();st='play';hideOverlays()}
+
+function toMenu(){st='menu';reset();show('menu');refreshSound()}
+
+function togglePause(){
+  if(st==='play'){st='pause';save();show('pause')}
+  else if(st==='pause'){st='play';hideOverlays()}
+}
+
+function die(){
+  st='over';overAt=performance.now();
+  S.games++;S.totalScore+=score;
+  const prevBest=S.best;
+  if(score>S.best)S.best=score;
+  const isNew=score>0&&score>prevBest;
+  if(score>0){
+    S.records.push({score,date:new Date().toLocaleDateString('ru-RU')});
+    S.records.sort((a,b)=>b.score-a.score);
+    S.records=S.records.slice(0,10);
+  }
+  save();
+  beep(160,0.35,'sawtooth');
+  const unlocked=SKINS.filter(s=>s.need>0&&prevBest<s.need&&S.best>=s.need).map(s=>s.name);
+  $('oScore').textContent=score;
+  $('oBest').textContent=S.best;
+  let msg=isNew?'НОВЫЙ РЕКОРД!':'';
+  if(unlocked.length)msg+=(msg?' ':'')+'Открыт скин: '+unlocked.join(', ');
+  $('oMsg').textContent=msg;
+  show('over');
+}
+
+function update(){
+  S.playtime+=STEP;
+  const spd=speed();
+  bgOff+=0.3;
+  groundX=(groundX+spd)%24;
+  bird.v=Math.min(bird.v+GRAV,MAXV);
+  bird.y+=bird.v;
+  if(bird.y<0){bird.y=0;bird.v=0}
+  for(const p of pipes)p.x-=spd;
+  if(!pipes.length||pipes[pipes.length-1].x<W-150)
+    pipes.push({x:W,gy:60+Math.floor(Math.random()*(GROUND-GAP-120)),sc:false});
+  if(pipes.length&&pipes[0].x<-PW-10)pipes.shift();
+  for(const p of pipes){
+    if(!p.sc&&p.x+PW<BX){p.sc=true;score++;S.pipes++;beep(990,0.08,'square')}
+  }
+  const bx=BX+4,by=bird.y+4,bw=16,bh=10;
+  if(by+bh>=GROUND){die();return}
+  for(const p of pipes){
+    if(bx+bw>p.x&&bx<p.x+PW&&(by<p.gy||by+bh>p.gy+GAP)){die();return}
+  }
+}
+
+function pipeRect(x,y,w,h){
+  g.fillStyle='#2d5e18';g.fillRect(x,y,w,h);
+  g.fillStyle='#73bf2e';g.fillRect(x+2,y+2,w-4,h-4);
+  g.fillStyle='#9be05a';g.fillRect(x+4,y+2,3,h-4);
+}
+function drawPipe(p){
+  const top=p.gy,bot=p.gy+GAP;
+  pipeRect(p.x,0,PW,top-12);
+  pipeRect(p.x-3,top-12,PW+6,12);
+  pipeRect(p.x-3,bot,PW+6,12);
+  pipeRect(p.x,bot+12,PW,GROUND-bot-12);
+}
+function drawCloud(x,y,s){
+  g.fillStyle='#ffffff';
+  for(const [a,b,w,h] of CLOUD)g.fillRect(x+a*4*s*2,y+b*4*s*2,w*4*s*2,h*4*s*2);
+}
+
+function draw(){
+  g.fillStyle='#70c5ce';g.fillRect(0,0,W,H);
+  for(const c of clouds){
+    const span=W+120;
+    const x=((c.x-bgOff*c.s)%span+span)%span-60;
+    drawCloud(x,c.y,c.s);
+  }
+  for(const p of pipes)drawPipe(p);
+  g.fillStyle='#ded895';g.fillRect(0,GROUND,W,H-GROUND);
+  g.fillStyle='#73bf2e';g.fillRect(0,GROUND,W,10);
+  g.fillStyle='#5a9a22';g.fillRect(0,GROUND+10,W,3);
+  for(let x=-groundX;x<W;x+=24){g.fillStyle='#c9bf6e';g.fillRect(x,GROUND+18,12,4)}
+
+  const pal=skinOf().pal;
+  if(st==='menu'){
+    const y=200+Math.sin(t*4)*8;
+    drawSprite(g,BX,Math.round(y),Math.sin(t*8)>0?1:0,pal,2);
+  }else{
+    const f=bird.v<0?1:0;
+    drawSprite(g,BX,Math.round(bird.y),f,pal,2);
+    g.font='24px "Press Start 2P", monospace';
+    g.textAlign='center';
+    g.lineWidth=6;g.strokeStyle='#222';
+    g.strokeText(score,W/2,70);
+    g.fillStyle='#fff';g.fillText(score,W/2,70);
+    g.textAlign='left';
+  }
+}
+
+function loop(ts){
+  const dt=Math.min(Math.max((ts-last)/1000,0),0.1);
+  last=ts;t+=dt;
+  if(st==='play'){
+    acc+=dt;
+    while(acc>=STEP&&st==='play'){update();acc-=STEP}
+  }else if(st==='menu'){
+    bgOff+=dt*30;groundX=(groundX+dt*60)%24;
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- panels ---------- */
+function fmtTime(s){
+  s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;
+  return (h?h+'ч ':'')+m+'м '+sec+'с';
+}
+function skinPreview(sk,locked){
+  const c=document.createElement('canvas');c.width=24;c.height=16;
+  const cx=c.getContext('2d');cx.imageSmoothingEnabled=false;
+  drawSprite(cx,0,0,0,sk.pal,2);
+  return c;
+}
+function renderSkins(){
+  const wrap=document.createElement('div');
+  wrap.innerHTML='<h2>СКИНЫ</h2><div class="skins"></div>';
+  const grid=wrap.querySelector('.skins');
+  for(const sk of SKINS){
+    const locked=S.best<sk.need;
+    const d=document.createElement('div');
+    d.className='skin'+(S.skin===sk.id?' sel':'')+(locked?' lock':'');
+    d.dataset.id=sk.id;
+    d.appendChild(skinPreview(sk,locked));
+    const label=document.createElement('div');
+    label.textContent=sk.name;
+    d.appendChild(label);
+    const sub=document.createElement('div');
+    sub.style.marginTop='4px';
+    sub.textContent=locked?'Рекорд '+sk.need:(S.skin===sk.id?'Выбран':'Открыт');
+    d.appendChild(sub);
+    grid.appendChild(d);
+  }
+  const note=document.createElement('div');
+  note.className='msg';note.textContent='Скины открываются рекордом очков.';
+  wrap.appendChild(note);
+  $('pcard').innerHTML='';
+  $('pcard').appendChild(wrap);
+}
+function renderStats(){
+  const unlocked=SKINS.filter(s=>S.best>=s.need).length;
+  const avg=S.games?Math.round(S.totalScore/S.games*10)/10:0;
+  $('pcard').innerHTML=
+    '<h2>СТАТИСТИКА</h2>'+
+    '<div class="row"><span>Игр</span><b>'+S.games+'</b></div>'+
+    '<div class="row"><span>Лучший счет</span><b>'+S.best+'</b></div>'+
+    '<div class="row"><span>Средний счет</span><b>'+avg+'</b></div>'+
+    '<div class="row"><span>Труб пройдено</span><b>'+S.pipes+'</b></div>'+
+    '<div class="row"><span>Взмахов</span><b>'+S.flaps+'</b></div>'+
+    '<div class="row"><span>Время в игре</span><b>'+fmtTime(S.playtime)+'</b></div>'+
+    '<div class="row"><span>Скинов открыто</span><b>'+unlocked+'/'+SKINS.length+'</b></div>'+
+    '<br><button id="bReset">'+(resetArmed?'ТОЧНО СБРОСИТЬ?':'СБРОСИТЬ ДАННЫЕ')+'</button>';
+}
+function renderRecords(){
+  let html='<h2>РЕКОРДЫ</h2>';
+  if(!S.records.length)html+='<div class="msg">Пока нет результатов.</div>';
+  S.records.forEach((r,i)=>{
+    html+='<div class="row"><span>'+(i+1)+'. '+r.date+'</span><b>'+r.score+'</b></div>';
+  });
+  $('pcard').innerHTML=html;
+}
+function openPanel(kind){
+  resetArmed=false;
+  if(kind==='skins')renderSkins();
+  else if(kind==='stats')renderStats();
+  else renderRecords();
+  show('panel');
+}
+
+/* ---------- sound ---------- */
+function refreshSound(){$('bSound').textContent='ЗВУК: '+(S.sound?'ВКЛ':'ВЫКЛ')}
+
+/* ---------- wiring ---------- */
+$('bPlay').onclick=startGame;
+$('bSkins').onclick=()=>openPanel('skins');
+$('bStats').onclick=()=>openPanel('stats');
+$('bRec').onclick=()=>openPanel('rec');
+$('bSound').onclick=()=>{S.sound=!S.sound;save();refreshSound()};
+$('bResume').onclick=togglePause;
+$('bQuit').onclick=toMenu;
+$('bAgain').onclick=startGame;
+$('bMenu2').onclick=toMenu;
+$('bBack').onclick=toMenu;
+
+$('pcard').addEventListener('click',e=>{
+  const sk=e.target.closest('.skin');
+  if(sk){
+    const id=sk.dataset.id, def=SKINS.find(s=>s.id===id);
+    if(def&&S.best>=def.need){S.skin=id;save();renderSkins()}
+    return;
+  }
+  if(e.target.id==='bReset'){
+    if(resetArmed){
+      S={...DEF,sound:S.sound};save();resetArmed=false;renderStats();
+    }else{
+      resetArmed=true;renderStats();
+    }
+  }
+});
+
+const wrap=$('wrap');
+wrap.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button,.card,.skin'))return;
+  if(st==='play')flap();
+  else if(st==='over'&&performance.now()-overAt>600)startGame();
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'||e.code==='ArrowUp'){
+    if(e.target.tagName==='BUTTON')return;
+    e.preventDefault();
+    if(e.repeat)return;
+    if(st==='play')flap();
+    else if(st==='menu'&&!$('panel').classList.contains('show'))startGame();
+    else if(st==='over'&&performance.now()-overAt>600)startGame();
+  }
+  if(e.key==='p'||e.key==='P'||e.key==='Escape'){
+    if(st==='play'||st==='pause')togglePause();
+  }
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&st==='play')togglePause()});
+
+reset();
+refreshSound();
+requestAnimationFrame(ts=>{last=ts;loop(ts)});
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "title": "Physics Task #1",
+  "description": "Решение задачи по физике уровня ЕГЭ",
+  "date": "2026-12-15",
+  "models": {
+    "gigachat.md": {
+      "shortName": "GigaChat",
+      "fullName": "GigaChat 4 (Reasoning) ",
+      "time": "25с",
+      "revisions": 0
+    },
+    "aliceai.md": {
+      "shortName": "Алиса AI",
+      "fullName": "Alice AI LLM (Expert)",
+      "time": "8с",
+      "revisions": 0
+    },
+    "deepseek-browser.md": {
+      "shortName": "DeepSeek Browser",
+      "fullName": "DeepSeek Browser (Thinking)",
+      "time": "10с",
+      "revisions": 0
+    },
+    "deepseek.md": {
+      "shortName": "DeepSeek",
+      "fullName": "DeepSeek V4.1 Flash 1214 (high)",
+      "time": "13с",
+      "revisions": 0
+    },
+    "gpt.md": {
+      "shortName": "ChatGPT",
+      "fullName": "GPT-5.6 Luna (Thinking)",
+      "time": "16с",
+      "revisions": 0
+    }
+  }
+}

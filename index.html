@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090c">
+  <meta name="description" content="AI CONTEST — сравнение результатов, созданных разными моделями ИИ.">
+  <title>AI CONTEST</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" id="brand-home">AI CONTEST</a>
+      <nav class="top-nav" aria-label="Основная навигация">
+        <button class="nav-button is-active" id="nav-contests" type="button">Соревнования</button>
+        <button class="nav-button" id="nav-stats" type="button">Статистика</button>
+        <button class="nav-button" id="nav-rules" type="button">Правила</button>
+        <a class="nav-telegram" href="https://t.me/FatMatilda" target="_blank" rel="noopener noreferrer">Telegram</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <p class="eyebrow">AI WEBSITE CONTEST</p>
+        <h1>AI CONTEST</h1>
+        <div class="hero-bottom">
+          <p class="hero-copy">Одно задание — разные модели — разные результаты. Открывай работы, сравнивай показатели и запускай результаты прямо здесь.</p>
+          <div class="hero-stat"><strong id="contest-count">—</strong><span>соревнований</span></div>
+        </div>
+      </section>
+
+      <section id="contests-section" aria-labelledby="contests-heading">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">CONTEST ARCHIVE</p>
+            <h2 id="contests-heading">Соревнования</h2>
+          </div>
+          <div class="list-controls">
+            <label class="search-box">
+              <span class="sr-only">Поиск соревнований</span>
+              <input id="contest-search" type="search" placeholder="Найти соревнование…" autocomplete="off">
+            </label>
+            <label class="sort-box">
+              <span class="sr-only">Сортировка соревнований</span>
+              <select id="contest-sort">
+                <option value="default">По порядку</option>
+                <option value="date-desc">Сначала новые</option>
+                <option value="date-asc">Сначала старые</option>
+                <option value="time-asc">По времени: быстрее</option>
+                <option value="time-desc">По времени: дольше</option>
+                <option value="models-desc">Больше работ</option>
+                <option value="title-asc">По названию</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div id="contest-list" class="contest-list" aria-live="polite">
+          <div class="loading-state">Загружаю соревнования…</div>
+        </div>
+      </section>
+
+      <section class="error-panel" id="error-panel" hidden>
+        <div class="error-icon">!</div>
+        <div><strong>Не удалось загрузить соревнования</strong><p id="error-message">Запусти проект через start.py.</p></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>AI CONTEST</span>
+      <a href="https://t.me/FatMatilda" target="_blank" rel="noopener noreferrer">Telegram · @FatMatilda</a>
+    </footer>
+  </div>
+
+  <div class="dialog-backdrop" id="stats-backdrop" hidden>
+    <section class="dialog stats-dialog" role="dialog" aria-modal="true" aria-labelledby="stats-heading">
+      <header class="dialog-head">
+        <div><p class="section-kicker">ANALYTICS</p><h2 id="stats-heading">Статистика</h2></div>
+        <button class="dialog-close" type="button" data-close-dialog="stats-backdrop">Закрыть</button>
+      </header>
+      <div class="stats-tabs" id="stats-tabs" role="tablist" aria-label="Разделы статистики"></div>
+      <div id="stats-content" aria-live="polite"><div class="loading-state">Загружаю статистику…</div></div>
+    </section>
+  </div>
+
+  <div class="dialog-backdrop" id="rules-backdrop" hidden>
+    <section class="dialog rules-dialog" role="dialog" aria-modal="true" aria-labelledby="rules-heading">
+      <header class="dialog-head">
+        <div><p class="section-kicker">CONTEST RULES</p><h2 id="rules-heading">Правила</h2></div>
+        <button class="dialog-close" type="button" data-close-dialog="rules-backdrop">Закрыть</button>
+      </header>
+      <div class="rules-content">
+        <article class="rules-section"><h3>Одинаковые условия</h3><p>Участники одного соревнования получают одинаковое основное задание. Дополнительные правки указываются отдельно в data.json.</p></article>
+        <article class="rules-section"><h3>Автоматическая статистика</h3><p>Количество работ определяется по файлам в папке соревнования. Для текстовых форматов автоматически считаются строки, символы и средняя длина строки. Для бинарных файлов учитывается размер.</p></article>
+        <article class="rules-section"><h3>Форматы</h3><p>Поддерживаются HTML, Markdown, TXT, изображения, PDF, CSV/TSV, исходный код, аудио и видео. Если браузер не умеет показывать формат, файл можно скачать.</p></article>
+        <article class="rules-section"><h3>Как добавить работу</h3><p>Положи файл в папку нужного соревнования и добавь его имя и данные модели в объект models файла data.json. Затем перезапусти сайт.</p></article>
+      </div>
+    </section>
+  </div>
+
+  <div id="modal-root"></div>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#111a2b">
+<title>Flappy Bird — Pixel Flight</title>
+<style>
+  :root {
+    --bg: #101827;
+    --panel: #19263b;
+    --panel-2: #21314a;
+    --line: #344762;
+    --text: #f4f3df;
+    --muted: #aab7c6;
+    --yellow: #ffd447;
+    --yellow-dark: #df9f27;
+    --mint: #75dfb1;
+    --pink: #ff8db8;
+    --shadow: #0a101b;
+    --pixel: 0 4px 0 rgba(0,0,0,.28);
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    color: var(--text);
+    background:
+      radial-gradient(ellipse at 50% -20%, rgba(57,91,128,.35), transparent 52%),
+      linear-gradient(180deg, #131f32, var(--bg) 58%);
+    font-family: "Courier New", ui-monospace, monospace;
+    overflow-x: hidden;
+  }
+  button { font: inherit; }
+  .app { width: min(100% - 28px, 940px); margin: 0 auto; padding: 24px 0 34px; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:20px; }
+  .brand { display:flex; align-items:center; gap:12px; min-width:0; }
+  .brand-mark { width:42px; height:42px; flex:0 0 auto; display:grid; place-items:center; background:var(--yellow); color:#263449; border:3px solid #fff0a3; box-shadow:4px 4px 0 #9c6b23; font-size:22px; transform:rotate(-3deg); }
+  .brand h1 { margin:0; font-size:clamp(17px,3vw,23px); line-height:1.05; letter-spacing:1px; text-transform:uppercase; }
+  .brand small { display:block; color:var(--muted); font-size:10px; letter-spacing:2.4px; margin-top:5px; }
+  .top-actions { display:flex; align-items:center; gap:9px; }
+  .top-record { background:#17243a; border:2px solid var(--line); padding:8px 11px; min-width:90px; text-align:center; box-shadow:var(--pixel); }
+  .top-record span { display:block; color:var(--muted); font-size:9px; letter-spacing:1.5px; }
+  .top-record strong { display:block; color:var(--yellow); font-size:20px; margin-top:2px; }
+  .icon-btn { width:42px; height:42px; border:2px solid var(--line); color:var(--text); background:var(--panel); box-shadow:var(--pixel); cursor:pointer; font-size:18px; }
+  .icon-btn:hover { background:var(--panel-2); border-color:#7188a5; }
+  .main-grid { display:grid; grid-template-columns:minmax(0, 430px) minmax(230px, 1fr); align-items:start; justify-content:center; gap:24px; }
+  .game-card { background:linear-gradient(180deg,#1a2940,#142035); border:2px solid #344762; padding:12px; box-shadow:8px 8px 0 rgba(0,0,0,.22); }
+  .stage-head { display:flex; align-items:center; justify-content:space-between; padding:2px 3px 11px; color:var(--muted); font-size:10px; letter-spacing:1.5px; text-transform:uppercase; }
+  .live-score { color:var(--yellow); font-size:13px; font-weight:bold; letter-spacing:1px; }
+  .screen-wrap { position:relative; width:100%; overflow:hidden; background:#75cce8; border:3px solid #0d1726; box-shadow:inset 0 0 0 2px rgba(255,255,255,.22); line-height:0; }
+  canvas { display:block; width:100%; height:auto; aspect-ratio:360 / 640; image-rendering:pixelated; image-rendering:crisp-edges; touch-action:manipulation; }
+  .pause-float { position:absolute; top:11px; right:11px; z-index:4; display:none; width:37px; height:37px; border:2px solid rgba(255,255,255,.65); background:rgba(16,29,47,.78); color:#fff; box-shadow:3px 3px 0 rgba(0,0,0,.23); cursor:pointer; font-size:15px; }
+  .pause-float.visible { display:block; }
+  .overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(12,23,39,.36); z-index:3; line-height:normal; }
+  .overlay.hidden { display:none; }
+  .modal { width:min(100%, 310px); max-height:100%; overflow:auto; text-align:center; padding:20px 17px 17px; background:rgba(24,38,59,.96); border:3px solid #d6e0d9; box-shadow:6px 6px 0 rgba(4,12,22,.48); }
+  .modal-kicker { color:var(--mint); font-size:9px; letter-spacing:2px; text-transform:uppercase; margin-bottom:7px; }
+  .modal h2 { margin:0 0 8px; font-size:clamp(22px,5vw,29px); letter-spacing:1px; line-height:1.12; text-transform:uppercase; text-shadow:3px 3px 0 #0b1421; }
+  .modal p { color:#c1cbd4; font-size:11px; line-height:1.55; margin:8px 0 15px; }
+  .pixel-bird { font-size:34px; line-height:1; margin:4px 0 13px; filter:drop-shadow(3px 3px 0 rgba(0,0,0,.22)); }
+  .button-stack { display:grid; gap:8px; }
+  .game-btn { border:2px solid #fff0a3; background:var(--yellow); color:#28344a; padding:11px 12px; min-height:42px; box-shadow:0 4px 0 #a16e23; font-weight:900; font-size:12px; letter-spacing:1.1px; text-transform:uppercase; cursor:pointer; transition:transform .08s,filter .08s; }
+  .game-btn:hover { filter:brightness(1.07); transform:translateY(-1px); }
+  .game-btn:active { transform:translateY(3px); box-shadow:0 1px 0 #a16e23; }
+  .game-btn.secondary { background:#2b405d; color:#f1f4e6; border-color:#7188a5; box-shadow:0 4px 0 #101a2a; }
+  .game-btn.pink { background:var(--pink); border-color:#ffd2e2; box-shadow:0 4px 0 #a44e76; }
+  .game-btn.small { padding:8px 10px; min-height:36px; font-size:10px; }
+  .modal-footer { margin-top:12px; color:#93a5b9; font-size:9px; line-height:1.5; }
+  .side-column { display:grid; gap:14px; }
+  .info-card { padding:17px; background:linear-gradient(180deg,#1b2a42,#17243a); border:2px solid #344762; box-shadow:5px 5px 0 rgba(0,0,0,.18); }
+  .info-title { margin:0 0 13px; color:var(--mint); font-size:10px; letter-spacing:2px; text-transform:uppercase; }
+  .record-number { color:var(--yellow); font-size:42px; line-height:1; font-weight:bold; text-shadow:3px 3px 0 #775923; }
+  .record-caption { color:var(--muted); font-size:10px; margin-top:8px; }
+  .mini-stats { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+  .mini-stat { padding:10px; background:#111d30; border:1px solid #30425d; }
+  .mini-stat span { display:block; color:#94a7bc; font-size:9px; letter-spacing:.8px; text-transform:uppercase; }
+  .mini-stat strong { display:block; color:#f4f3df; font-size:21px; margin-top:5px; }
+  .controls { display:grid; gap:10px; }
+  .control-row { display:flex; align-items:center; gap:10px; color:#c1cbd4; font-size:11px; line-height:1.4; }
+  .keycap { display:inline-grid; place-items:center; min-width:34px; height:27px; padding:0 6px; color:var(--yellow); background:#0e192a; border:1px solid #4a617e; box-shadow:0 2px 0 #080e18; font-weight:bold; }
+  .hint { color:#91a3b8; font-size:10px; line-height:1.6; margin:12px 0 0; }
+  .side-links { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .side-links button { font-size:9px; padding:9px 5px; min-height:35px; }
+  .skin-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin:13px 0; }
+  .skin-card { min-width:0; padding:9px 4px 8px; border:1px solid #526780; background:#122036; color:#eef1e7; cursor:pointer; }
+  .skin-card.selected { outline:2px solid var(--yellow); border-color:var(--yellow); background:#28364a; }
+  .skin-card.locked { opacity:.55; cursor:not-allowed; }
+  .skin-preview { display:block; font-size:23px; line-height:1.2; margin-bottom:5px; }
+  .skin-name { display:block; font-size:8px; text-transform:uppercase; letter-spacing:.6px; overflow-wrap:anywhere; }
+  .skin-requirement { display:block; margin-top:5px; color:#aebdca; font-size:8px; }
+  .stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0; }
+  .stats-tile { padding:10px 5px; background:#101d30; border:1px solid #3a4e68; }
+  .stats-tile strong { display:block; font-size:22px; color:var(--yellow); }
+  .stats-tile span { display:block; margin-top:4px; font-size:8px; letter-spacing:.7px; color:#a9b8c7; text-transform:uppercase; }
+  .settings-line { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-top:1px solid #3b4d65; color:#d7dfdf; font-size:11px; }
+  .toggle { width:44px; height:24px; position:relative; border:1px solid #75879a; background:#101a2b; cursor:pointer; }
+  .toggle::after { content:""; position:absolute; width:16px; height:16px; top:3px; left:3px; background:#9aaaba; transition:left .15s; }
+  .toggle.on { background:#286b61; border-color:#78d9b6; }
+  .toggle.on::after { left:23px; background:#d8fff0; }
+  .footer { text-align:center; color:#657991; font-size:9px; letter-spacing:1.3px; margin-top:21px; }
+  .toast { position:fixed; left:50%; bottom:20px; transform:translate(-50%,20px); opacity:0; pointer-events:none; padding:10px 14px; color:#17243a; background:var(--mint); border:2px solid #c7ffe9; box-shadow:4px 4px 0 rgba(0,0,0,.25); font-size:10px; font-weight:bold; z-index:20; transition:all .2s; text-align:center; max-width:calc(100% - 30px); }
+  .toast.show { opacity:1; transform:translate(-50%,0); }
+  @media (max-width:740px) {
+    .app { width:min(100% - 20px, 430px); padding-top:14px; }
+    .main-grid { grid-template-columns:1fr; gap:14px; }
+    .side-column { grid-template-columns:1fr 1fr; }
+    .side-column .info-card:first-child { grid-column:1 / -1; }
+    .game-card { padding:8px; }
+    .info-card { padding:13px; }
+    .record-number { font-size:32px; }
+    .side-column .info-card:nth-child(2) { grid-column:1 / -1; }
+  }
+  @media (max-width:390px) {
+    .top-record { min-width:68px; padding:7px; }
+    .top-record strong { font-size:17px; }
+    .brand-mark { width:36px; height:36px; }
+    .brand small { letter-spacing:1.5px; }
+    .side-column { grid-template-columns:1fr; }
+    .side-column .info-card:first-child, .side-column .info-card:nth-child(2) { grid-column:auto; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">✦</div>
+      <div><h1>Pixel Flight</h1><small>FLAPPY BIRD EDITION</small></div>
+    </div>
+    <div class="top-actions">
+      <div class="top-record"><span>РЕКОРД</span><strong id="topBest">0</strong></div>
+      <button class="icon-btn" id="soundTop" title="Звук" aria-label="Переключить звук">♫</button>
+    </div>
+  </header>
+
+  <main class="main-grid">
+    <section class="game-card" aria-label="Игровое поле">
+      <div class="stage-head"><span>РЕЖИМ: CLASSIC</span><span class="live-score" id="liveScore">СЧЁТ 000</span></div>
+      <div class="screen-wrap" id="screenWrap">
+        <canvas id="gameCanvas" width="360" height="640" aria-label="Flappy Bird. Нажмите, чтобы лететь между трубами."></canvas>
+        <button class="pause-float" id="pauseButton" aria-label="Пауза" title="Пауза">Ⅱ</button>
+        <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+      </div>
+    </section>
+
+    <aside class="side-column">
+      <section class="info-card">
+        <h3 class="info-title">ЛУЧШИЙ ПОЛЁТ</h3>
+        <div class="record-number" id="sideBest">0</div>
+        <div class="record-caption">Твой личный рекорд. Сможешь побить?</div>
+      </section>
+      <section class="info-card">
+        <h3 class="info-title">ОБЩАЯ СТАТИСТИКА</h3>
+        <div class="mini-stats">
+          <div class="mini-stat"><span>Полётов</span><strong id="sideGames">0</strong></div>
+          <div class="mini-stat"><span>Труб</span><strong id="sidePipes">0</strong></div>
+          <div class="mini-stat"><span>Всего очков</span><strong id="sidePoints">0</strong></div>
+          <div class="mini-stat"><span>Средний счёт</span><strong id="sideAverage">0</strong></div>
+        </div>
+      </section>
+      <section class="info-card">
+        <h3 class="info-title">УПРАВЛЕНИЕ</h3>
+        <div class="controls">
+          <div class="control-row"><span class="keycap">SPACE</span><span>Взмахнуть крыльями</span></div>
+          <div class="control-row"><span class="keycap">CLICK</span><span>Нажатие / касание экрана</span></div>
+          <div class="control-row"><span class="keycap">ESC</span><span>Пауза во время игры</span></div>
+        </div>
+        <p class="hint">Пролетай между трубами. Каждая пара труб приносит одно очко. Не касайся препятствий!</p>
+        <div class="side-links" style="margin-top:13px">
+          <button class="game-btn secondary small" data-open="skins">СКИНЫ</button>
+          <button class="game-btn secondary small" data-open="stats">СТАТИСТИКА</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+  <div class="footer">FLY HIGH · KEEP GOING · BEAT YOUR RECORD</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const W = 360, H = 640, FLOOR_Y = 580;
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const overlay = document.getElementById('overlay');
+  const modal = document.getElementById('modal');
+  const pauseButton = document.getElementById('pauseButton');
+  const liveScore = document.getElementById('liveScore');
+  const toastEl = document.getElementById('toast');
+  const topBest = document.getElementById('topBest');
+  const sideBest = document.getElementById('sideBest');
+  const sideGames = document.getElementById('sideGames');
+  const sidePipes = document.getElementById('sidePipes');
+  const sidePoints = document.getElementById('sidePoints');
+  const sideAverage = document.getElementById('sideAverage');
+
+  const SKINS = [
+    { id:'classic', name:'Классика', emoji:'🐤', threshold:0, body:'#ffd447', wing:'#e9a72b', belly:'#fff0a6', beak:'#f28d36', eye:'#172238' },
+    { id:'sky', name:'Небо', emoji:'🐦', threshold:5, body:'#6ac8f0', wing:'#328dbd', belly:'#d6f6ff', beak:'#f3a33b', eye:'#10253b' },
+    { id:'pink', name:'Матильда', emoji:'🐤', threshold:10, body:'#ff8db8', wing:'#d95e91', belly:'#ffe0ed', beak:'#ffb04a', eye:'#3c2432' },
+    { id:'mint', name:'Мята', emoji:'🐤', threshold:15, body:'#75dfb1', wing:'#38a97e', belly:'#d8ffe9', beak:'#f2a247', eye:'#17382f' },
+    { id:'violet', name:'Неон', emoji:'🐤', threshold:25, body:'#b99aff', wing:'#7f63cb', belly:'#ece1ff', beak:'#ffb14a', eye:'#30234e' },
+    { id:'gold', name:'Золото', emoji:'🐤', threshold:40, body:'#ffe68a', wing:'#d6a62c', belly:'#fff7ce', beak:'#ee8431', eye:'#47371d' }
+  ];
+
+  const DEFAULT_DATA = {
+    best:0, games:0, totalPoints:0, totalPipes:0,
+    selectedSkin:'classic', sound:true
+  };
+  let data = loadData();
+  let mode = 'menu'; // menu, ready, playing, paused, gameover
+  let score = 0;
+  let bird = { x:88, y:300, vy:0, rotation:0 };
+  let pipes = [];
+  let particles = [];
+  let floatTexts = [];
+  let groundOffset = 0;
+  let bgOffset = 0;
+  let lastTime = 0;
+  let idleTime = 0;
+  let runPipes = 0;
+  let newRecord = false;
+  let audioContext = null;
+  let toastTimer = null;
+
+  function loadData() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('pixelFlightSave') || '{}');
+      return { ...DEFAULT_DATA, ...saved,
+        best: Math.max(0, Number(saved.best) || 0),
+        games: Math.max(0, Number(saved.games) || 0),
+        totalPoints: Math.max(0, Number(saved.totalPoints) || 0),
+        totalPipes: Math.max(0, Number(saved.totalPipes) || 0),
+        sound: saved.sound !== false
+      };
+    } catch { return { ...DEFAULT_DATA }; }
+  }
+  function saveData() {
+    try { localStorage.setItem('pixelFlightSave', JSON.stringify(data)); } catch { showToast('Не удалось сохранить данные в браузере'); }
+    updateStatsUI();
+  }
+  function updateStatsUI() {
+    topBest.textContent = data.best;
+    sideBest.textContent = data.best;
+    sideGames.textContent = data.games;
+    sidePipes.textContent = data.totalPipes;
+    sidePoints.textContent = data.totalPoints;
+    sideAverage.textContent = data.games ? (data.totalPoints / data.games).toFixed(1) : '0';
+    liveScore.textContent = `СЧЁТ ${String(score).padStart(3,'0')}`;
+    document.getElementById('soundTop').textContent = data.sound ? '♫' : '♪̸';
+  }
+  function currentSkin() { return SKINS.find(s => s.id === data.selectedSkin) || SKINS[0]; }
+  function isUnlocked(skin) { return data.best >= skin.threshold; }
+  function showToast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2100);
+  }
+
+  function playTone(freq=500, duration=.07, type='square', volume=.035) {
+    if (!data.sound) return;
+    try {
+      audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+      if (audioContext.state === 'suspended') audioContext.resume();
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+      gain.gain.setValueAtTime(volume, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duration);
+      osc.connect(gain); gain.connect(audioContext.destination);
+      osc.start(); osc.stop(audioContext.currentTime + duration);
+    } catch { /* звук необязателен */ }
+  }
+  function playScoreSound() { playTone(660,.07); setTimeout(() => playTone(880,.09),55); }
+
+  function setPanel(html) {
+    modal.innerHTML = html;
+    overlay.classList.remove('hidden');
+  }
+  function hidePanel() { overlay.classList.add('hidden'); }
+  function showMenu() {
+    mode = 'menu';
+    pauseButton.classList.remove('visible');
+    score = 0; pipes = []; particles = []; floatTexts = [];
+    bird = { x:88, y:300, vy:0, rotation:0 };
+    updateStatsUI();
+    setPanel(`
+      <div class="modal-kicker">PIXEL ARCADE</div>
+      <div class="pixel-bird">🐤</div>
+      <h2>Pixel Flight</h2>
+      <p>Маленькие крылья. Большая цель. Пролетай между трубами и поставь новый рекорд!</p>
+      <div class="button-stack">
+        <button class="game-btn" data-action="play">НАЧАТЬ ИГРУ</button>
+        <button class="game-btn secondary" data-action="skins">ВЫБРАТЬ СКИН</button>
+        <button class="game-btn secondary" data-action="stats">СТАТИСТИКА</button>
+        <button class="game-btn secondary" data-action="settings">НАСТРОЙКИ</button>
+      </div>
+      <div class="modal-footer">SPACE / КАСАНИЕ — ВЗМАХ КРЫЛЬЯМИ</div>
+    `);
+  }
+  function showSkins() {
+    const cards = SKINS.map(skin => {
+      const unlocked = isUnlocked(skin);
+      const selected = data.selectedSkin === skin.id;
+      return `<button class="skin-card ${selected?'selected':''} ${unlocked?'':'locked'}" data-skin="${skin.id}" ${unlocked?'':'disabled'}>
+        <span class="skin-preview">${skin.emoji}</span><span class="skin-name">${skin.name}</span>
+        <span class="skin-requirement">${unlocked ? (selected?'ВЫБРАН':'ДОСТУПЕН') : `Рекорд ${skin.threshold}`}</span>
+      </button>`;
+    }).join('');
+    setPanel(`<div class="modal-kicker">КОЛЛЕКЦИЯ</div><h2>Скины</h2><p>Новые птички открываются за личный рекорд. Выбирай любимую!</p>
+      <div class="skin-grid">${cards}</div>
+      <div class="button-stack"><button class="game-btn secondary" data-action="back">НАЗАД</button></div>`);
+  }
+  function showStats() {
+    const avg = data.games ? (data.totalPoints / data.games).toFixed(2) : '0.00';
+    setPanel(`<div class="modal-kicker">ТВОИ РЕЗУЛЬТАТЫ</div><h2>Статистика</h2>
+      <div class="stats-grid">
+        <div class="stats-tile"><strong>${data.best}</strong><span>Рекорд</span></div>
+        <div class="stats-tile"><strong>${data.games}</strong><span>Полётов</span></div>
+        <div class="stats-tile"><strong>${data.totalPoints}</strong><span>Всего очков</span></div>
+        <div class="stats-tile"><strong>${avg}</strong><span>Средний счёт</span></div>
+        <div class="stats-tile"><strong>${data.totalPipes}</strong><span>Пройдено труб</span></div>
+        <div class="stats-tile"><strong>${SKINS.filter(isUnlocked).length}/${SKINS.length}</strong><span>Открыто скинов</span></div>
+      </div>
+      <div class="button-stack"><button class="game-btn secondary" data-action="back">НАЗАД</button><button class="game-btn pink small" data-action="reset-stats">СБРОСИТЬ СТАТИСТИКУ</button></div>
+      <div class="modal-footer">ДАННЫЕ ХРАНЯТСЯ В ЭТОМ БРАУЗЕРЕ</div>`);
+  }
+  function showSettings() {
+    setPanel(`<div class="modal-kicker">ПАРАМЕТРЫ</div><h2>Настройки</h2><p>Настрой игру под себя.</p>
+      <div class="settings-line"><span>Звуковые эффекты</span><button class="toggle ${data.sound?'on':''}" data-action="toggle-sound" aria-label="Переключить звук"></button></div>
+      <div class="settings-line"><span>Управление</span><span style="color:#9db0c3;font-size:9px">SPACE / TAP</span></div>
+      <div class="button-stack" style="margin-top:14px"><button class="game-btn secondary" data-action="back">НАЗАД</button></div>`);
+  }
+  function showPause() {
+    mode = 'paused';
+    pauseButton.classList.remove('visible');
+    setPanel(`<div class="modal-kicker">НЕ СПЕШИ</div><h2>Пауза</h2><p>Текущий счёт: <b style="color:var(--yellow)">${score}</b></p>
+      <div class="button-stack"><button class="game-btn" data-action="resume">ПРОДОЛЖИТЬ</button><button class="game-btn secondary" data-action="restart">ЗАНОВО</button><button class="game-btn secondary" data-action="menu">В МЕНЮ</button></div>`);
+  }
+  function showGameOver() {
+    mode = 'gameover';
+    pauseButton.classList.remove('visible');
+    setPanel(`<div class="modal-kicker">ПОЛЁТ ЗАВЕРШЁН</div><h2>${newRecord?'НОВЫЙ РЕКОРД!':'ПОПРОБУЙ ЕЩЁ'}</h2>
+      <p>За этот полёт ты набрал:</p>
+      <div style="font-size:52px;line-height:1.1;color:var(--yellow);font-weight:bold;text-shadow:4px 4px 0 #785a24;margin:4px 0 9px">${score}</div>
+      <p style="margin-top:0">Личный рекорд: <b style="color:var(--mint)">${data.best}</b></p>
+      <div class="button-stack"><button class="game-btn" data-action="play">ЕЩЁ РАЗ</button><button class="game-btn secondary" data-action="menu">В МЕНЮ</button><button class="game-btn secondary" data-action="skins">СКИНЫ</button></div>`);
+  }
+
+  function startGame() {
+    // Ready phase gives the player time to prepare; the first tap starts gravity and the flight.
+    mode = 'ready'; score = 0; runPipes = 0; newRecord = false;
+    bird = { x:88, y:300, vy:0, rotation:0 };
+    pipes = [];
+    particles = [];
+    floatTexts = [];
+    addPipe(245);
+    addPipe(450);
+    hidePanel();
+    pauseButton.classList.remove('visible');
+    updateStatsUI();
+    playTone(520,.08);
+  }
+  function launchGame() {
+    if (mode !== 'ready') return;
+    mode = 'playing';
+    pauseButton.classList.add('visible');
+    flap();
+  }
+  function addPipe(x) {
+    const gap = 156;
+    const minTop = 115, maxTop = FLOOR_Y - gap - 105;
+    const gapY = Math.round(minTop + Math.random() * (maxTop - minTop));
+    pipes.push({ x, width:66, gapY, gap, passed:false });
+  }
+  function flap() {
+    if (mode !== 'playing') return;
+    bird.vy = -390;
+    bird.rotation = -.48;
+    burst(bird.x + 5, bird.y + 8, 5, '#fff0a6');
+    playTone(470 + Math.random()*80,.055,'square',.025);
+  }
+  function startFromInput() {
+    if (mode === 'ready') launchGame();
+    else if (mode === 'playing') flap();
+    else if (mode === 'paused') resumeGame();
+    else if (mode === 'gameover') startGame();
+  }
+  function resumeGame() {
+    if (mode !== 'paused') return;
+    mode = 'playing'; hidePanel(); pauseButton.classList.add('visible');
+    lastTime = performance.now();
+  }
+  function endGame() {
+    if (mode !== 'playing') return;
+    mode = 'gameover';
+    pauseButton.classList.remove('visible');
+    newRecord = score > data.best;
+    data.games += 1;
+    data.totalPoints += score;
+    data.totalPipes += runPipes;
+    if (newRecord) data.best = score;
+    saveData();
+    playTone(180,.22,'sawtooth',.04);
+    if (newRecord && score > 0) {
+      const newlyUnlocked = SKINS.filter(s => s.threshold > 0 && s.threshold <= data.best && s.threshold > data.best - score).map(s=>s.name);
+      if (newlyUnlocked.length) setTimeout(() => showToast(`Открыт скин: ${newlyUnlocked.join(', ')}`), 350);
+    }
+    showGameOver();
+  }
+  function burst(x,y,count,color) {
+    for (let i=0;i<count;i++) {
+      const a = Math.random()*Math.PI*2, speed = 35 + Math.random()*100;
+      particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:.35+Math.random()*.28,max:.63,size:2+Math.floor(Math.random()*3),color});
+    }
+  }
+
+  function update(dt) {
+    if (mode === 'playing') {
+      const speed = 148;
+      bird.vy += 1320 * dt;
+      bird.vy = Math.min(bird.vy, 610);
+      bird.y += bird.vy * dt;
+      bird.rotation = Math.min(.95, Math.max(-.55, bird.rotation + (bird.vy > 0 ? 2.1 : 1.4)*dt));
+      for (const pipe of pipes) {
+        pipe.x -= speed * dt;
+        if (!pipe.passed && pipe.x + pipe.width < bird.x - 3) {
+          pipe.passed = true;
+          score++;
+          runPipes++;
+          liveScore.textContent = `СЧЁТ ${String(score).padStart(3,'0')}`;
+          floatTexts.push({x:bird.x+18,y:bird.y-23,text:'+1',life:.7});
+          burst(bird.x+14,bird.y,8,'#fff2a6');
+          playScoreSound();
+        }
+      }
+      if (pipes.length && pipes[0].x < -85) pipes.shift();
+      if (pipes.length < 3) addPipe(pipes[pipes.length-1].x + 205);
+      groundOffset = (groundOffset + speed*dt) % 24;
+      bgOffset = (bgOffset + speed*.16*dt) % 360;
+      if (bird.y - 13 < 0 || bird.y + 13 > FLOOR_Y) { endGame(); }
+      if (mode === 'playing') {
+        for (const p of pipes) {
+          const bx = bird.x - 12, by = bird.y - 10, bw = 25, bh = 20;
+          const overlapX = bx < p.x + p.width && bx + bw > p.x;
+          if (overlapX && (by < p.gapY || by + bh > p.gapY + p.gap)) { endGame(); break; }
+        }
+      }
+    } else if (mode === 'menu' || mode === 'ready') {
+      idleTime += dt;
+      bird.y = 300 + Math.sin(idleTime*2.8)*9;
+      bird.rotation = Math.sin(idleTime*2.8)*.06;
+      if (mode === 'menu') {
+        bgOffset = (bgOffset + 9*dt) % 360;
+        groundOffset = (groundOffset + 12*dt) % 24;
+      }
+    }
+    for (let i=particles.length-1;i>=0;i--) {
+      const p = particles[i]; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 260*dt; p.life -= dt;
+      if (p.life <= 0) particles.splice(i,1);
+    }
+    for (let i=floatTexts.length-1;i>=0;i--) {
+      const f = floatTexts[i]; f.y -= 35*dt; f.life -= dt;
+      if (f.life <= 0) floatTexts.splice(i,1);
+    }
+  }
+
+  function rect(x,y,w,h,color) { ctx.fillStyle=color; ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); }
+  function drawBackground() {
+    const sky = ctx.createLinearGradient(0,0,0,FLOOR_Y);
+    sky.addColorStop(0,'#68c5e8'); sky.addColorStop(1,'#b7e8e7');
+    ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+    // Sun
+    rect(276,73,34,34,'#ffe79a'); rect(284,65,18,8,'#ffe79a'); rect(284,107,18,8,'#ffe79a');
+    rect(268,81,8,18,'#ffe79a'); rect(310,81,8,18,'#ffe79a');
+    // Clouds
+    drawCloud(34 - bgOffset*.45,116,1); drawCloud(225 - bgOffset*.32,190,.75); drawCloud(385 - bgOffset*.42,88,.9);
+    // Far hills
+    ctx.fillStyle='#8bd5b7'; ctx.beginPath(); ctx.moveTo(0,480); ctx.lineTo(0,420); ctx.lineTo(48,388); ctx.lineTo(95,432); ctx.lineTo(151,390); ctx.lineTo(215,437); ctx.lineTo(280,395); ctx.lineTo(360,433); ctx.lineTo(360,520); ctx.closePath(); ctx.fill();
+    // Near hills
+    ctx.fillStyle='#65bd91'; ctx.beginPath(); ctx.moveTo(0,500); ctx.lineTo(0,458); ctx.lineTo(70,428); ctx.lineTo(139,469); ctx.lineTo(212,432); ctx.lineTo(285,472); ctx.lineTo(360,440); ctx.lineTo(360,520); ctx.closePath(); ctx.fill();
+    rect(0,FLOOR_Y,W,H-FLOOR_Y,'#d8b56c');
+    rect(0,FLOOR_Y,W,13,'#8ccf58'); rect(0,FLOOR_Y+9,W,5,'#5da84d');
+    // Ground pixel pattern
+    for(let x=-24-(groundOffset%24); x<W+24; x+=24) {
+      rect(x,FLOOR_Y+24,12,5,'#c49a58'); rect(x+12,FLOOR_Y+43,9,5,'#c49a58');
+      rect(x+5,FLOOR_Y+14,5,4,'#edcf8a');
+    }
+    rect(0,H-3,W,3,'#956e43');
+  }
+  function drawCloud(x,y,scale) {
+    x = ((x % (W+100)) + W+100) % (W+100) - 50;
+    const s=scale;
+    rect(x+8*s,y+10*s,46*s,15*s,'rgba(255,255,255,.78)');
+    rect(x+17*s,y+2*s,18*s,11*s,'rgba(255,255,255,.78)');
+    rect(x+36*s,y+5*s,17*s,11*s,'rgba(255,255,255,.78)');
+    rect(x+4*s,y+16*s,54*s,7*s,'rgba(255,255,255,.78)');
+  }
+  function drawPipe(pipe) {
+    const x=Math.round(pipe.x), w=pipe.width, cap=9;
+    // Upper pipe
+    rect(x+4,0,w-8,pipe.gapY-4,'#328d47');
+    rect(x+11,0,9,pipe.gapY-4,'#54b85a');
+    rect(x+w-17,0,8,pipe.gapY-4,'#236d3d');
+    rect(x,pipe.gapY-cap,w,cap,'#287d40');
+    rect(x-4,pipe.gapY-cap,w+8,cap,'#399d4b');
+    rect(x+5,pipe.gapY-cap+2,7,4,'#75d56b');
+    rect(x+w-10,pipe.gapY-cap+1,5,5,'#1d6537');
+    // Lower pipe
+    const bottomY=pipe.gapY+pipe.gap;
+    rect(x+4,bottomY+4,w-8,FLOOR_Y-bottomY-4,'#328d47');
+    rect(x+11,bottomY+4,9,FLOOR_Y-bottomY-4,'#54b85a');
+    rect(x+w-17,bottomY+4,8,FLOOR_Y-bottomY-4,'#236d3d');
+    rect(x,bottomY,w,cap,'#287d40');
+    rect(x-4,bottomY,w+8,cap,'#399d4b');
+    rect(x+5,bottomY+2,7,4,'#75d56b');
+    rect(x+w-10,bottomY+1,5,5,'#1d6537');
+    // pixel borders
+    rect(x+2,0,3,Math.max(0,pipe.gapY-cap),'#1f6a39');
+    rect(x+2,bottomY+cap,3,Math.max(0,FLOOR_Y-bottomY-cap),'#1f6a39');
+  }
+  function drawBird() {
+    const skin=currentSkin();
+    ctx.save();
+    ctx.translate(Math.round(bird.x),Math.round(bird.y));
+    ctx.rotate(bird.rotation);
+    const rows=[
+      '....2222....',
+      '...211112...',
+      '..21111112..',
+      '.2111111112.',
+      '211111111112',
+      '211111111112',
+      '.2111111123.',
+      '..22222333..',
+      '...2222.....'
+    ];
+    const cell=3;
+    const palette={ '1':skin.body, '2':skin.wing, '3':skin.beak };
+    for(let yy=0; yy<rows.length; yy++) {
+      for(let xx=0; xx<rows[yy].length; xx++) {
+        const ch=rows[yy][xx]; if(ch!=='.') rect((xx-6)*cell,(yy-4)*cell,cell,cell,palette[ch]);
+      }
+    }
+    // wing highlight and eye
+    rect(-10,1,10,5,skin.belly); rect(-8,3,5,2,skin.wing);
+    rect(9,-6,6,6,'#fffdf0'); rect(12,-5,3,4,skin.eye);
+    rect(13,-4,1,1,'#fff');
+    // beak edge
+    rect(17,2,4,3,'#e47b28');
+    ctx.restore();
+  }
+  function drawParticles() {
+    for(const p of particles) { ctx.globalAlpha=Math.max(0,p.life/p.max); rect(p.x,p.y,p.size,p.size,p.color); }
+    ctx.globalAlpha=1;
+    for(const f of floatTexts) { ctx.globalAlpha=Math.min(1,f.life*2); ctx.fillStyle='#fff6b3'; ctx.font='bold 15px Courier New'; ctx.textAlign='center'; ctx.fillText(f.text,f.x,f.y); }
+    ctx.globalAlpha=1;
+  }
+  function render() {
+    ctx.clearRect(0,0,W,H);
+    drawBackground();
+    if(mode==='ready' || mode==='playing' || mode==='paused' || mode==='gameover') pipes.forEach(drawPipe);
+    drawBird();
+    drawParticles();
+    if(mode==='menu' || mode==='ready') {
+      ctx.fillStyle='rgba(24,54,72,.62)'; ctx.font='bold 10px Courier New'; ctx.textAlign='center';
+      ctx.fillText(mode==='ready' ? 'TAP / SPACE TO START' : 'TAP TO FLY',180,520);
+    }
+  }
+  function frame(now) {
+    const dt=Math.min(.034, (now-lastTime)/1000 || 0);
+    lastTime=now;
+    update(dt);
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  // All panel controls are delegated so dynamically rendered screens stay interactive.
+  modal.addEventListener('click', (event) => {
+    const skinButton=event.target.closest('[data-skin]');
+    if(skinButton && !skinButton.disabled) {
+      const skin=SKINS.find(s=>s.id===skinButton.dataset.skin);
+      if(skin && isUnlocked(skin)) { data.selectedSkin=skin.id; saveData(); playTone(760,.07); showSkins(); showToast(`Выбран скин: ${skin.name}`); }
+      return;
+    }
+    const button=event.target.closest('[data-action]');
+    if(!button) return;
+    switch(button.dataset.action) {
+      case 'play': startGame(); break;
+      case 'skins': showSkins(); break;
+      case 'stats': showStats(); break;
+      case 'settings': showSettings(); break;
+      case 'back': showMenu(); break;
+      case 'resume': resumeGame(); break;
+      case 'restart': startGame(); break;
+      case 'menu': showMenu(); break;
+      case 'toggle-sound': data.sound=!data.sound; saveData(); showSettings(); if(data.sound) playTone(700,.06); break;
+      case 'reset-stats':
+        if(confirm('Сбросить рекорд и всю статистику? Это действие нельзя отменить.')) {
+          data={...DEFAULT_DATA}; saveData(); showStats(); showToast('Статистика сброшена');
+        }
+        break;
+    }
+  });
+  document.querySelectorAll('[data-open]').forEach(button=>button.addEventListener('click',()=>{
+    if(mode==='playing' || mode==='paused') { showToast('Сначала заверши полёт или вернись в меню'); return; }
+    if(button.dataset.open==='skins') showSkins();
+    if(button.dataset.open==='stats') showStats();
+  }));
+  document.getElementById('soundTop').addEventListener('click',()=>{
+    data.sound=!data.sound; saveData();
+    if(data.sound) playTone(700,.06);
+    if(mode==='menu') showMenu();
+    showToast(data.sound?'Звук включён':'Звук выключен');
+  });
+  pauseButton.addEventListener('click',(e)=>{e.stopPropagation(); if(mode==='playing') showPause();});
+  canvas.addEventListener('pointerdown',(e)=>{
+    if(mode==='ready') { e.preventDefault(); launchGame(); }
+    else if(mode==='playing') { e.preventDefault(); flap(); }
+  });
+  window.addEventListener('keydown',(e)=>{
+    if(['Space','ArrowUp','KeyW'].includes(e.code)) {
+      e.preventDefault();
+      if(mode==='menu') startGame(); else startFromInput();
+    } else if(e.code==='Escape' || e.code==='KeyP') {
+      if(mode==='playing') showPause(); else if(mode==='paused') resumeGame();
+    }
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden && mode==='playing') showPause();
+  });
+
+  updateStatsUI();
+  showMenu();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

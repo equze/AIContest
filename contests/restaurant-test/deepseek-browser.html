@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ВЕРАНДА — ресторан сезонной кухни в Москве</title>
+<meta name="description" content="Ресторан «Веранда» — сезонная кухня, доставка по Москве, бронирование столов. Большая Никитская, 12.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ RESET & VARS ============ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+:root{
+  --green:#1e3a2f;
+  --green-dark:#152a22;
+  --green-light:#2f5645;
+  --cream:#faf7f1;
+  --sand:#f2ece1;
+  --gold:#c8973f;
+  --gold-light:#e0b96a;
+  --ink:#1c1c1a;
+  --muted:#7a7568;
+  --white:#fff;
+  --shadow:0 18px 40px -22px rgba(20,40,30,.55);
+  --radius:20px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--cream);color:var(--ink);line-height:1.65;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+a{text-decoration:none;color:inherit}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:15px}
+::selection{background:var(--gold);color:#1a1a1a}
+
+.container{width:100%;max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* ============ BUTTONS ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px 28px;border-radius:999px;font-size:14px;font-weight:600;
+  letter-spacing:.02em;transition:.28s cubic-bezier(.4,0,.2,1);white-space:nowrap;
+}
+.btn-gold{background:var(--gold);color:#1a1a1a;box-shadow:0 10px 24px -10px rgba(200,151,63,.85)}
+.btn-gold:hover{background:var(--gold-light);transform:translateY(-2px);box-shadow:0 16px 32px -12px rgba(200,151,63,.95)}
+.btn-ghost{border:1.5px solid rgba(255,255,255,.55);color:#fff;background:rgba(255,255,255,.06)}
+.btn-ghost:hover{background:rgba(255,255,255,.16);border-color:#fff;transform:translateY(-2px)}
+.btn-dark{background:var(--green);color:#fff}
+.btn-dark:hover{background:var(--green-light);transform:translateY(-2px);box-shadow:0 14px 28px -14px rgba(30,58,47,.9)}
+.btn-outline{border:1.5px solid var(--green);color:var(--green);background:transparent}
+.btn-outline:hover{background:var(--green);color:#fff;transform:translateY(-2px)}
+.btn-lg{padding:17px 36px;font-size:15px}
+.btn-block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+
+/* ============ HEADER ============ */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:120;padding:16px 0;
+  transition:padding .35s,background .35s,box-shadow .35s,backdrop-filter .35s;
+  --fg:#fff;
+}
+header.scrolled{
+  background:rgba(250,247,241,.94);backdrop-filter:blur(14px);
+  box-shadow:0 1px 26px rgba(30,58,47,.09);padding:8px 0;--fg:var(--green);
+}
+header.menu-open{background:rgba(250,247,241,.98);--fg:var(--green)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:22px}
+
+.logo{display:flex;align-items:center;gap:12px;color:var(--fg);transition:color .35s}
+.logo-mark{
+  width:44px;height:44px;border-radius:50%;border:1.5px solid currentColor;
+  display:grid;place-items:center;font-family:'Cormorant Garamond',serif;
+  font-size:23px;font-weight:600;flex-shrink:0;
+}
+.logo-text{
+  font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;
+  letter-spacing:.14em;line-height:1;display:flex;flex-direction:column;
+}
+.logo-text small{
+  font-family:'Inter',sans-serif;font-size:8.5px;letter-spacing:.2em;
+  text-transform:uppercase;font-weight:500;opacity:.75;margin-top:5px;
+}
+
+.nav{display:flex;gap:30px;align-items:center}
+.nav-link{
+  font-size:14px;font-weight:500;color:var(--fg);opacity:.88;
+  position:relative;transition:.25s;padding:4px 0;
+}
+.nav-link::after{
+  content:'';position:absolute;left:0;bottom:0;width:0;height:1.5px;
+  background:var(--gold);transition:width .3s;
+}
+.nav-link:hover{opacity:1}
+.nav-link:hover::after{width:100%}
+
+.header-actions{display:flex;align-items:center;gap:14px}
+.phone{font-size:14px;font-weight:600;color:var(--fg);transition:color .35s;white-space:nowrap}
+
+.cart-btn{
+  position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  color:var(--fg);border:1.5px solid currentColor;transition:.25s;flex-shrink:0;
+}
+.cart-btn:hover{background:var(--gold);border-color:var(--gold);color:#1a1a1a}
+.cart-count{
+  position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;
+  background:var(--gold);color:#1a1a1a;font-size:11px;font-weight:700;
+  display:grid;place-items:center;padding:0 5px;
+  transform:scale(0);transition:transform .3s cubic-bezier(.34,1.6,.64,1);
+}
+.cart-count.show{transform:scale(1)}
+
+.burger{
+  display:none;width:42px;height:42px;flex-direction:column;justify-content:center;
+  align-items:center;gap:5px;border-radius:50%;border:1.5px solid currentColor;
+  color:var(--fg);flex-shrink:0;
+}
+.burger span{width:17px;height:1.5px;background:currentColor;transition:.3s;border-radius:2px}
+header.menu-open .burger span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+header.menu-open .burger span:nth-child(2){opacity:0}
+header.menu-open .burger span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+
+/* ============ HERO ============ */
+.hero{
+  position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+  padding:150px 0 80px;color:#fff;
+  background-image:
+    linear-gradient(180deg,rgba(21,42,34,.74) 0%,rgba(21,42,34,.5) 42%,rgba(21,42,34,.9) 100%),
+    url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1920&q=80'),
+    linear-gradient(135deg,#1e3a2f,#2f5645);
+  background-size:cover;background-position:center;background-attachment:fixed;
+}
+.hero-content{position:relative;z-index:2}
+.hero-eyebrow{
+  font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-light);
+  font-weight:600;margin-bottom:22px;animation:fadeUp .9s .1s both;
+}
+.hero h1{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(42px,7vw,86px);
+  line-height:1.02;font-weight:600;letter-spacing:-.01em;max-width:14ch;
+  animation:fadeUp .9s .2s both;
+}
+.hero-sub{
+  font-size:clamp(16px,1.8vw,19px);color:rgba(255,255,255,.82);max-width:560px;
+  margin:26px 0 38px;font-weight:300;animation:fadeUp .9s .35s both;
+}
+.hero-buttons{display:flex;gap:14px;flex-wrap:wrap;animation:fadeUp .9s .5s both}
+.hero-stats{
+  display:flex;gap:46px;margin-top:72px;flex-wrap:wrap;padding-top:32px;
+  border-top:1px solid rgba(255,255,255,.16);max-width:660px;animation:fadeUp .9s .65s both;
+}
+.stat b{
+  font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:600;
+  display:block;line-height:1;color:#fff;
+}
+.stat span{
+  font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:rgba(255,255,255,.58);margin-top:9px;display:block;
+}
+
+.scroll-hint{
+  position:absolute;bottom:34px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;
+  color:rgba(255,255,255,.5);z-index:2;
+}
+.scroll-hint::after{
+  content:'';width:1px;height:38px;
+  background:linear-gradient(rgba(255,255,255,.6),transparent);
+  animation:pulseLine 2s infinite;
+}
+@keyframes pulseLine{0%,100%{opacity:.25;transform:scaleY(.6)}50%{opacity:1;transform:scaleY(1)}}
+
+/* ============ SECTIONS ============ */
+.section{padding:110px 0}
+.section-alt{background:var(--sand)}
+.section-dark{background:var(--green);color:#fff}
+
+.section-head{max-width:680px;margin-bottom:56px}
+.section-head.center{margin-left:auto;margin-right:auto;text-align:center}
+.eyebrow{
+  font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);
+  font-weight:700;margin-bottom:16px;
+}
+.title{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(34px,4.6vw,54px);
+  line-height:1.08;font-weight:600;color:var(--green);letter-spacing:-.01em;
+}
+.section-dark .title{color:#fff}
+.lead{margin-top:20px;font-size:17px;color:var(--muted);font-weight:300;line-height:1.7}
+.section-dark .lead{color:rgba(255,255,255,.65)}
+
+/* ============ ABOUT ============ */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:74px;align-items:center}
+.about-images{position:relative;height:540px}
+.about-img{
+  position:absolute;border-radius:22px;background-size:cover;background-position:center;
+  box-shadow:var(--shadow);
+}
+.about-img-1{
+  width:74%;height:80%;top:0;left:0;
+  background-image:url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80'),
+  linear-gradient(135deg,#3a5a48,#1e3a2f);
+}
+.about-img-2{
+  width:58%;height:54%;bottom:0;right:0;border:9px solid var(--cream);
+  background-image:url('https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=700&q=80'),
+  linear-gradient(135deg,#8a6b3a,#4a3a1e);
+}
+.about-badge{
+  position:absolute;left:0;bottom:8%;background:var(--gold);color:#1a1a1a;
+  border-radius:16px;padding:18px 22px;box-shadow:0 18px 36px -14px rgba(200,151,63,.9);
+  z-index:3;
+}
+.about-badge b{font-family:'Cormorant Garamond',serif;font-size:30px;display:block;line-height:1}
+.about-badge span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;opacity:.75}
+
+.about-text p{color:var(--muted);font-size:15.5px;margin-bottom:16px;font-weight:300;line-height:1.8}
+.features{list-style:none;margin-top:34px;display:grid;gap:20px}
+.features li{display:flex;gap:16px;align-items:flex-start}
+.feature-icon{
+  width:42px;height:42px;border-radius:50%;background:rgba(200,151,63,.14);
+  color:var(--gold);display:grid;place-items:center;flex-shrink:0;margin-top:2px;
+}
+.features b{display:block;font-size:15px;color:var(--green);margin-bottom:2px;font-weight:600}
+.features span{font-size:14px;color:var(--muted);font-weight:300}
+
+/* ============ MENU ============ */
+.menu-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:46px;justify-content:center}
+.tab{
+  padding:12px 26px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);
+  border:1.5px solid rgba(30,58,47,.12);transition:.25s;background:#fff;
+}
+.tab:hover{border-color:var(--gold);color:var(--green);transform:translateY(-2px)}
+.tab.active{background:var(--green);color:#fff;border-color:var(--green);box-shadow:0 12px 24px -14px rgba(30,58,47,.9)}
+
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:28px}
+.dish{
+  background:#fff;border-radius:20px;overflow:hidden;
+  box-shadow:0 14px 34px -24px rgba(20,40,30,.6);
+  transition:transform .35s cubic-bezier(.4,0,.2,1),box-shadow .35s;
+  display:flex;flex-direction:column;animation:fadeUp .5s both;
+}
+.dish:hover{transform:translateY(-8px);box-shadow:0 30px 56px -26px rgba(20,40,30,.65)}
+.dish-img{height:190px;background-size:cover;background-position:center;position:relative}
+.dish-tag{
+  position:absolute;top:14px;left:14px;background:var(--gold);color:#1a1a1a;
+  font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:6px 13px;border-radius:999px;
+}
+.dish-body{padding:22px 22px 24px;display:flex;flex-direction:column;flex:1}
+.dish-name{
+  font-family:'Cormorant Garamond',serif;font-size:23px;font-weight:600;
+  color:var(--green);line-height:1.2;
+}
+.dish-desc{font-size:13.5px;color:var(--muted);margin-top:8px;flex:1;font-weight:300;line-height:1.6}
+.dish-foot{display:flex;align-items:center;justify-content:space-between;margin-top:20px;gap:12px}
+.dish-price{
+  font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--green);
+}
+.add-btn{
+  padding:10px 18px;border-radius:999px;background:rgba(30,58,47,.07);
+  color:var(--green);font-size:13px;font-weight:600;transition:.25s;
+}
+.add-btn:hover{background:var(--green);color:#fff}
+.add-btn.added{background:var(--gold);color:#1a1a1a}
+.menu-note{
+  text-align:center;margin-top:44px;font-size:13px;color:var(--muted);
+  font-weight:300;font-style:italic;
+}
+
+/* ============ DELIVERY ============ */
+.delivery-cards{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:24px;margin-bottom:56px;
+}
+.dcard{
+  background:#fff;border-radius:18px;padding:32px 26px;text-align:center;
+  box-shadow:0 14px 34px -24px rgba(20,40,30,.6);transition:.3s;
+}
+.dcard:hover{transform:translateY(-6px);box-shadow:0 26px 46px -24px rgba(20,40,30,.6)}
+.dcard .num{
+  font-family:'Cormorant Garamond',serif;font-size:40px;color:var(--gold);
+  font-weight:600;line-height:1;margin-bottom:10px;
+}
+.dcard b{display:block;font-size:15px;color:var(--green);margin-bottom:6px}
+.dcard span{font-size:13.5px;color:var(--muted);font-weight:300}
+
+.zone-check{
+  background:var(--green);color:#fff;border-radius:26px;padding:54px 40px;
+  text-align:center;position:relative;overflow:hidden;
+}
+.zone-check::before{
+  content:'';position:absolute;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(200,151,63,.22),transparent 70%);
+  top:-200px;right:-120px;
+}
+.zone-check h3{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(26px,3.4vw,36px);
+  font-weight:600;margin-bottom:10px;position:relative;
+}
+.zone-check p{color:rgba(255,255,255,.65);font-size:14.5px;font-weight:300;position:relative}
+.zone-form{display:flex;gap:12px;max-width:580px;margin:28px auto 0;flex-wrap:wrap;position:relative}
+.zone-form input{
+  flex:1;min-width:230px;padding:16px 24px;border-radius:999px;
+  border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);
+  color:#fff;outline:none;transition:.25s;
+}
+.zone-form input::placeholder{color:rgba(255,255,255,.45)}
+.zone-form input:focus{border-color:var(--gold);background:rgba(255,255,255,.15)}
+.zone-result{
+  margin-top:22px;font-size:14.5px;padding:16px 22px;border-radius:14px;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);
+  max-width:580px;margin-left:auto;margin-right:auto;position:relative;
+  animation:fadeUp .4s both;
+}
+.zone-result.err{background:rgba(200,90,60,.18);border-color:rgba(200,90,60,.4)}
+
+/* ============ REVIEWS ============ */
+.reviews-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.review{
+  background:#fff;border-radius:18px;padding:32px;
+  box-shadow:0 14px 34px -24px rgba(20,40,30,.6);transition:.3s;
+}
+.review:hover{transform:translateY(-5px)}
+.review .stars{color:var(--gold);letter-spacing:3px;font-size:14px}
+.review p{font-size:14.5px;color:#4a4a44;margin:16px 0 20px;line-height:1.75;font-weight:300}
+.review .author{font-size:13px;font-weight:600;color:var(--green)}
+
+/* ============ JOBS ============ */
+.jobs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:22px}
+.vacancy{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  border-radius:20px;padding:32px;transition:.32s;display:flex;flex-direction:column;
+}
+.vacancy:hover{
+  background:rgba(255,255,255,.1);border-color:rgba(200,151,63,.55);
+  transform:translateY(-6px);
+}
+.vacancy h3{
+  font-family:'Cormorant Garamond',serif;font-size:27px;font-weight:600;line-height:1.15;
+}
+.vacancy .salary{color:var(--gold-light);font-weight:600;font-size:15px;margin-top:8px}
+.vacancy ul{
+  list-style:none;margin:20px 0 26px;display:grid;gap:10px;
+  font-size:14px;color:rgba(255,255,255,.7);font-weight:300;flex:1;
+}
+.vacancy ul li{padding-left:16px;position:relative}
+.vacancy ul li::before{
+  content:'';position:absolute;left:0;top:9px;width:6px;height:6px;
+  border-radius:50%;background:var(--gold);
+}
+.vacancy .btn{width:100%}
+
+/* ============ CONTACTS ============ */
+.contacts-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
+.contact-list{list-style:none;display:grid;gap:24px;margin-top:36px}
+.contact-list li{display:flex;gap:16px;align-items:flex-start}
+.contact-icon{
+  width:42px;height:42px;border-radius:50%;background:rgba(200,151,63,.14);
+  color:var(--gold);display:grid;place-items:center;flex-shrink:0;margin-top:2px;
+}
+.contact-list b{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:3px}
+.contact-list span{font-size:15.5px;color:var(--green);font-weight:500}
+
+.map{
+  height:360px;border-radius:22px;position:relative;overflow:hidden;
+  border:1px solid rgba(30,58,47,.08);
+  background:
+    linear-gradient(rgba(30,58,47,.05),rgba(30,58,47,.05)),
+    repeating-linear-gradient(0deg,#e5dfd2 0 1px,transparent 1px 46px),
+    repeating-linear-gradient(90deg,#e5dfd2 0 1px,transparent 1px 46px),
+    #f5f1e8;
+}
+.map::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(115deg,transparent 44%,rgba(30,58,47,.08) 44%,rgba(30,58,47,.08) 46%,transparent 46%);
+}
+.map-pin{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-100%);
+  width:44px;height:44px;border-radius:50% 50% 50% 0;
+  background:var(--green);rotate:-45deg;
+  box-shadow:0 12px 26px -8px rgba(30,58,47,.7);
+  display:grid;place-items:center;
+}
+.map-pin::after{
+  content:'';width:14px;height:14px;border-radius:50%;background:var(--gold);
+}
+.map-pulse{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:60px;height:60px;border-radius:50%;border:2px solid var(--gold);
+  animation:mapPulse 2.2s infinite;
+}
+@keyframes mapPulse{
+  0%{transform:translate(-50%,-50%) scale(.4);opacity:.9}
+  100%{transform:translate(-50%,-50%) scale(2.6);opacity:0}
+}
+.map-label{
+  position:absolute;bottom:20px;left:20px;background:#fff;border-radius:14px;
+  padding:14px 20px;box-shadow:0 14px 30px -14px rgba(20,40,30,.5);
+}
+.map-label b{display:block;font-size:14px;color:var(--green)}
+.map-label span{font-size:12.5px;color:var(--muted)}
+
+/* ============ FOOTER ============ */
+footer{background:var(--green-dark);color:rgba(255,255,255,.68);padding:72px 0 0}
+.footer-grid{
+  display:grid;grid-template-columns:1.7fr 1fr 1fr 1.3fr;gap:44px;padding-bottom:52px;
+}
+.footer-brand .logo{color:#fff;margin-bottom:20px}
+.footer-brand p{font-size:14px;font-weight:300;line-height:1.75;max-width:300px}
+footer h4{
+  font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#fff;
+  margin-bottom:22px;font-weight:600;
+}
+.footer-links{list-style:none;display:grid;gap:12px;font-size:14px}
+.footer-links a{transition:.22s;font-weight:300}
+.footer-links a:hover{color:var(--gold-light);padding-left:4px}
+.footer-contact{list-style:none;display:grid;gap:14px;font-size:14px;font-weight:300}
+.footer-contact b{color:#fff;font-weight:500;display:block;font-size:13px}
+.socials{display:flex;gap:10px;margin-top:22px}
+.socials a{
+  width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.2);
+  display:grid;place-items:center;transition:.25s;font-size:12px;font-weight:600;
+}
+.socials a:hover{background:var(--gold);border-color:var(--gold);color:#1a1a1a;transform:translateY(-3px)}
+.footer-bottom{
+  border-top:1px solid rgba(255,255,255,.1);padding:24px 0;font-size:13px;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-weight:300;
+}
+
+/* ============ MODALS ============ */
+.modal{
+  position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;
+  opacity:0;visibility:hidden;transition:.3s;
+}
+.modal.open{opacity:1;visibility:visible}
+.modal-overlay{
+  position:absolute;inset:0;background:rgba(15,30,24,.68);backdrop-filter:blur(5px);
+}
+.modal-box{
+  position:relative;background:var(--cream);border-radius:26px;width:100%;max-width:520px;
+  max-height:90vh;overflow-y:auto;padding:46px;
+  box-shadow:0 40px 80px -20px rgba(0,0,0,.55);
+  transform:translateY(26px) scale(.96);transition:.38s cubic-bezier(.34,1.3,.64,1);
+}
+.modal.open .modal-box{transform:none}
+.modal-close{
+  position:absolute;top:18px;right:18px;width:38px;height:38px;border-radius:50%;
+  background:rgba(30,58,47,.07);display:grid;place-items:center;color:var(--green);
+  transition:.25s;z-index:2;font-size:15px;
+}
+.modal-close:hover{background:var(--green);color:#fff;transform:rotate(90deg)}
+.modal-title{
+  font-family:'Cormorant Garamond',serif;font-size:33px;font-weight:600;
+  color:var(--green);margin-bottom:8px;line-height:1.15;
+}
+.modal-sub{font-size:14px;color:var(--muted);margin-bottom:28px;font-weight:300}
+
+.field{margin-bottom:16px}
+.field label{
+  display:block;font-size:12.5px;font-weight:600;color:var(--green);
+  margin-bottom:7px;letter-spacing:.02em;
+}
+.field input,.field select,.field textarea{
+  width:100%;padding:14px 16px;border-radius:13px;
+  border:1.5px solid rgba(30,58,47,.13);background:#fff;outline:none;
+  transition:.22s;color:var(--ink);
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--gold);box-shadow:0 0 0 4px rgba(200,151,63,.13);
+}
+.field textarea{resize:vertical;min-height:82px;line-height:1.55}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+.success-wrap{text-align:center}
+.success-icon{
+  width:74px;height:74px;border-radius:50%;background:rgba(200,151,63,.16);
+  color:var(--gold);display:grid;place-items:center;font-size:34px;
+  margin:0 auto 24px;animation:popIn .5s cubic-bezier(.34,1.6,.64,1) both;
+}
+@keyframes popIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ============ CART ============ */
+.scrim{
+  position:fixed;inset:0;background:rgba(15,30,24,.5);backdrop-filter:blur(3px);
+  z-index:310;opacity:0;visibility:hidden;transition:.3s;
+}
+.scrim.show{opacity:1;visibility:visible}
+.cart-panel{
+  position:fixed;top:0;right:0;bottom:0;width:min(430px,100%);background:var(--cream);
+  z-index:320;transform:translateX(102%);transition:transform .45s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;box-shadow:-24px 0 60px rgba(0,0,0,.25);
+}
+.cart-panel.open{transform:none}
+.cart-head{
+  padding:26px 26px 20px;display:flex;justify-content:space-between;
+  align-items:center;border-bottom:1px solid rgba(30,58,47,.1);
+}
+.cart-head h3{
+  font-family:'Cormorant Garamond',serif;font-size:29px;font-weight:600;color:var(--green);
+}
+.cart-items{
+  flex:1;overflow-y:auto;padding:18px 26px;display:flex;flex-direction:column;gap:14px;
+}
+.cart-empty{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:14px;padding:40px 26px;color:var(--muted);
+}
+.cart-empty .big{font-size:44px;opacity:.3}
+.cart-empty p{font-size:14.5px;font-weight:300}
+.cart-item{
+  display:flex;gap:14px;align-items:center;background:#fff;border-radius:15px;padding:12px;
+  animation:fadeUp .35s both;
+}
+.cart-item-img{
+  width:64px;height:64px;border-radius:11px;background-size:cover;
+  background-position:center;flex-shrink:0;
+}
+.cart-item-info{flex:1;min-width:0}
+.cart-item-name{font-size:14px;font-weight:600;color:var(--green);line-height:1.3}
+.cart-item-price{font-size:13px;color:var(--muted);margin-top:3px}
+.qty{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.qty button{
+  width:27px;height:27px;border-radius:9px;background:rgba(30,58,47,.07);
+  color:var(--green);font-weight:700;display:grid;place-items:center;
+  transition:.2s;font-size:14px;line-height:1;
+}
+.qty button:hover{background:var(--green);color:#fff}
+.qty span{font-size:14px;font-weight:600;min-width:18px;text-align:center}
+.cart-foot{padding:22px 26px 26px;border-top:1px solid rgba(30,58,47,.1);background:#fff}
+.cart-total{
+  display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px;font-size:15px;
+  color:var(--muted);
+}
+.cart-total b{font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--green)}
+
+/* ============ TOAST ============ */
+.toast-wrap{
+  position:fixed;bottom:26px;right:26px;z-index:400;
+  display:flex;flex-direction:column;gap:10px;pointer-events:none;
+}
+.toast{
+  background:var(--green);color:#fff;padding:15px 22px;border-radius:14px;
+  font-size:14px;box-shadow:0 18px 40px -14px rgba(0,0,0,.55);
+  display:flex;align-items:center;gap:12px;max-width:340px;
+  animation:toastIn .38s cubic-bezier(.34,1.5,.64,1);font-weight:400;
+}
+.toast .dot{
+  width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0;
+}
+.toast.out{animation:toastOut .3s forwards}
+@keyframes toastIn{from{transform:translateX(120%);opacity:0}to{transform:none;opacity:1}}
+@keyframes toastOut{to{transform:translateX(120%);opacity:0}}
+
+/* ============ ANIMATIONS ============ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+[data-reveal]{opacity:0;transform:translateY(32px);transition:opacity .8s,transform .8s cubic-bezier(.4,0,.2,1)}
+[data-reveal].revealed{opacity:1;transform:none}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:1050px){
+  .footer-grid{grid-template-columns:1fr 1fr;gap:38px}
+  .about-grid{gap:50px}
+}
+@media(max-width:980px){
+  .nav{
+    position:fixed;top:0;left:0;right:0;flex-direction:column;gap:0;
+    background:var(--cream);padding:110px 24px 34px;z-index:-1;
+    transform:translateY(-100%);transition:transform .45s cubic-bezier(.4,0,.2,1);
+    box-shadow:0 24px 48px rgba(0,0,0,.12);
+  }
+  .nav.open{transform:none}
+  .nav-link{
+    color:var(--green)!important;font-size:17px;padding:15px 0;width:100%;
+    border-bottom:1px solid rgba(30,58,47,.08);font-weight:500;
+  }
+  .nav-link::after{display:none}
+  .burger{display:flex}
+  .phone{display:none}
+  .header-actions{gap:10px}
+  .header-actions .btn{padding:11px 20px;font-size:13px}
+  .hero{background-attachment:scroll}
+}
+@media(max-width:860px){
+  .about-grid{grid-template-columns:1fr;gap:60px}
+  .about-images{height:440px;max-width:520px;margin:0 auto;width:100%}
+  .contacts-grid{grid-template-columns:1fr;gap:44px}
+  .section{padding:84px 0}
+}
+@media(max-width:620px){
+  .section{padding:70px 0}
+  .hero{padding:130px 0 90px}
+  .hero-stats{gap:30px;margin-top:52px}
+  .stat b{font-size:31px}
+  .modal-box{padding:34px 24px;border-radius:20px}
+  .modal-title{font-size:27px}
+  .row{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr;gap:34px}
+  .zone-check{padding:40px 22px}
+  .toast-wrap{left:18px;right:18px;bottom:18px}
+  .toast{max-width:none}
+  .header-actions .btn-gold{padding:10px 16px;font-size:12.5px}
+  .logo-text{font-size:20px}
+  .logo-mark{width:38px;height:38px;font-size:20px}
+  .about-images{height:380px}
+  .about-badge{padding:14px 18px}
+  .about-badge b{font-size:24px}
+}
+@media(max-width:400px){
+  .header-actions .btn-gold{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header id="header">
+  <div class="container header-inner">
+    <a href="#home" class="logo">
+      <span class="logo-mark">В</span>
+      <span class="logo-text">ВЕРАНДА<small>сезонная кухня</small></span>
+    </a>
+
+    <nav class="nav" id="nav">
+      <a href="#home" class="nav-link">Главная</a>
+      <a href="#about" class="nav-link">О ресторане</a>
+      <a href="#menu" class="nav-link">Меню</a>
+      <a href="#delivery" class="nav-link">Доставка</a>
+      <a href="#jobs" class="nav-link">Вакансии</a>
+      <a href="#contacts" class="nav-link">Контакты</a>
+    </nav>
+
+    <div class="header-actions">
+      <a href="tel:+74951234567" class="phone">+7 (495) 123-45-67</a>
+      <button class="btn btn-gold" onclick="openModal('modalBooking')">Забронировать</button>
+      <button class="cart-btn" onclick="openCart()" aria-label="Корзина">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <button class="burger" id="burger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="home">
+  <div class="container hero-content">
+    <p class="hero-eyebrow">Москва · Большая Никитская, 12 · с 2014 года</p>
+    <h1>Вкус сезона в каждом блюде</h1>
+    <p class="hero-sub">
+      Ресторан сезонной кухни, где продукты приезжают из фермерских хозяйств каждое утро,
+      а меню меняется вместе с погодой.
+    </p>
+    <div class="hero-buttons">
+      <a href="#menu" class="btn btn-gold btn-lg">Смотреть меню</a>
+      <a href="#delivery" class="btn btn-ghost btn-lg">Заказать доставку</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat"><b>12</b><span>лет на Никитской</span></div>
+      <div class="stat"><b>4.9</b><span>рейтинг гостей</span></div>
+      <div class="stat"><b>45</b><span>минут доставка</span></div>
+      <div class="stat"><b>3</b><span>зала и веранда</span></div>
+    </div>
+  </div>
+  <div class="scroll-hint">Листайте вниз</div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section class="section" id="about">
+  <div class="container about-grid">
+    <div class="about-images" data-reveal>
+      <div class="about-img about-img-1"></div>
+      <div class="about-img about-img-2"></div>
+      <div class="about-badge">
+        <b>2014</b>
+        <span>год основания</span>
+      </div>
+    </div>
+
+    <div class="about-text" data-reveal>
+      <p class="eyebrow">О ресторане</p>
+      <h2 class="title">Дом, в котором<br>пахнет хлебом</h2>
+      <p>
+        «Веранда» начиналась как маленькая семейная пекарня на двенадцать столов.
+        Сегодня это ресторан на три зала, зимний сад и открытую веранду, но принцип
+        остался прежним: мы готовим из того, что привезли сегодня утром.
+      </p>
+      <p>
+        Наш шеф-повар Артём Левин работает с сезонными продуктами из Подмосковья,
+        Тверской и Краснодарской областей. Меню обновляется четыре раза в год —
+        поэтому каждый визит не похож на предыдущий.
+      </p>
+
+      <ul class="features">
+        <li>
+          <span class="feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg>
+          </span>
+          <div><b>Фермерские продукты</b><span>Прямые поставки каждое утро, без заморозки</span></div>
+        </li>
+        <li>
+          <span class="feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>
+          </span>
+          <div><b>Открытая кухня</b><span>Видно каждое движение повара — без тайн</span></div>
+        </li>
+        <li>
+          <span class="feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 21v-7"/><path d="M7 3h10l-1 6a4 4 0 0 1-8 0z"/><path d="M9 14h6"/></svg>
+          </span>
+          <div><b>Винная карта</b><span>140 позиций, сомелье подберёт пару к блюду</span></div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MENU ================= -->
+<section class="section section-alt" id="menu">
+  <div class="container">
+    <div class="section-head center" data-reveal>
+      <p class="eyebrow">Меню</p>
+      <h2 class="title">Сезонная коллекция</h2>
+      <p class="lead">Кухня меняется вместе с календарём. Выберите категорию — и добавьте любимое в корзину.</p>
+    </div>
+
+    <div class="menu-tabs" id="menuTabs" data-reveal>
+      <button class="tab active" data-cat="starters">Закуски</button>
+      <button class="tab" data-cat="mains">Основные блюда</button>
+      <button class="tab" data-cat="desserts">Десерты</button>
+      <button class="tab" data-cat="drinks">Напитки</button>
+    </div>
+
+    <div class="menu-grid" id="menuGrid"></div>
+
+    <p class="menu-note">Цены указаны в рублях и включают НДС. Полное меню — у официанта.</p>
+  </div>
+</section>
+
+<!-- ================= DELIVERY ================= -->
+<section class="section" id="delivery">
+  <div class="container">
+    <div class="section-head center" data-reveal>
+      <p class="eyebrow">Доставка</p>
+      <h2 class="title">Привезём горячим</h2>
+      <p class="lead">Упаковываем в термобоксы, доставляем собственными курьерами — блюдо приезжает таким же, как в зале.</p>
+    </div>
+
+    <div class="delivery-cards" data-reveal>
+      <div class="dcard">
+        <div class="num">45</div>
+        <b>минут</b>
+        <span>среднее время доставки по центру</span>
+      </div>
+      <div class="dcard">
+        <div class="num">199 ₽</div>
+        <b>стоимость</b>
+        <span>бесплатно при заказе от 2 500 ₽</span>
+      </div>
+      <div class="dcard">
+        <div class="num">10:00</div>
+        <b>до 23:00</b>
+        <span>принимаем заказы каждый день</span>
+      </div>
+      <div class="dcard">
+        <div class="num">0 ₽</div>
+        <b>доставка</b>
+        <span>при самовывозе с Никитской, 12</span>
+      </div>
+    </div>
+
+    <div class="zone-check" data-reveal>
+      <h3>Проверьте, доставляем ли мы вам</h3>
+      <p>Введите адрес — и мы сразу скажем, когда приедет курьер</p>
+      <form class="zone-form" id="zoneForm">
+        <input type="text" id="zoneInput" placeholder="Например: Москва, ул. Тверская, 8" autocomplete="off">
+        <button type="submit" class="btn btn-gold">Проверить</button>
+      </form>
+      <div id="zoneResult" class="zone-result" hidden></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REVIEWS ================= -->
+<section class="section section-alt" id="reviews">
+  <div class="container">
+    <div class="section-head center" data-reveal>
+      <p class="eyebrow">Отзывы</p>
+      <h2 class="title">Что говорят гости</h2>
+    </div>
+    <div class="reviews-grid" data-reveal>
+      <div class="review">
+        <div class="stars">★★★★★</div>
+        <p>Заказывали утку с вишнёвым соусом и ризотто с белыми грибами. Всё приехало горячим, упаковка — как подарок. Ризотто было идеальным.</p>
+        <div class="author">Мария К. · 12 октября</div>
+      </div>
+      <div class="review">
+        <div class="stars">★★★★★</div>
+        <p>Бронировали веранду на годовщину. Персонал помнил имена, а десерт вынесли со свечой. Тарт с ягодами — лучшее, что я ела за год.</p>
+        <div class="author">Дмитрий и Анна · 3 сентября</div>
+      </div>
+      <div class="review">
+        <div class="stars">★★★★★</div>
+        <p>Хожу на бизнес-ланчи уже второй год. Меню не надоедает, потому что оно правда сезонное. И кофе здесь отличный — редкость для ресторана.</p>
+        <div class="author">Сергей В. · 27 августа</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= JOBS ================= -->
+<section class="section section-dark" id="jobs">
+  <div class="container">
+    <div class="section-head center" data-reveal>
+      <p class="eyebrow">Вакансии</p>
+      <h2 class="title">Работа в «Веранде»</h2>
+      <p class="lead">Мы ищем людей, которым нравится кормить и удивлять. Белая зарплата, обучение, питание и график, который можно планировать.</p>
+    </div>
+
+    <div class="jobs-grid" data-reveal>
+      <div class="vacancy">
+        <h3>Официант</h3>
+        <div class="salary">от 60 000 ₽ на руки</div>
+        <ul>
+          <li>График 5/2 или 2/2, смены по 8 часов</li>
+          <li>Чаевые остаются полностью у вас</li>
+          <li>Обучение вину и сервису за счёт ресторана</li>
+          <li>Питание в смену</li>
+        </ul>
+        <button class="btn btn-gold" onclick="openVacancy('Официант')">Откликнуться</button>
+      </div>
+
+      <div class="vacancy">
+        <h3>Бармен</h3>
+        <div class="salary">от 70 000 ₽ на руки</div>
+        <ul>
+          <li>Авторская коктейльная карта — есть где творить</li>
+          <li>График 2/2, вечерние смены</li>
+          <li>Оплачиваем курсы и конкурсы</li>
+          <li>Дружная команда бара из 6 человек</li>
+        </ul>
+        <button class="btn btn-gold" onclick="openVacancy('Бармен')">Откликнуться</button>
+      </div>
+
+      <div class="vacancy">
+        <h3>Су-шеф</h3>
+        <div class="salary">от 120 000 ₽ на руки</div>
+        <ul>
+          <li>Опыт работы на горячем цехе от 3 лет</li>
+          <li>Участие в разработке сезонного меню</li>
+          <li>График 5/2, два выходных подряд</li>
+          <li>Официальное оформление с первого дня</li>
+        </ul>
+        <button class="btn btn-gold" onclick="openVacancy('Су-шеф')">Откликнуться</button>
+      </div>
+
+      <div class="vacancy">
+        <h3>Кондитер</h3>
+        <div class="salary">от 90 000 ₽ на руки</div>
+        <ul>
+          <li>Своя кондитерская зона и полная свобода</li>
+          <li>Работа с сезонными ягодами и фруктами</li>
+          <li>График 5/2, с 8:00 до 17:00</li>
+          <li>Оплата профессиональных курсов</li>
+        </ul>
+        <button class="btn btn-gold" onclick="openVacancy('Кондитер')">Откликнуться</button>
+      </div>
+
+      <div class="vacancy">
+        <h3>Хостес</h3>
+        <div class="salary">от 55 000 ₽ на руки</div>
+        <ul>
+          <li>Встреча гостей, бронирования, рассадка</li>
+          <li>Английский язык — базовый уровень</li>
+          <li>График 2/2, смены по 10 часов</li>
+          <li>Карьерный рост до управляющего зала</li>
+        </ul>
+        <button class="btn btn-gold" onclick="openVacancy('Хостес')">Откликнуться</button>
+      </div>
+
+      <div class="vacancy">
+        <h3>Курьер</h3>
+        <div class="salary">от 65 000 ₽ на руки</div>
+        <ul>
+          <li>Доставка на нашем транспорте и термобоксах</li>
+          <li>График 2/2, с 11:00 до 23:00</li>
+          <li>Компенсация бензина и мойки</li>
+          <li>Бонусы за смены без опозданий</li>
+        </ul>
+        <button class="btn btn-gold" onclick="openVacancy('Курьер')">Откликнуться</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACTS ================= -->
+<section class="section" id="contacts">
+  <div class="container">
+    <div class="contacts-grid">
+      <div data-reveal>
+        <p class="eyebrow">Контакты</p>
+        <h2 class="title">Ждём вас каждый день</h2>
+
+        <ul class="contact-list">
+          <li>
+            <span class="contact-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </span>
+            <div><b>Адрес</b><span>Москва, Большая Никитская, 12</span></div>
+          </li>
+          <li>
+            <span class="contact-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg>
+            </span>
+            <div><b>Телефон</b><span>+7 (495) 123-45-67</span></div>
+          </li>
+          <li>
+            <span class="contact-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </span>
+            <div><b>Часы работы</b><span>Пн–Чт 12:00–23:00 · Пт–Сб 12:00–01:00 · Вс 12:00–22:00</span></div>
+          </li>
+          <li>
+            <span class="contact-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>
+            </span>
+            <div><b>Почта</b><span>hello@veranda.rest</span></div>
+          </li>
+        </ul>
+
+        <div style="margin-top:36px">
+          <button class="btn btn-dark btn-lg" onclick="openModal('modalBooking')">Забронировать стол</button>
+        </div>
+      </div>
+
+      <div data-reveal>
+        <div class="map">
+          <div class="map-pulse"></div>
+          <div class="map-pin"></div>
+          <div class="map-label">
+            <b>Ресторан «Веранда»</b>
+            <span>Большая Никитская, 12 · 5 минут от метро</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#home" class="logo">
+          <span class="logo-mark">В</span>
+          <span class="logo-text">ВЕРАНДА<small>сезонная кухня</small></span>
+        </a>
+        <p>Ресторан сезонной кухни на Большой Никитской. Готовим из того, что привезли сегодня утром, и не повторяемся два сезона подряд.</p>
+        <div class="socials">
+          <a href="#" onclick="return false;" title="Telegram">TG</a>
+          <a href="#" onclick="return false;" title="VK">VK</a>
+          <a href="#" onclick="return false;" title="Instagram">IG</a>
+        </div>
+      </div>
+
+      <div>
+        <h4>Разделы</h4>
+        <ul class="footer-links">
+          <li><a href="#about">О ресторане</a></li>
+          <li><a href="#menu">Меню</a></li>
+          <li><a href="#delivery">Доставка</a></li>
+          <li><a href="#reviews">Отзывы</a></li>
+          <li><a href="#jobs">Вакансии</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Гостям</h4>
+        <ul class="footer-links">
+          <li><a href="#" onclick="openModal('modalBooking');return false;">Бронирование</a></li>
+          <li><a href="#" onclick="openCart();return false;">Корзина</a></li>
+          <li><a href="#delivery">Условия доставки</a></li>
+          <li><a href="#" onclick="toast('Подарочные сертификаты — от 3 000 ₽. Уточните на кассе.');return false;">Подарочные сертификаты</a></li>
+          <li><a href="#" onclick="toast('Проведение банкетов — до 80 гостей. Напишите нам на hello@veranda.rest');return false;">Банкеты</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Контакты</h4>
+        <ul class="footer-contact">
+          <li><b>Адрес</b>Москва, Большая Никитская, 12</li>
+          <li><b>Телефон</b>+7 (495) 123-45-67</li>
+          <li><b>Почта</b>hello@veranda.rest</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 Ресторан «Веранда». Все права защищены.</span>
+      <span>Политика конфиденциальности · Публичная оферта</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= CART DRAWER ================= -->
+<div class="scrim" id="scrim" onclick="closeCart()"></div>
+<aside class="cart-panel" id="cartPanel">
+  <div class="cart-head">
+    <h3>Корзина</h3>
+    <button class="modal-close" style="position:static" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot">
+    <div class="cart-total">
+      <span>Итого к оплате</span>
+      <b id="cartTotal">0 ₽</b>
+    </div>
+    <button class="btn btn-dark btn-block btn-lg" id="checkoutBtn" onclick="openModal('modalCheckout')" disabled>
+      Оформить доставку
+    </button>
+    <p style="font-size:12px;color:var(--muted);margin-top:12px;text-align:center;font-weight:300">
+      Бесплатная доставка при заказе от 2 500 ₽
+    </p>
+  </div>
+</aside>
+
+<!-- ================= MODAL: BOOKING ================= -->
+<div class="modal" id="modalBooking">
+  <div class="modal-overlay" onclick="closeModal('modalBooking')"></div>
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modalBooking')">✕</button>
+
+    <div data-step="form">
+      <p class="eyebrow">Бронирование</p>
+      <h3 class="modal-title">Забронировать стол</h3>
+      <p class="modal-sub">Оставьте заявку — администратор перезвонит в течение 15 минут и подтвердит бронь.</p>
+
+      <form id="bookingForm">
+        <div class="row">
+          <div class="field">
+            <label>Имя</label>
+            <input type="text" name="name" placeholder="Как к вам обращаться" required>
+          </div>
+          <div class="field">
+            <label>Телефон</label>
+            <input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Дата</label>
+            <input type="date" name="date" required>
+          </div>
+          <div class="field">
+            <label>Время</label>
+            <select name="time" required>
+              <option value="">Выберите</option>
+              <option>12:00</option><option>13:00</option><option>14:00</option>
+              <option>15:00</option><option>17:00</option><option>18:00</option>
+              <option>19:00</option><option>20:00</option><option>21:00</option>
+              <option>22:00</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Количество гостей</label>
+          <select name="guests" required>
+            <option value="">Выберите</option>
+            <option>2 гостя</option><option>3 гостя</option><option>4 гостя</option>
+            <option>5 гостей</option><option>6 гостей</option><option>8 гостей</option>
+            <option>Больше 8 — банкет</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Пожелания</label>
+          <textarea name="notes" placeholder="Столик у окна, детский стул, день рождения…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-dark btn-block btn-lg">Забронировать</button>
+      </form>
+    </div>
+
+    <div data-step="success" class="success-wrap" hidden>
+      <div class="success-icon">✓</div>
+      <h3 class="modal-title">Стол забронирован</h3>
+      <p class="modal-sub">Мы отправили подтверждение на указанный номер. Ждём вас в «Веранде» — столик уже подготовлен.</p>
+      <button class="btn btn-dark btn-block btn-lg" onclick="closeModal('modalBooking')">Отлично</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: VACANCY ================= -->
+<div class="modal" id="modalVacancy">
+  <div class="modal-overlay" onclick="closeModal('modalVacancy')"></div>
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modalVacancy')">✕</button>
+
+    <div data-step="form">
+      <p class="eyebrow">Вакансия</p>
+      <h3 class="modal-title" id="vacancyTitle">Отклик на вакансию</h3>
+      <p class="modal-sub">Мы читаем каждый отклик и отвечаем в течение двух рабочих дней.</p>
+
+      <form id="vacancyForm">
+        <div class="row">
+          <div class="field">
+            <label>Имя</label>
+            <input type="text" name="name" placeholder="Ваше имя" required>
+          </div>
+          <div class="field">
+            <label>Телефон</label>
+            <input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required>
+          </div>
+        </div>
+        <div class="field">
+          <label>Должность</label>
+          <select name="position" id="vacancyPosition" required>
+            <option value="">Выберите</option>
+            <option>Официант</option><option>Бармен</option><option>Су-шеф</option>
+            <option>Кондитер</option><option>Хостес</option><option>Курьер</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Опыт и о себе</label>
+          <textarea name="about" placeholder="Где работали, что умеете, когда готовы выйти"></textarea>
+        </div>
+        <button type="submit" class="btn btn-dark btn-block btn-lg">Отправить отклик</button>
+      </form>
+    </div>
+
+    <div data-step="success" class="success-wrap" hidden>
+      <div class="success-icon">✓</div>
+      <h3 class="modal-title">Отклик отправлен</h3>
+      <p class="modal-sub">Спасибо! Мы получили вашу анкету. Менеджер по персоналу свяжется с вами в течение двух рабочих дней.</p>
+      <button class="btn btn-dark btn-block btn-lg" onclick="closeModal('modalVacancy')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: CHECKOUT ================= -->
+<div class="modal" id="modalCheckout">
+  <div class="modal-overlay" onclick="closeModal('modalCheckout')"></div>
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modalCheckout')">✕</button>
+
+    <div data-step="form">
+      <p class="eyebrow">Оформление</p>
+      <h3 class="modal-title">Доставка заказа</h3>
+      <p class="modal-sub">Курьер приедет в течение 45–60 минут. Оплата картой или наличными курьеру.</p>
+
+      <form id="checkoutForm">
+        <div class="row">
+          <div class="field">
+            <label>Имя</label>
+            <input type="text" name="name" placeholder="Ваше имя" required>
+          </div>
+          <div class="field">
+            <label>Телефон</label>
+            <input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required>
+          </div>
+        </div>
+        <div class="field">
+          <label>Адрес доставки</label>
+          <input type="text" name="address" placeholder="Улица, дом, квартира, подъезд" required>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Время доставки</label>
+            <select name="time" required>
+              <option value="">Выберите</option>
+              <option>Как можно скорее</option>
+              <option>Ко 13:00</option>
+              <option>К 15:00</option>
+              <option>К 18:00</option>
+              <option>К 20:00</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Оплата</label>
+            <select name="pay" required>
+              <option value="">Выберите</option>
+              <option>Картой курьеру</option>
+              <option>Наличными</option>
+              <option>Онлайн-оплата</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Комментарий</label>
+          <textarea name="comment" placeholder="Код домофона, этаж, пожелания к заказу"></textarea>
+        </div>
+
+        <div style="background:#fff;border-radius:14px;padding:16px 18px;margin-bottom:18px;border:1px solid rgba(30,58,47,.08)">
+          <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:8px">
+            <span>Товаров в заказе</span><span id="checkoutQty">0</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:8px">
+            <span>Доставка</span><span id="checkoutDelivery">199 ₽</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;font-weight:600;color:var(--green)">
+            <span>Итого</span><span id="checkoutTotal" style="font-family:'Cormorant Garamond',serif;font-size:24px">0 ₽</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-dark btn-block btn-lg">Подтвердить заказ</button>
+      </form>
+    </div>
+
+    <div data-step="success" class="success-wrap" hidden>
+      <div class="success-icon">✓</div>
+      <h3 class="modal-title">Заказ принят!</h3>
+      <p class="modal-sub" id="checkoutSuccessText">Курьер уже собирает термобокс. Мы позвоним для подтверждения.</p>
+      <button class="btn btn-dark btn-block btn-lg" onclick="closeModal('modalCheckout')">Хорошо</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TOASTS ================= -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* =========================================================
+   ДАННЫЕ МЕНЮ
+   ========================================================= */
+const IMG = {
+  tartar:    'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80',
+  salad:     'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=800&q=80',
+  soup:      'https://images.unsplash.com/photo-1476718406336-bb5a9690ee2a?auto=format&fit=crop&w=800&q=80',
+  carpaccio: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80',
+  bruschetta:'https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?auto=format&fit=crop&w=800&q=80',
+  duck:      'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80',
+  risotto:   'https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=800&q=80',
+  steak:     'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=800&q=80',
+  fish:      'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=800&q=80',
+  pasta:     'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=800&q=80',
+  honeycake: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80',
+  tart:      'https://images.unsplash.com/photo-1519915028121-7d3463d20b13?auto=format&fit=crop&w=800&q=80',
+  fondant:   'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=800&q=80',
+  panna:     'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=800&q=80',
+  tea:       'https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80',
+  lemonade:  'https://images.unsplash.com/photo-1523677011781-c91d1bbe2f9e?auto=format&fit=crop&w=800&q=80',
+  wine:      'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=800&q=80',
+  coffee:    'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80',
+  smoothie:  'https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=800&q=80'
+};
+
+const MENU = {
+  starters: [
+    {id:'s1', name:'Тартар из говядины', desc:'Вырезка, каперсы, трюфельное масло, тост из бриоши', price:890, img:IMG.tartar, tag:'Хит', c1:'#4a3a2a', c2:'#2a2018'},
+    {id:'s2', name:'Салат с печёной свёклой', desc:'Козий сыр, кедровый орех, мёд с тимьяном', price:640, img:IMG.salad, c1:'#5a2a3a', c2:'#2a1620'},
+    {id:'s3', name:'Крем-суп из тыквы', desc:'Обжаренные семечки, масло чили, сливки', price:480, img:IMG.soup, c1:'#8a5a1a', c2:'#4a2e0e'},
+    {id:'s4', name:'Карпаччо из гребешка', desc:'Цитрусовый дрессинг, укропное масло, флёр-де-сель', price:980, img:IMG.carpaccio, tag:'Новинка', c1:'#2a4a5a', c2:'#152a34'},
+    {id:'s5', name:'Брускетта с томатами', desc:'Страчателла, базилик, чесночное масло', price:520, img:IMG.bruschetta, c1:'#7a2a2a', c2:'#3a1414'}
+  ],
+  mains: [
+    {id:'m1', name:'Утиная грудка', desc:'Вишнёвый соус, пюре из сельдерея, свежие ягоды', price:1290, img:IMG.duck, tag:'Хит', c1:'#5a2a1a', c2:'#2a1208'},
+    {id:'m2', name:'Ризотто с белыми грибами', desc:'Карнароли, пармезан, трюфельное масло', price:890, img:IMG.risotto, c1:'#6a5a3a', c2:'#3a3020'},
+    {id:'m3', name:'Стейк рибай', desc:'Печёный картофель, соус чимичурри, руккола', price:2190, img:IMG.steak, tag:'Хит', c1:'#5a2a2a', c2:'#2a1010'},
+    {id:'m4', name:'Дорадо на гриле', desc:'Овощи гриль, лимонно-травяной дрессинг', price:1450, img:IMG.fish, c1:'#2a4a5a', c2:'#14262e'},
+    {id:'m5', name:'Паста качо-э-пепе', desc:'Спагетти, пекорино, чёрный перец, оливковое масло', price:790, img:IMG.pasta, c1:'#7a6a3a', c2:'#3a3218'}
+  ],
+  desserts: [
+    {id:'d1', name:'Медовик с солёной карамелью', desc:'Двенадцать коржей, крем на сметане', price:420, img:IMG.honeycake, tag:'Хит', c1:'#8a6a2a', c2:'#4a3410'},
+    {id:'d2', name:'Тарт с сезонными ягодами', desc:'Песочная основа, заварной крем, свежая мята', price:480, img:IMG.tart, c1:'#7a2a4a', c2:'#3a1220'},
+    {id:'d3', name:'Шоколадный фондан', desc:'Тёплый центр, шарик ванильного мороженого', price:450, img:IMG.fondant, c1:'#3a2418', c2:'#1a0f08'},
+    {id:'d4', name:'Панна-котта с маракуйей', desc:'Сливки, ваниль, соус из маракуйи', price:390, img:IMG.panna, c1:'#8a7a2a', c2:'#4a4010'}
+  ],
+  drinks: [
+    {id:'dr1', name:'Облепиховый чай', desc:'Свежая облепиха, апельсин, мёд, тимьян', price:320, img:IMG.tea, c1:'#8a6a1a', c2:'#4a3810'},
+    {id:'dr2', name:'Лимонад «Веранда»', desc:'Авторский рецепт: лайм, мята, лаванда, содовая', price:290, img:IMG.lemonade, c1:'#3a7a4a', c2:'#1a3e24'},
+    {id:'dr3', name:'Бокал белого вина', desc:'Совиньон Блан, Новая Зеландия, 150 мл', price:490, img:IMG.wine, c1:'#7a7a2a', c2:'#3a3a10'},
+    {id:'dr4', name:'Эспрессо', desc:'Свежая обжарка, арабика из Эфиопии', price:190, img:IMG.coffee, c1:'#3a2a1a', c2:'#1a1208'},
+    {id:'dr5', name:'Ягодный смузи', desc:'Черника, малина, банан, йогурт', price:350, img:IMG.smoothie, c1:'#5a2a5a', c2:'#2a122a'}
+  ]
+};
+
+const ALL = Object.values(MENU).flat();
+const fmt = n => n.toLocaleString('ru-RU') + ' ₽';
+
+/* =========================================================
+   РЕНДЕР МЕНЮ
+   ========================================================= */
+let currentCat = 'starters';
+const menuGrid = document.getElementById('menuGrid');
+
+function renderMenu(cat){
+  currentCat = cat;
+  menuGrid.innerHTML = MENU[cat].map((d, i) => `
+    <article class="dish" style="animation-delay:${i * 60}ms">
+      <div class="dish-img" style="background-image:url('${d.img}'),linear-gradient(135deg,${d.c1},${d.c2})">
+        ${d.tag ? `<span class="dish-tag">${d.tag}</span>` : ''}
+      </div>
+      <div class="dish-body">
+        <h3 class="dish-name">${d.name}</h3>
+        <p class="dish-desc">${d.desc}</p>
+        <div class="dish-foot">
+          <span class="dish-price">${fmt(d.price)}</span>
+          <button class="add-btn" data-id="${d.id}">В корзину</button>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+document.getElementById('menuTabs').addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if(!tab) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  renderMenu(tab.dataset.cat);
+});
+
+menuGrid.addEventListener('click', e => {
+  const btn = e.target.closest('.add-btn');
+  if(!btn) return;
+  addToCart(btn.dataset.id);
+  btn.textContent = 'Добавлено';
+  btn.classList.add('added');
+  setTimeout(() => {
+    btn.textContent = 'В корзину';
+    btn.classList.remove('added');
+  }, 1100);
+});
+
+renderMenu('starters');
+
+/* =========================================================
+   КОРЗИНА
+   ========================================================= */
+let cart = [];
+
+function addToCart(id){
+  const item = ALL.find(d => d.id === id);
+  if(!item) return;
+  const existing = cart.find(c => c.id === id);
+  if(existing) existing.qty++;
+  else cart.push({ ...item, qty: 1 });
+  updateCart();
+  toast(`«${item.name}» добавлено в корзину`);
+}
+
+function changeQty(id, delta){
+  const item = cart.find(c => c.id === id);
+  if(!item) return;
+  item.qty += delta;
+  if(item.qty <= 0) cart = cart.filter(c => c.id !== id);
+  updateCart();
+}
+
+function cartTotal(){
+  return cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+}
+
+function cartCount(){
+  return cart.reduce((sum, c) => sum + c.qty, 0);
+}
+
+function updateCart(){
+  const count = cartCount();
+  const badge = document.getElementById('cartCount');
+  badge.textContent = count;
+  badge.classList.toggle('show', count > 0);
+
+  const itemsEl = document.getElementById('cartItems');
+  const checkoutBtn = document.getElementById('checkoutBtn');
+  const total = cartTotal();
+
+  if(cart.length === 0){
+    itemsEl.innerHTML = `
+      <div class="cart-empty">
+        <div class="big">🍽</div>
+        <p>Корзина пока пуста.<br>Загляните в меню — там сезонное.</p>
+        <button class="btn btn-outline" onclick="closeCart();document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Открыть меню</button>
+      </div>`;
+    checkoutBtn.disabled = true;
+  } else {
+    itemsEl.innerHTML = cart.map(c => `
+      <div class="cart-item">
+        <div class="cart-item-img" style="background-image:url('${c.img}'),linear-gradient(135deg,${c.c1},${c.c2})"></div>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${c.name}</div>
+          <div class="cart-item-price">${fmt(c.price)} × ${c.qty}</div>
+        </div>
+        <div class="qty">
+          <button onclick="changeQty('${c.id}', -1)">−</button>
+          <span>${c.qty}</span>
+          <button onclick="changeQty('${c.id}', 1)">+</button>
+        </div>
+      </div>
+    `).join('');
+    checkoutBtn.disabled = false;
+  }
+
+  document.getElementById('cartTotal').textContent = fmt(total);
+
+  const delivery = total >= 2500 || total === 0 ? 0 : 199;
+  document.getElementById('checkoutQty').textContent = count + ' шт.';
+  document.getElementById('checkoutDelivery').textContent = delivery === 0 ? 'Бесплатно' : fmt(delivery);
+  document.getElementById('checkoutTotal').textContent = fmt(total + delivery);
+}
+
+/* =========================================================
+   ОТКРЫТИЕ / ЗАКРЫТИЕ
+   ========================================================= */
+function openCart(){
+  document.getElementById('cartPanel').classList.add('open');
+  document.getElementById('scrim').classList.add('show');
+  syncScrollLock();
+}
+function closeCart(){
+  document.getElementById('cartPanel').classList.remove('open');
+  document.getElementById('scrim').classList.remove('show');
+  syncScrollLock();
+}
+
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  syncScrollLock();
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+  setTimeout(() => resetModal(id), 320);
+  syncScrollLock();
+}
+function resetModal(id){
+  const m = document.getElementById(id);
+  m.querySelectorAll('[data-step]').forEach(s => {
+    s.hidden = s.dataset.step !== 'form';
+  });
+  m.querySelectorAll('form').forEach(f => f.reset());
+}
+
+function syncScrollLock(){
+  const anyOpen =
+    document.querySelector('.modal.open') ||
+    document.querySelector('.cart-panel.open') ||
+    document.querySelector('.nav.open');
+  document.body.style.overflow = anyOpen ? 'hidden' : '';
+}
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){
+    document.querySelectorAll('.modal.open').forEach(m => closeModal(m.id));
+    if(document.getElementById('cartPanel').classList.contains('open')) closeCart();
+    if(document.getElementById('nav').classList.contains('open')) toggleMenu();
+  }
+});
+
+/* =========================================================
+   ВАКАНСИИ
+   ========================================================= */
+function openVacancy(position){
+  document.getElementById('vacancyTitle').textContent = 'Отклик: ' + position;
+  const sel = document.getElementById('vacancyPosition');
+  sel.value = position;
+  openModal('modalVacancy');
+}
+
+/* =========================================================
+   ФОРМЫ
+   ========================================================= */
+function showSuccess(modalId, text){
+  const m = document.getElementById(modalId);
+  m.querySelectorAll('[data-step]').forEach(s => {
+    s.hidden = s.dataset.step !== 'success';
+  });
+  if(text){
+    const sub = m.querySelector('[data-step="success"] .modal-sub');
+    if(sub) sub.textContent = text;
+  }
+}
+
+document.getElementById('bookingForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const data = new FormData(e.target);
+  showSuccess('modalBooking',
+    `Стол на ${data.get('guests')} — ${data.get('date')} в ${data.get('time')}. Подтверждение отправлено на ${data.get('phone')}.`);
+});
+
+document.getElementById('vacancyForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const data = new FormData(e.target);
+  showSuccess('modalVacancy',
+    `Анкета на должность «${data.get('position')}» получена. Менеджер свяжется с вами по номеру ${data.get('phone')} в течение двух рабочих дней.`);
+});
+
+document.getElementById('checkoutForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const data = new FormData(e.target);
+  const total = cartTotal();
+  const delivery = total >= 2500 ? 0 : 199;
+  const sum = total + delivery;
+
+  showSuccess('modalCheckout',
+    `Заказ на сумму ${fmt(sum)} принят. Доставим по адресу: ${data.get('address')}. Ожидайте курьера — мы позвоним на ${data.get('phone')} для подтверждения.`);
+
+  cart = [];
+  updateCart();
+  toast('Заказ оформлен — курьер уже в пути!');
+});
+
+/* =========================================================
+   ПРОВЕРКА ЗОНЫ ДОСТАВКИ
+   ========================================================= */
+document.getElementById('zoneForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const input = document.getElementById('zoneInput');
+  const res = document.getElementById('zoneResult');
+  const value = input.value.trim();
+
+  res.hidden = false;
+
+  if(value.length < 5){
+    res.className = 'zone-result err';
+    res.textContent = 'Введите адрес полностью — улицу и номер дома.';
+    return;
+  }
+
+  if(/обл|област|мкад|за мкад/i.test(value)){
+    res.className = 'zone-result err';
+    res.textContent = 'За МКАД пока не доставляем. Но вы можете забрать заказ самовывозом с Большой Никитской, 12 — упакуем всё горячим.';
+  } else {
+    res.className = 'zone-result';
+    res.textContent = `Отлично! Доставляем по адресу «${value}». Время в пути — 45–60 минут. Бесплатно при заказе от 2 500 ₽.`;
+  }
+});
+
+/* =========================================================
+   ТОСТЫ
+   ========================================================= */
+function toast(message){
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<span class="dot"></span><span>${message}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 320);
+  }, 3200);
+}
+
+/* =========================================================
+   ХЕДЕР, МЕНЮ, РЕВИЛ
+   ========================================================= */
+const header = document.getElementById('header');
+const nav = document.getElementById('nav');
+const burger = document.getElementById('burger');
+
+window.addEventListener('scroll', () => {
+  header.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+function toggleMenu(){
+  nav.classList.toggle('open');
+  header.classList.toggle('menu-open');
+  syncScrollLock();
+}
+burger.addEventListener('click', toggleMenu);
+
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', () => {
+    if(nav.classList.contains('open')) toggleMenu();
+  });
+});
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      entry.target.classList.add('revealed');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('[data-reveal]').forEach(el => observer.observe(el));
+
+/* =========================================================
+   ИНИЦИАЛИЗАЦИЯ
+   ========================================================= */
+updateCart();
+header.classList.toggle('scrolled', window.scrollY > 60);
+
+// минимальная дата для бронирования — сегодня
+const dateInput = document.querySelector('#bookingForm input[name="date"]');
+if(dateInput){
+  const today = new Date().toISOString().split('T')[0];
+  dateInput.min = today;
+  dateInput.value = today;
+}
+</script>
+</body>
+</html>

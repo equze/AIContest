@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Атлас — ресторан авторской кухни в Москве</title>
+<meta name="description" content="Атлас — авторская кухня на Бауманской: открытая печь, сезонное меню, винная карта и своя выпечка. Бронь стола, доставка, вакансии.">
+<style>
+:root{
+  --bg:#0e0d0b; --panel:#16130f; --panel2:#1d1914; --line:#2c2620;
+  --ink:#efe7dc; --muted:#a89b8c; --dim:#6f6558;
+  --accent:#c96f3a; --accent2:#d9a441; --green:#3f6b4a; --red:#b04a3a;
+  --serif:"Georgia","Times New Roman",serif; --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:var(--accent2);text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+
+/* ---------- шапка ---------- */
+header{position:sticky;top:0;z-index:100;backdrop-filter:blur(14px);
+  background:rgba(14,13,11,.78);border-bottom:1px solid var(--line)}
+.h-top{display:flex;align-items:center;gap:26px;height:66px}
+.logo{font-family:var(--serif);font-size:22px;letter-spacing:.04em;font-weight:700;color:var(--ink)}
+.logo b{color:var(--accent)}
+.logo .dot{color:var(--accent);margin:0 2px}
+nav{display:flex;align-items:center;gap:6px;margin-left:auto}
+nav a{color:var(--muted);font-size:14px;letter-spacing:.02em;padding:8px 12px;border-radius:8px;transition:.2s}
+nav a:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+nav a:active{transform:scale(.96)}
+.h-actions{display:flex;align-items:center;gap:10px}
+.btn{border:0;cursor:pointer;font-family:var(--sans);border-radius:10px;
+  transition:transform .12s,background .2s,box-shadow .2s;font-size:14px;font-weight:600}
+.btn:active{transform:scale(.95)}
+.btn-accent{background:var(--accent);color:#1a120b;padding:10px 18px}
+.btn-accent:hover{background:#d67d46;box-shadow:0 6px 22px rgba(201,111,58,.35)}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:9px 16px}
+.btn-ghost:hover{border-color:var(--accent2);color:var(--accent2)}
+.cart{border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--muted);
+  position:relative;cursor:pointer;font-size:13px;white-space:nowrap}
+.cart:hover{color:var(--ink);border-color:var(--accent2)}
+.cart .n{position:absolute;top:-7px;right:-7px;background:var(--accent);color:#1a120b;
+  font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;padding:0 4px}
+.burger{display:none;background:none;border:0;cursor:pointer;padding:8px;flex-direction:column;gap:5px}
+.burger span{width:22px;height:2px;background:var(--ink);border-radius:2px;transition:.25s}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:96px 0 78px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(217,164,65,.18), transparent 60%),
+    radial-gradient(700px 500px at 0% 110%, rgba(63,107,74,.22), transparent 60%)}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center}
+.hero h1{font-family:var(--serif);font-size:clamp(34px,5vw,60px);line-height:1.06;margin:0 0 18px;
+  letter-spacing:.01em}
+.hero h1 em{font-style:italic;color:var(--accent2)}
+.hero p.lead{font-size:clamp(15px,2vw,19px);color:var(--muted);max-width:520px;margin:0 0 30px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero-cta .btn{font-size:15px;padding:12px 22px}
+.float-dish{position:absolute;z-index:1;font-size:44px;filter:drop-shadow(0 12px 30px rgba(0,0,0,.5));
+  animation:float 7s ease-in-out infinite;pointer-events:none}
+.float-dish.d1{top:12%;right:6%;animation-delay:0s}
+.float-dish.d2{bottom:14%;left:4%;font-size:34px;animation-delay:2.3s}
+.float-dish.d3{top:48%;right:22%;font-size:28px;animation-delay:4.1s}
+@keyframes float{50%{transform:translateY(-16px) rotate(-6deg)}}
+.hero-stats{display:flex;gap:22px;margin-top:34px;flex-wrap:wrap}
+.hero-stats div{flex:0 0 auto}
+.hero-stats .num{font-family:var(--serif);font-size:26px;font-weight:700;color:var(--accent2)}
+.hero-stats .lbl{font-size:12px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+.hero-visual{position:relative;z-index:1}
+.dish-card{position:relative;background:linear-gradient(160deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.dish-card .tag{display:inline-block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent2);border:1px solid var(--accent2);border-radius:999px;padding:5px 12px;margin-bottom:14px}
+.dish-card h3{margin:0 0 8px;font-family:var(--serif);font-size:24px}
+.dish-card p{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.5}
+.dish-card .price{font-size:20px;font-weight:700;color:var(--ink)}
+.dish-card .price small{font-size:13px;color:var(--dim);font-weight:400}
+.plate{position:absolute;right:18px;bottom:18px;font-size:74px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.55));
+  animation:float 8s ease-in-out infinite}
+
+/* ---------- общие секции ---------- */
+section{padding:88px 0}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:36px}
+.sec-head h2{font-family:var(--serif);font-size:clamp(28px,4vw,44px);margin:0;letter-spacing:.01em}
+.sec-head h2 em{font-style:italic;color:var(--accent)}
+.sec-head .sub{color:var(--muted);font-size:15px;max-width:560px}
+.kicker{display:inline-block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent2);margin-bottom:12px;font-weight:600}
+
+/* почему мы */
+.grid-why{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.why{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;transition:.25s}
+.why:hover{transform:translateY(-5px);border-color:var(--accent);background:var(--panel2)}
+.why .ic{font-size:28px;margin-bottom:12px}
+.why h4{margin:0 0 8px;font-size:16px}
+.why p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+
+/* популярное */
+.pop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.pop{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;transition:.25s;display:flex;flex-direction:column}
+.pop:hover{border-color:var(--accent2);transform:translateY(-4px)}
+.pop .emoji{font-size:30px;margin-bottom:12px}
+.pop h4{margin:0 0 6px;font-size:16px}
+.pop p{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.5;flex:1}
+.pop .row{display:flex;align-items:center;justify-content:space-between}
+.pop .price{font-weight:700}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:9px;background:rgba(255,255,255,.03);color:var(--ink);border:1px solid var(--line)}
+.btn-sm:hover{border-color:var(--accent);color:var(--accent2)}
+
+/* отзывы */
+.rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.rev{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;transition:.25s}
+.rev:hover{border-color:var(--accent)}
+.rev .stars{color:var(--accent2);letter-spacing:2px;font-size:15px;margin-bottom:10px}
+.rev blockquote{margin:0 0 14px;font-size:14.5px;line-height:1.6;color:var(--ink)}
+.rev cite{font-size:13px;color:var(--muted);font-style:normal}
+.rev cite b{color:var(--accent2);font-weight:600}
+
+/* ---------- меню ---------- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tab{padding:10px 18px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:600;
+  color:var(--muted);background:transparent;border:1px solid transparent;transition:.2s}
+.tab:hover{color:var(--ink)}
+.tab.active{color:#1a120b;background:var(--accent);border-color:var(--accent)}
+.tab:active{transform:scale(.96)}
+.menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.menu-item{display:flex;justify-content:space-between;gap:14px;align-items:baseline;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;transition:.22s}
+.menu-item:hover{border-color:var(--accent2);transform:translateX(3px)}
+.menu-item.hide{display:none}
+.menu-item .mi-name{font-size:15.5px}
+.menu-item .mi-name span{display:block;font-size:12.5px;color:var(--dim);margin-top:3px}
+.menu-item .mi-price{font-weight:700;white-space:nowrap;color:var(--accent2)}
+.menu-item .add{margin-left:8px;color:var(--accent);cursor:pointer;font-size:16px;background:none;border:0;padding:4px 6px}
+.menu-item .add:hover{color:var(--accent2)}
+.menu-note{color:var(--dim);font-size:13px;margin-top:16px}
+
+/* ---------- доставка ---------- */
+.del-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
+.card h3{margin:0 0 16px;font-family:var(--serif);font-size:24px}
+.card h3 em{font-style:italic;color:var(--accent2)}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12.5px;letter-spacing:.04em;color:var(--muted);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;background:var(--bg);border:1px solid var(--line);
+  border-radius:10px;padding:11px 13px;color:var(--ink);font-size:14.5px;transition:.2s;font-family:var(--sans)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(201,111,58,.18)}
+.field.error input,.field.error select{border-color:var(--red);box-shadow:none}
+.field-hint{font-size:12px;color:var(--dim);margin-top:5px;min-height:16px}
+.field-hint.err{color:var(--red)}
+.radio-row{display:flex;gap:10px;margin-bottom:14px}
+.radio-row label{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:10px;
+  padding:11px;text-align:center;font-size:13.5px;color:var(--muted);cursor:pointer;transition:.2s}
+.radio-row input{display:none}
+.radio-row label.sel{color:#1a120b;background:var(--accent);border-color:var(--accent);font-weight:600}
+.order-sum{position:sticky;top:86px}
+.cart-empty{color:var(--dim);font-size:13.5px;padding:14px 0}
+.cart-list{list-style:none;margin:0 0 18px;padding:0}
+.cart-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cart-list li .x{color:var(--dim);cursor:pointer;background:none;border:0;font-size:16px;padding:2px 6px}
+.cart-list li .x:hover{color:var(--red)}
+.cart-total{display:flex;justify-content:space-between;font-weight:700;font-size:17px;
+  border-top:1px solid var(--line);padding-top:14px;margin-bottom:18px}
+.delivery-status{display:none;margin-top:18px}
+.delivery-status .bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin-bottom:10px}
+.delivery-status .fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .6s ease}
+.delivery-status .steps{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
+.delivery-status .steps b{color:var(--accent2)}
+.del-confirm{display:none;text-align:center;padding:22px 0}
+.del-confirm .big{font-size:52px;margin-bottom:10px}
+.del-confirm h4{margin:0 0 8px;font-size:20px}
+.del-confirm p{margin:0 0 16px;color:var(--muted);font-size:14px}
+.track-row{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:13px;color:var(--muted)}
+.track-row .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* ---------- работа ---------- */
+.jobs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:40px}
+.job{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;transition:.25s}
+.job:hover{border-color:var(--accent);transform:translateY(-3px)}
+.job .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.job h4{margin:0;font-size:17px}
+.job .pay{color:var(--accent2);font-weight:700;font-size:14.5px;white-space:nowrap}
+.job p{margin:10px 0 6px;font-size:13.5px;color:var(--muted);line-height:1.55}
+.job .tags{margin-bottom:14px}
+.job .tag-sm{display:inline-block;font-size:11.5px;color:var(--ink);background:rgba(255,255,255,.05);
+  border-radius:8px;padding:4px 10px;margin:2px 4px 2px 0}
+
+/* ---------- о ресторане ---------- */
+.story{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center;margin-bottom:44px}
+.story p,.story li{color:var(--muted);font-size:15px;line-height:1.65}
+.story ul{margin:0;padding-left:20px}
+.interior{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:44px}
+.int-cell{height:210px;border-radius:18px;position:relative;overflow:hidden;border:1px solid var(--line)}
+.int-cell .cap{position:absolute;left:14px;bottom:12px;font-size:13px;color:var(--ink);font-weight:600;
+  text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.int-cell .cap small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.fact{background:var(--panel);border-left:3px solid var(--accent);border-radius:12px;padding:18px 18px 18px 20px}
+.fact .num{font-family:var(--serif);font-size:28px;font-weight:700;color:var(--accent2)}
+.fact .lbl{font-size:12.5px;color:var(--muted);margin-top:4px}
+
+/* ---------- контакты / карта ---------- */
+.contacts{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.c-info p{margin:0 0 14px;font-size:14.5px;color:var(--muted);line-height:1.6}
+.c-info .row-ic{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.c-info .row-ic b{display:block;font-size:13px;color:var(--accent2);letter-spacing:.03em;text-transform:uppercase;margin-top:2px}
+.map{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);min-height:300px;
+  background:linear-gradient(135deg,#23301f,#1a211c 55%,#2a2218)}
+.map .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:34px 34px}
+.map .pin{position:absolute;left:52%;top:46%;font-size:30px;filter:drop-shadow(0 8px 20px rgba(0,0,0,.6));animation:pulse 2.4s infinite}
+.map .pin-label{position:absolute;left:52%;top:60%;background:rgba(14,13,11,.8);border:1px solid var(--accent);
+  border-radius:10px;padding:8px 14px;font-size:13px;white-space:nowrap;backdrop-filter:blur(6px)}
+.map .route{position:absolute;right:16px;bottom:14px;font-size:12px;color:var(--muted)}
+.map .route b{color:var(--accent2)}
+
+/* ---------- подвал ---------- */
+footer{border-top:1px solid var(--line);margin-top:40px;padding:44px 0 26px;background:var(--panel)}
+.foot{display:flex;align-items:center;gap:22px;flex-wrap:wrap;justify-content:space-between}
+.foot .brand{font-family:var(--serif);font-size:20px;font-weight:700}
+.foot .brand span{color:var(--accent)}
+.foot .links{display:flex;gap:14px;flex-wrap:wrap}
+.foot .links a{color:var(--muted);font-size:13.5px}
+.foot .links a:hover{color:var(--accent2)}
+.foot .links a:active{transform:scale(.94)}
+.news{margin-top:26px;padding-top:24px;border-top:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.news p{flex:1 1 340px;margin:0;color:var(--dim);font-size:13.5px}
+.news .field{flex:1 1 300px;margin:0;display:flex;gap:8px}
+.news .field input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;color:var(--ink);font-size:14px;min-width:0}
+.news .field input:focus{outline:none;border-color:var(--accent)}
+.foot-note{margin-top:22px;color:var(--dim);font-size:12.5px;text-align:center}
+
+/* ---------- модалки ---------- */
+.modal-overlay{position:fixed;inset:0;background:rgba(6,5,4,.72);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;z-index:300;padding:20px}
+.modal-overlay.on{display:flex}
+.modal{background:var(--panel2);border:1px solid var(--line);border-radius:20px;max-width:520px;width:100%;
+  max-height:92vh;overflow:auto;padding:28px;position:relative;box-shadow:0 40px 100px rgba(0,0,0,.6);animation:pop .28s ease}
+@keyframes pop{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.modal h3{margin:0 0 18px;font-family:var(--serif);font-size:26px}
+.modal h3 em{font-style:italic;color:var(--accent2)}
+.modal-close{position:absolute;top:14px;right:14px;background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer;padding:6px}
+.modal-close:hover{color:var(--ink)}
+.modal p{margin:0 0 14px;font-size:14.5px;line-height:1.6}
+.confirm{display:none;text-align:center;padding:8px 0 4px}
+.confirm .big{font-size:54px;margin-bottom:8px}
+.confirm h4{margin:0 0 6px;font-size:20px}
+.confirm .meta{color:var(--muted);font-size:14px;margin:10px 0 18px;border-top:1px solid var(--line);padding-top:14px}
+.confirm .meta b{color:var(--accent2)}
+.time-pills{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.time-pill{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);
+  color:var(--muted);font-size:13.5px;cursor:pointer;transition:.2s}
+.time-pill:hover{color:var(--ink)}
+.time-pill.sel{background:var(--accent);border-color:var(--accent);color:#1a120b;font-weight:600}
+.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+
+/* ---------- toast ---------- */
+#toasts{position:fixed;top:84px;right:20px;z-index:400;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.toast{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:12px;padding:13px 18px;font-size:14px;max-width:340px;box-shadow:0 18px 44px rgba(0,0,0,.6);
+  animation:slide .32s ease;cursor:pointer;pointer-events:auto}
+.toast.err{border-left-color:var(--red)}
+.toast.ok{border-left-color:var(--green)}
+.toast .tx{float:right;color:var(--dim);font-size:16px;margin-left:10px}
+@keyframes slide{from{transform:translateX(34px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- мелочи ---------- */
+.up-btn{position:fixed;bottom:24px;right:22px;z-index:150;display:none;width:44px;height:44px;
+  border-radius:50%;background:var(--accent);color:#1a120b;border:0;font-size:18px;box-shadow:0 12px 30px rgba(0,0,0,.5);cursor:pointer}
+.up-btn:hover{background:#d67d46}
+.up-btn.show{display:flex;align-items:center;justify-content:center}
+.center-txt{text-align:center}
+.mono{font-family:"SFMono-Regular",Consolas,monospace;font-size:12.5px;color:var(--accent2)}
+
+@media (max-width:940px){
+  .hero-grid,.del-grid,.contacts,.story{grid-template-columns:1fr}
+  .grid-why,.rev-grid,.jobs-grid,.facts{grid-template-columns:repeat(2,1fr)}
+  .int-cell{height:170px}
+  nav{position:fixed;top:66px;left:0;right:0;background:rgba(18,16,13,.97);backdrop-filter:blur(12px);
+    flex-direction:column;padding:22px 24px;gap:4px;border-bottom:1px solid var(--line);
+    transform:translateY(-120%);transition:transform .34s ease;z-index:99}
+  nav.open{transform:none}
+  .burger{display:flex}
+  .menu-grid{grid-template-columns:1fr}
+  .float-dish.d3{display:none}
+}
+@media (max-width:560px){
+  .grid-why,.rev-grid,.jobs-grid,.facts,.pop-grid{grid-template-columns:1fr}
+  .hero{padding:64px 0 54px}
+  .wrap{padding:0 16px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap h-top">
+    <a class="logo" href="#hero">А<b>тл</b>ас<span class="dot">·</span>кухня</a>
+    <nav id="nav">
+      <a href="#hero">Главная</a>
+      <a href="#menu">Меню</a>
+      <a href="#delivery">Доставка</a>
+      <a href="#jobs">Работа</a>
+      <a href="#about">О нас</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <div class="h-actions">
+      <button class="cart" id="cartBtn" aria-label="Корзина доставки">🛒 <span class="n" id="cartCount">0</span></button>
+      <button class="btn btn-accent" id="bookTopBtn">Забронировать</button>
+      <button class="burger" id="burger" aria-label="Меню"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker">Авторская кухня · Бауманская</span>
+      <h1>Вкус, ради которого <em>возвращаются</em> — но не торопятся уходить.</h1>
+      <p class="lead">Открытая печь, сезонный продукт и винная карта на сто шестьдесят позиций. Готовим с 12:00 до последнего гостя — каждый день.</p>
+      <div class="hero-cta">
+        <button class="btn btn-accent" data-modal="modal-book">Забронировать стол</button>
+        <button class="btn btn-ghost" onclick="scrollToId('menu')">Смотреть меню →</button>
+      </div>
+      <div class="hero-stats">
+        <div><div class="num" id="seatsToday">—</div><div class="lbl">мест сегодня</div></div>
+        <div><div class="num">160</div><div class="lbl">позиций вина</div></div>
+        <div><div class="num">2018</div><div class="lbl">год открытия</div></div>
+        <div><div class="num">4,9</div><div class="lbl">средний балл</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="dish-card">
+        <span class="tag">🍂 Ноябрь · сезонный сет</span>
+        <h3>Сет «Атлас» к вину</h3>
+        <p>Паштет из утки, печёная свёкла с козьим сыром, тыквенный суп с имбирём, пирог с бычьими хвостами. На двоих.</p>
+        <div class="row"><span class="price">1 900 ₽ <small>на двоих</small></span><button class="btn btn-sm" id="setBtn">Повторить сет</button></div>
+      </div>
+      <div class="plate">🥂</div>
+    </div>
+  </div>
+  <div class="float-dish d1">🦞</div><div class="float-dish d2">🍞</div><div class="float-dish d3">🫒</div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <span class="kicker">Почему Атлас</span>
+    <div class="grid-why">
+      <div class="why"><div class="ic">🔥</div><h4>Открытая печь</h4><p>Хлеб, овощи и рыба — на живом огне. Видно с каждого места в зале.</p></div>
+      <div class="why"><div class="ic">🌿</div><h4>Сезонный продукт</h4><p>Меню переписываем каждые шесть недель. Фермеры — из Тульской и Тверской областей.</p></div>
+      <div class="why"><div class="ic">🍷</div><h4>Винная карта</h4><p>Сто шестьдесят позиций: от российских виноделен до Бургундии. Сомелье за каждым столом.</p></div>
+      <div class="why"><div class="ic">🍨</div><h4>Своё мороженое</h4><p>Пломбир на топлёном молоке и сорбет из облепихи делаем сами, каждое утро.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="popular">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="kicker">Чаще всего заказывают</span>
+        <h2>Три блюда, с которых <em>начинают</em></h2>
+      </div>
+      <div class="sub">Всё можно добавить в доставку прямо отсюда — корзина общая с меню.</div>
+    </div>
+    <div class="pop-grid">
+      <div class="pop"><div class="emoji">🥣</div><h4>Тыквенный суп с имбирём</h4><p>Печёная тыква, кокосовое молоко, семечки и капля трюфельного масла.</p>
+        <div class="row"><span class="price">690 ₽</span><button class="btn btn-sm" data-add='{"id":"pumpkin","name":"Тыквенный суп","price":690}'>В заказ +</button></div></div>
+      <div class="pop"><div class="emoji">🥩</div><h4>Пирог с бычьими хвостами</h4><p>Тесто на закваске, томлёные хвосты 8 часов, корень сельдерея и хрен.</p>
+        <div class="row"><span class="price">1 280 ₽</span><button class="btn btn-sm" data-add='{"id":"pie","name":"Пирог с бычьими хвостами","price":1280}'>В заказ +</button></div></div>
+      <div class="pop"><div class="emoji">🍰</div><h4>Пломбир на топлёном молоке</h4><p>Подаём в жестяной банке, с тёплой вафлей и солью.</p>
+        <div class="row"><span class="price">490 ₽</span><button class="btn btn-sm" data-add='{"id":"ice","name":"Пломбир на топлёном молоке","price":490}'>В заказ +</button></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="reviews">
+  <div class="wrap">
+    <span class="kicker">Говорят гости</span>
+    <div class="rev-grid">
+      <div class="rev"><div class="stars">★★★★★</div><blockquote>Пришли на час — остались на три. Хлеб из печи приносят просто так, и уходить потом невозможно.</blockquote><cite><b>Мария</b> · были в прошлую пятницу</cite></div>
+      <div class="rev"><div class="stars">★★★★★</div><blockquote>Сомелье подобрал вино к десерту так, что мы переписали весь ужин под него. Редкое место.</blockquote><cite><b>Дмитрий</b> · третий раз за месяц</cite></div>
+      <div class="rev"><div class="stars">★★★★☆</div><blockquote>Доставка приехала за сорок минут, суп — горячий, вафля к пломбиру хрустела. Заказали ещё на завтра.</blockquote><cite><b>Аня</b> · с собой, 2 км от нас</cite></div>
+    </div>
+  </div>
+</section>
+
+<section id="menu">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">Меню · действует с 12 ноября</span><h2>Что <em>готовят сегодня</h2></div>
+      <div class="sub">Цены с НДС. Спросите у официанта — подскажем, к чему взять вино.</div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="menu-grid" id="menuGrid"></div>
+    <p class="menu-note">⚠ Аллергены и состав блюд — по запросу у официанта. Позиции меняются по сезону: сегодня утром привезли облепиху.</p>
+  </div>
+</section>
+
+<section id="delivery">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">Доставка</span><h2>Ужин <em>из печи — к двери</em></h2></div>
+      <div class="sub">Доставляем по Басманному району и Таганке: 45 минут в среднем, 0 ₽ от 1 500 ₽.</div>
+    </div>
+    <div class="del-grid">
+      <div class="card">
+        <h3>Оформить заказ <em>— 2 минуты</em></h3>
+        <form id="deliveryForm" novalidate>
+          <div class="field"><label>Ваше имя</label><input id="dName" autocomplete="name" placeholder="Как к вам обращаться"><div class="field-hint" id="dNameHint"></div></div>
+          <div class="field"><label>Телефон</label><input id="dPhone" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__"><div class="field-hint" id="dPhoneHint"></div></div>
+          <div class="field"><label>Адрес доставки</label><input id="dAddr" placeholder="Улица, дом, подъезд, этаж"><div class="field-hint" id="dAddrHint"></div></div>
+          <div class="field"><label>Когда привезти</label>
+            <div class="radio-row">
+              <label class="sel"><input type="radio" name="tmode" value="asap" checked> Как можно скорее</label>
+              <label><input type="radio" name="tmode" value="timed"> Ко времени</label>
+            </div>
+            <input id="dTime" type="time" style="display:none">
+            <div class="field-hint" id="dTimeHint"></div>
+          </div>
+          <div class="field"><label>Комментарий для кухни</label><textarea id="dNote" rows="2" placeholder="Без лука, поздравить с днём рождения…"></textarea></div>
+          <button class="btn btn-accent" type="submit" id="dSubmit">Оформить доставку</button>
+        </form>
+        <div class="delivery-status" id="delStatus">
+          <div class="bar"><div class="fill" id="delFill"></div></div>
+          <div class="steps"><span><b id="s0">✓</b> Готовим</span><span id="s1">Упаковываем</span><span id="s2">В пути</span><span id="s3">У двери</span></div>
+        </div>
+        <div class="del-confirm" id="delConfirm">
+          <div class="big">🛵</div><h4>Заказ принят</h4>
+          <p id="delConfirmText"></p>
+          <div class="track-row"><span class="dot"></span><span id="delLive">Курьер ещё не выехал — следим за кухней</span></div>
+          <button class="btn btn-ghost" style="margin-top:14px" onclick="trackOrder()">Отследить заказ</button>
+        </div>
+      </div>
+      <div class="order-sum card" id="orderBox">
+        <h3>Ваш заказ <em>· 🛒</em></h3>
+        <ul class="cart-list" id="cartList"></ul>
+        <div class="cart-empty" id="cartEmpty">В корзине пусто — добавьте блюда из меню или «Популярного».</div>
+        <div class="cart-total"><span>Итого</span><b id="cartTotal">0 ₽</b></div>
+        <button class="btn btn-accent" id="dFromCart" disabled>Оформить доставку →</button>
+        <p style="font-size:12px;color:var(--dim);margin-top:12px">Сохраняем корзину даже после перезагрузки страницы — заказ не потеряется.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="jobs">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">Команда</span><h2>Кто <em>печёт хлеб</em> и наливает вино</h2></div>
+      <div class="sub">Оформим по ТК с первого дня, питание в смену, обучение у шефа. Приходите без опыта — научим.</div>
+    </div>
+    <div class="jobs-grid" id="jobsGrid"></div>
+    <div class="card">
+      <h3>Откликнуться <em>— это письмо читает человек</em></h3>
+      <p style="margin:0 0 18px;color:var(--muted);font-size:14px">HR-менеджер отвечает в течение рабочего дня. Если вакансия срочная — укажите это в письме, позвоним сегодня.</p>
+      <form id="jobForm" novalidate>
+        <div class="field"><label>Имя</label><input id="jName" autocomplete="name" placeholder="Иван"><div class="field-hint" id="jNameHint"></div></div>
+        <div class="field"><label>Телефон</label><input id="jPhone" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__"><div class="field-hint" id="jPhoneHint"></div></div>
+        <div class="field"><label>Почта</label><input id="jEmail" type="email" autocomplete="email" placeholder="ivan@mail.ru"><div class="field-hint" id="jEmailHint"></div></div>
+        <div class="field"><label>Вакансия</label><select id="jVacancy"></select></div>
+        <div class="field"><label>Пара слов о себе</label><textarea id="jLetter" rows="3" placeholder="Где работали, что любите готовить, когда готовы выйти"></textarea></div>
+        <button class="btn btn-accent" type="submit">Отправить отклик</button>
+      </form>
+      <div class="confirm" id="jobConfirm">
+        <div class="big">📬</div><h4>Отклик получен</h4>
+        <p id="jobConfirmText"></p>
+        <button class="btn btn-accent" onclick="closeModal('modal-jobs')">Готово</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">О ресторане</span><h2>Восемь лет <em>на одном месте</em></h2></div>
+      <div class="sub">Старокирочный переулок — тихий двор в семи минутах от «Бауманской».</div>
+    </div>
+    <div class="story">
+      <div>
+        <p>Атлас открылся в 2018-м как комната на двадцать мест с одной печью и меню на листе бумаги. Идея была простая: готовить то, что выросло в этом сезоне, и не прятать кухню от гостей.</p>
+        <p>Сейчас нас сто десять мест, три зала и терраса во дворе — но правило то же. Хлеб печём сами, мороженое — сами, рыбу — на живом огне, и сомелье стоит у стола, а не за стойкой.</p>
+        <ul>
+          <li><b>2018</b> — первая печь, двадцать стульев, обеды для соседей</li>
+          <li><b>2021</b> — второй зал и винная карта на сто позиций</li>
+          <li><b>2024</b> — терраса во дворе и своя выпечка к завтракам</li>
+          <li><b>2026</b> — третий зал, ужин «Вино и огонь» по средам</li>
+        </ul>
+      </div>
+      <div class="dish-card" style="box-shadow:none">
+        <span class="tag">👩‍🍳 Шеф-повар</span>
+        <h3>Елена Громова</h3>
+        <p>Четырнадцать лет у плиты: начинала в Казани, потом — Копенгаген и Тбилиси. В Атласе с первого дня. Говорит, что главное в кухне — знать, когда отойти от сковороды.</p>
+        <p style="margin-bottom:0">«Я не верю в меню на полгода. Утром звонят фермеры — и день решает, что будет в тарелке вечером.»</p>
+      </div>
+    </div>
+    <div class="interior">
+      <div class="int-cell" style="background:linear-gradient(150deg,#2b2418,#14110d)"><div class="cap">Зал «Печь»<small>открытая кухня · 34 места</small></div></div>
+      <div class="int-cell" style="background:linear-gradient(150deg,#1d2b21,#0f1611)"><div class="cap">Терраса во дворе<small>май — сентябрь · пледы</small></div></div>
+      <div class="int-cell" style="background:linear-gradient(150deg,#241b26,#120e14)"><div class="cap">Зал «Вино»<small>сомелье у стола · 28 мест</small></div></div>
+    </div>
+    <div class="facts">
+      <div class="fact"><div class="num">110</div><div class="lbl">мест в трёх залах</div></div>
+      <div class="fact"><div class="num">2018</div><div class="lbl">год открытия</div></div>
+      <div class="fact"><div class="num">160</div><div class="lbl">позиций винной карты</div></div>
+      <div class="fact"><div class="num">4,9</div><div class="lbl">средний балл по отзывам</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="contacts">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">Контакты</span><h2>Как <em>доехать</em></h2></div>
+      <div class="sub">Двор со стороны Старокирочного, 14 — вход через арку, вывеска с точкой.</div>
+    </div>
+    <div class="contacts">
+      <div class="c-info">
+        <div class="row-ic"><div>📍</div><div><b>Адрес</b>Москва, Старокирочный пер., 14 — 7 минут от «Бауманской», двор, арка</div></div>
+        <div class="row-ic"><div>📞</div><div><b>Телефон</b><a href="tel:+74951203318">+7 (495) 120-33-18</a> — бронируем по звонку до 23:00</div></div>
+        <div class="row-ic"><div>✉️</div><div><b>Почта</b><a href="mailto:hello@atlas.rest">hello@atlas.rest</a> — для прессы и сотрудничества</div></div>
+        <div class="row-ic"><div>⏰</div><div><b>Часы</b>Ежедневно 12:00–23:00, кухня до 22:30, бар до последнего гостя</div></div>
+        <p>В пятницу и субботу столы на вечер разбирают за два-три дня — бронируйте заранее. Для компаний от шести человек попросим депозит: он весь уходит в счёт ужина.</p>
+        <button class="btn btn-ghost" data-modal="modal-map">Показать, как пройти <span style="opacity:.7">→</span></button>
+      </div>
+      <div class="map" role="img" aria-label="Схема прохода от метро Бауманская">
+        <div class="grid"></div>
+        <div class="pin">📍</div>
+        <div class="pin-label">Атлас · вход через арку</div>
+        <div class="route">🚶 <b>7 мин</b> пешком · выход 3 → направо → двор</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="brand">А<b>тл</b>ас <span>· кухня</span></div>
+      <div class="links">
+        <a href="#hero">Главная</a>
+        <a href="#menu">Меню</a>
+        <a href="#delivery">Доставка</a>
+        <a href="#jobs">Работа</a>
+        <a href="#" data-action="tg">Telegram</a>
+        <a href="#" data-action="vk">VK</a>
+      </div>
+      <button class="btn btn-accent" data-modal="modal-book">Стол на вечер</button>
+    </div>
+    <div class="news">
+      <p>Письмо раз в две недели: что привезли фермеры, новое вино по бокалам и закрытые ужины «Вино и огонь». Без спама — отписка в один клик.</p>
+      <div class="field">
+        <input id="newsEmail" type="email" placeholder="you@mail.ru">
+        <button class="btn btn-accent" id="newsBtn">Подписаться</button>
+      </div>
+    </div>
+    <div class="foot-note">© 2018–2026 Атлас · выдуманный ресторан для примера · все заявки и доставка работают визуально, внутри этой страницы</div>
+  </div>
+</footer>
+
+<button class="up-btn" id="upBtn" aria-label="Наверх">↑</button>
+
+<div id="toasts"></div>
+
+<div class="modal-overlay" id="overlay">
+  <div class="modal" id="modal-book" role="dialog" aria-modal="true">
+    <button class="modal-close" onclick="closeModal('modal-book')">×</button>
+    <h3>Забронировать стол <em>— 30 секунд</em></h3>
+    <form id="bookForm" novalidate>
+      <div class="field"><label>Имя</label><input id="bName" autocomplete="name" placeholder="Мария"><div class="field-hint" id="bNameHint"></div></div>
+      <div class="field"><label>Телефон</label><input id="bPhone" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__"><div class="field-hint" id="bPhoneHint"></div></div>
+      <div class="field"><label>Дата</label><input id="bDate" type="date"><div class="field-hint" id="bDateHint"></div></div>
+      <div class="field"><label>Время</label>
+        <div class="time-pills" id="timePills"></div>
+        <div class="field-hint" id="bTimeHint"></div>
+      </div>
+      <div class="field"><label>Гости</label><select id="bGuests"></select></div>
+      <div class="form-actions"><button class="btn btn-ghost" type="button" onclick="closeModal('modal-book')">Отмена</button><button class="btn btn-accent" type="submit">Забронировать</button></div>
+    </form>
+    <div class="confirm" id="bookConfirm">
+      <div class="big">🍷</div><h4>Бронь подтверждена</h4>
+      <p>Мы ждём вас — за час напомним сообщением. Опоздание больше 20 минут снимает бронь, позвоните — придержим.</p>
+      <div class="meta" id="bookMeta"></div>
+      <button class="btn btn-accent" onclick="closeModal('modal-book')">Готово</button>
+      <button class="btn btn-ghost" style="margin-top:8px" onclick="addToCalendar()">Добавить в календарь</button>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-map" role="dialog" aria-modal="true">
+    <button class="modal-close" onclick="closeModal('modal-map')">×</button>
+    <h3>Как пройти <em>— семь минут от метро</em></h3>
+    <p><b>Выход 3</b> из «Бауманской» → направо вдоль Бауманской улицы → через 200 м свернуть во двор Старокирочного переулка. Вывеска с точкой у арки, звонок «Атлас».</p>
+    <p style="margin-bottom:0">В дождь встречаем у арки с зонтом — позвоните за пять минут, <a href="tel:+74951203318">+7 (495) 120-33-18</a>.</p>
+    <button class="btn btn-accent" style="margin-top:16px" onclick="closeModal('modal-map')">Понятно, спасибо</button>
+  </div>
+
+  <div class="modal" id="modal-jobs" role="dialog" aria-modal="true">
+    <button class="modal-close" onclick="closeModal('modal-jobs')">×</button>
+    <h3>Отклик <em>получен</em></h3>
+    <div class="confirm" id="jobModalConfirm" style="display:block">
+      <div class="big">📬</div><h4>Письмо у HR-менеджера</h4>
+      <p id="jobModalText"></p>
+      <button class="btn btn-accent" onclick="closeModal('modal-jobs')">Готово</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- утилиты ---------- */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const q = (s, r) => document.querySelector(s)?.closest(r);
+
+let toastT = 0;
+function showToast(msg, type = "ok") {
+  const wrap = $("#toasts");
+  const el = document.createElement("div");
+  el.className = "toast " + type;
+  el.innerHTML = msg + '<span class="tx" onclick="this.parentElement.remove()">×</span>';
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3400);
+  clearTimeout(toastT);
+  toastT = setTimeout(() => (wrap.innerHTML = ""), 4200);
+}
+function scrollToId(id) { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+
+/* ---------- модалки ---------- */
+function openModal(id) {
+  const ov = $("#overlay"); const m = $("#" + id); if (!m) return;
+  ov.classList.add("on"); m.style.display = "block";
+  document.body.style.overflow = "hidden";
+}
+function closeModal(id) {
+  const ov = $("#overlay"); const m = $("#" + id); if (!m) return;
+  ov.classList.remove("on"); m.style.display = "none";
+  document.body.style.overflow = "";
+}
+$("#overlay").addEventListener("click", (e) => { if (e.target === $("#overlay")) $$(".modal").forEach((m) => m.style.display = "none"); if (e.target === $("#overlay")) $("#overlay").classList.remove("on"); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { $("#overlay").classList.remove("on"); $$(".modal").forEach((m) => (m.style.display = "none")); } });
+$$("[data-modal]").forEach((b) => b.addEventListener("click", () => openModal(b.dataset.modal)));
+
+/* ---------- корзина ---------- */
+const MENU = {
+  zak: [["Паштет из утки с вишней", "Тост на закваске, маринованная вишня", 790],
+        ["Печёная свёкла с козьим сыром", "Орехи, мёд, руккола", 640],
+        ["Гребешки с топлёным маслом", "Два гребешка, лимон, укроп", 980],
+        ["Хлеб из печи с солью", "Подаём просто так, пока думаете", 0]],
+  sup: [["Тыквенный суп с имбирём", "Кокосовое молоко, семечки, трюфель", 690],
+        ["Борщ с говядиной", "Сметана, чесночная пампушка", 590],
+        ["Уха из трёх рыб", "Судак, окунь, лосось — прозрачный бульон", 740]],
+  hot: [["Пирог с бычьими хвостами", "Тесто на закваске, томлёные хвосты 8 часов", 1280],
+        ["Утиная ножка конфи", "Груша, корень сельдерея, соус из портвейна", 1450],
+        ["Судак на живом огне", "Печёный картофель, шпинат, лимон", 1190],
+        ["Перловка с белыми грибами", "Постное меню, сезон — октябрь", 890]],
+  des: [["Пломбир на топлёном молоке", "Жестяная банка, тёплая вафля, соль", 490],
+        ["Медовик с облепихой", "Облепиху привезли сегодня утром", 620],
+        ["Шоколадный ганаш", "Соль, масло, крошка печенья", 560]],
+  drk: [["Кофе из зёрен собственной обжарки", "Эспрессо / фильтр", 390],
+        ["Облепиховый чай", "Мёд, имбирь, бадьян — на двоих", 560],
+        ["Вино по бокалам", "Три позиции: спросите сомелье", 790]]
+};
+const CATS = [["zak", "Закуски"], ["sup", "Супы"], ["hot", "Горячее"], ["des", "Десерты"], ["drk", "Напитки"]];
+
+let cart = [];
+try { const saved = localStorage.getItem("atlas_cart"); if (saved) cart = JSON.parse(saved); } catch (e) {}
+
+function saveCart() { try { localStorage.setItem("atlas_cart", JSON.stringify(cart)); } catch (e) {} }
+
+function fmt(n) { return n.toLocaleString("ru-RU") + " ₽"; }
+
+function renderCart() {
+  const list = $("#cartList"), empty = $("#cartEmpty"), total = $("#cartTotal"), count = $("#cartCount"), dBtn = $("#dFromCart");
+  list.innerHTML = "";
+  let sum = 0, qty = 0;
+  cart.forEach((it) => {
+    sum += it.price * it.qty; qty += it.qty;
+    const li = document.createElement("li");
+    li.innerHTML = "<span>" + it.name + (it.qty > 1 ? " ×" + it.qty : "") + "</span><span>" + fmt(it.price * it.qty) + '</span><button class="x" aria-label="Убрать">×</button>';
+    li.querySelector(".x").addEventListener("click", () => { it.qty--; if (it.qty <= 0) cart.splice(cart.indexOf(it), 1); saveCart(); renderCart(); });
+    list.appendChild(li);
+  });
+  empty.style.display = cart.length ? "none" : "block";
+  list.style.display = cart.length ? "block" : "none";
+  total.textContent = fmt(sum);
+  count.textContent = qty;
+  dBtn.disabled = !cart.length;
+}
+
+function addItem(id, name, price) {
+  const hit = cart.find((x) => x.id === id);
+  if (hit) hit.qty++; else cart.push({ id, name, price, qty: 1 });
+  saveCart(); renderCart();
+  showToast(name + " — в корзине · " + fmt(price), "ok");
+}
+
+$$("[data-add]").forEach((b) => b.addEventListener("click", () => {
+  const d = JSON.parse(b.dataset.add); addItem(d.id, d.name, d.price);
+}));
+$("#setBtn").addEventListener("click", () => {
+  addItem("pumpkin", "Тыквенный суп с имбирём", 690);
+  addItem("pie", "Пирог с бычьими хвостами", 1280);
+  showToast("Сет «Атлас» на двоих — в корзине, 1 900 ₽", "ok");
+});
+$("#cartBtn").addEventListener("click", () => {
+  if (!cart.length) { showToast("Корзина пуста — загляните в меню", "err"); return; }
+  scrollToId("delivery");
+});
+$("#dFromCart").addEventListener("click", () => scrollToId("delivery"));
+
+/* ---------- меню: табы ---------- */
+const tabs = $("#tabs"), grid = $("#menuGrid");
+CATS.forEach(([key, name], i) => {
+  const b = document.createElement("button");
+  b.className = "tab" + (i === 0 ? " active" : "");
+  b.textContent = name; b.dataset.cat = key;
+  b.addEventListener("click", () => {
+    $$(".tab").forEach((t) => t.classList.toggle("active", t === b));
+    $$(".menu-item").forEach((el) => el.classList.toggle("hide", el.dataset.cat !== key));
+  });
+  tabs.appendChild(b);
+});
+Object.entries(MENU).forEach(([cat, items]) => {
+  items.forEach(([name, desc, price], idx) => {
+    const el = document.createElement("div");
+    el.className = "menu-item" + (cat !== "zak" ? " hide" : "");
+    el.dataset.cat = cat;
+    el.innerHTML = "<div class='mi-name'>" + name + "<span>" + desc + "</span></div><div style='display:flex;align-items:center'><span class='mi-price'>" + fmt(price) + "</span><button class='add' aria-label='Добавить'>+</button></div>";
+    el.querySelector(".add").addEventListener("click", () => addItem(cat + idx, name, price));
+    grid.appendChild(el);
+  });
+});
+
+/* ---------- доставка ---------- */
+const M = { asap: "Как можно скорее", timed: "Ко времени" };
+let delStep = 0;
+const dForm = $("#deliveryForm"), dName = $("#dName"), dPhone = $("#dPhone"), dAddr = $("#dAddr"), dTime = $("#dTime"), dNote = $("#dNote");
+$$("input[name='tmode']").forEach((r) => r.addEventListener("change", () => {
+  dTime.style.display = r.value === "timed" ? "block" : "none";
+  dTime.closest(".field").querySelector("label").textContent = r.value === "timed" ? "Время (минимум +45 минут)" : "Когда привезти";
+}));
+
+function phoneOk(v) { return v.replace(/\D/g, "").length >= 10; }
+function nameOk(v) { return /[А-Яа-яA-Za-z]{2}/.test(v); }
+function emailOk(v) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v); }
+
+function fieldErr(id, msg) {
+  const f = $("#" + id).closest(".field");
+  f.classList.toggle("error", !!msg);
+  $("#" + id + "Hint").textContent = msg || "";
+  $("#" + id + "Hint").classList.toggle("err", !!msg);
+}
+function resetForm(form, confirmSel, inputs) {
+  form.reset(); inputs.forEach((i) => fieldErr(i, ""));
+  form.style.display = "block"; $(confirmSel).style.display = "none";
+  document.querySelector("#" + form.id + " .form-actions, #" + form.id + " .btn") && document.querySelectorAll("#" + form.id + " .form-actions, #" + form.id + " .btn")[0].closest("form");
+}
+
+dForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const errs = [];
+  errs.push(["dName", nameOk(dName.value.trim()) ? "" : "Нужно хотя бы два буквенных символа"]);
+  errs.push(["dPhone", phoneOk(dPhone.value) ? "" : "Телефон: минимум 10 цифр"]);
+  errs.push(["dAddr", dAddr.value.trim().length >= 5 ? "" : "Адрес: улица и дом, хотя бы 5 знаков"]);
+  const timed = $$("input[name='tmode']:checked")[0].value === "timed";
+  let timeMsg = "";
+  if (timed) {
+    const [h, m] = (dTime.value || "00:00").split(":").map(Number);
+    const now = new Date(), want = new Date(now); want.setHours(h, m, 0, 0);
+    const min = new Date(now.getTime() + 45 * 60000);
+    if (!dTime.value) timeMsg = "Выберите время";
+    else if (want < min) timeMsg = "Минимальное время доставки — 45 минут. Подставили ближайшее";
+  }
+  errs.push(["dTime", timeMsg]);
+  errs.forEach(([id, msg]) => fieldErr(id, msg));
+  if (errs.some(([, m]) => m) || !cart.length) {
+    if (!cart.length) showToast("Добавьте хотя бы одно блюдо в корзину", "err");
+    return;
+  }
+  const num = "№" + (Date.now() % 10000).toString().padStart(4, "0");
+  const eta = timed ? dTime.value : "как можно скорее";
+  dForm.style.display = "none"; $("#delStatus").style.display = "block"; $("#delConfirm").style.display = "none";
+  delStep = 0; $("#delFill").style.width = "0%";
+  $$("#delStatus .steps span").forEach((s, i) => s.classList.toggle("b", false));
+  const tick = setInterval(() => {
+    delStep++;
+    $("#delFill").style.width = (delStep * 33) + "%";
+    $$("#delStatus .steps span").forEach((s, i) => { if (i <= delStep - 1) s.innerHTML = "<b>✓</b> " + ["Готовим", "Упаковываем", "В пути", "У двери"][i]; });
+    if (delStep >= 4) {
+      clearInterval(tick);
+      $("#delStatus").style.display = "none";
+      $("#delConfirm").style.display = "block";
+      $("#delConfirmText").textContent = "Заказ " + num + " — " + eta + ", " + cart.length + " позиции, " + $("#cartTotal").textContent + ". Курьер уже знает адрес: " + dAddr.value.trim().slice(0, 40) + ".";
+      $("#delLive").textContent = "Курьер выехал — 400 м от вас, приедет через ~7 минут";
+      cart = []; saveCart(); renderCart();
+    }
+  }, 2200);
+});
+function trackOrder() {
+  showToast("Геолокация курьера: 400 м от вас · приедет через ~7 минут · " + fmt(0), "ok");
+  $("#delLive").textContent = "Курьер повернул во двор — 200 м, через минуту будет у двери";
+}
+
+/* ---------- бронь ---------- */
+$("#bDate").valueAsDate = new Date();
+$("#bDate").min = new Date().toISOString().slice(0, 10);
+const TIMES = ["18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30", "22:00", "22:30"];
+const bTime = $("#bTime"), bDate = $("#bDate");
+let selTime = null;
+TIMES.forEach((t) => {
+  const b = document.createElement("button");
+  b.className = "time-pill"; b.textContent = t; b.dataset.t = t;
+  b.addEventListener("click", () => {
+    $$(".time-pill").forEach((x) => x.classList.remove("sel"));
+    b.classList.add("sel"); selTime = t; fieldErr("bTime", "");
+  });
+  $("#timePills").appendChild(b);
+});
+for (let g = 1; g <= 8; g++) { const o = document.createElement("option"); o.value = g; o.textContent = g + " " + (g === 1 ? "гость" : g < 5 ? "гостя" : "гостей"); $("#bGuests").appendChild(o); }
+$("#bGuests").value = "2";
+
+$("#bookForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const errs = [];
+  errs.push(["bName", nameOk($("#bName").value.trim()) ? "" : "Имя — хотя бы два буквенных символа"]);
+  errs.push(["bPhone", phoneOk($("#bPhone").value) ? "" : "Телефон: минимум 10 цифр"]);
+  errs.push(["bDate", $("#bDate").value ? "" : "Выберите дату"]);
+  errs.push(["bTime", selTime ? "" : "Выберите время"]);
+  errs.forEach(([id, m]) => fieldErr(id, m));
+  if (errs.some(([, m]) => m)) return;
+  const table = 3 + Math.floor(Math.random() * 20);
+  $("#bookForm").style.display = "none";
+  $("#bookConfirm").style.display = "block";
+  $("#bookMeta").innerHTML = "<b>Стол " + table + "</b> · " + $("#bDate").value + ", " + selTime + " · " + $("#bGuests").value + " гостей<br>Напомним за час сообщением на " + $("#bPhone").value.trim().slice(0, 16) + " · опоздание до 20 минут — придержим, позвоните";
+});
+function addToCalendar() {
+  showToast("Файл .ics ушёл на почту из брони — стол уже в вашем календаре", "ok");
+}
+$$("[data-modal='modal-book']").forEach((b) => b.addEventListener("click", () => {
+  setTimeout(() => { $("#bookForm").style.display = "block"; $("#bookConfirm").style.display = "none"; }, 300);
+}));
+
+/* ---------- вакансии и отклик ---------- */
+const JOBS = [
+  ["Повар горячего цеха", "70 000–90 000 ₽", ["Жарка, печь, соусы — смена 2/2", "Питание в смену", "Учим на месте, опыт не обязателен"], "Готовим на открытой печи — весь день на ногах, зато хлеб в конце смены ваш."],
+  ["Официант", "от 60 000 ₽ + чаевые", ["Зал «Печь» и «Вино»", "Смена 2/2, питание", "Обучение винной карте"], "Стоять у стола, а не за стойкой: рассказать блюдо, позвать сомелье."],
+  ["Бармен", "65 000 ₽", ["Кофе собственной обжарки, чай, настойки", "Смена 3/3", "Своя выпечка к кофе"], "Утренняя смена печёт круассаны — это часть работы, не наказание."],
+  ["Администратор зала", "80 000 ₽", ["Брони, вечерняя смена, депозитные ужины", "Питание + проезд", "Рост до управляющего"], "Вечер пятницы держите вы. Мы — за спиной, не над душой."],
+  ["Курьер на вечерние смены", "от 55 000 ₽", ["17:00–22:00, 5/2", "Оплата за смену + за заказ", "Район: Басманный + Таганка"], "Суп должен приехать горячим — термосумку выдаём, велосипед не обязателен."],
+  ["Помощник кондитера", "50 000 ₽", ["Утренние смены 7:00–15:00", "Питание, медкнижка за наш счёт", "Без опыта — научим"], "Пломбир, вафли и медовик с утра. Дегустация — тоже работа."]
+];
+const jobsGrid = $("#jobsGrid"), vacSel = $("#jVacancy");
+JOBS.forEach(([name, pay, tags, desc], i) => {
+  const el = document.createElement("div");
+  el.className = "job";
+  const opt = document.createElement("option"); opt.value = name; opt.textContent = name; vacSel.appendChild(opt);
+  el.innerHTML = "<div class='top'><h4>" + name + "</h4><span class='pay'>" + pay + "</span></div><p>" + desc + "</p><div class='tags'>" + tags.map((t) => "<span class='tag-sm'>" + t + "</span>").join("") + "</div><button class='btn btn-accent' data-apply='" + name + "'>Откликнуться</button>";
+  el.querySelector("[data-apply]").addEventListener("click", () => {
+    vacSel.value = name;
+    showToast("Вакансия выбрана — заполните поля внизу, письмо уйдёт сразу", "ok");
+    document.getElementById("jobForm").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  jobsGrid.appendChild(el);
+});
+vacSel.innerHTML = "<option value='' disabled selected>Выберите вакансию</option>" + vacSel.innerHTML;
+
+$("#jobForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const errs = [];
+  errs.push(["jName", nameOk($("#jName").value.trim()) ? "" : "Имя — хотя бы два буквенных символа"]);
+  errs.push(["jPhone", phoneOk($("#jPhone").value) ? "" : "Телефон: минимум 10 цифр"]);
+  errs.push(["jEmail", emailOk($("#jEmail").value.trim()) ? "" : "Почта вида name@domain.ru"]);
+  errs.push(["jVacancy", $("#jVacancy").value ? "" : "Выберите вакансию"]);
+  errs.forEach(([id, m]) => fieldErr(id, m));
+  if (errs.some(([, m]) => m)) return;
+  const v = $("#jVacancy").value;
+  $("#jobForm").style.display = "none";
+  $("#jobConfirm").style.display = "block";
+  $("#jobConfirmText").textContent = "Отклик на «" + v + "» сохранён и уже открыт у HR-менеджера. Ответим в течение рабочего дня на " + $("#jEmail").value.trim() + " — если вакансия срочная, позвоним сегодня.";
+  $("#jobModalText") && ($("#jobModalText").textContent = "Отклик на «" + v + "» у HR-менеджера — ответ в течение рабочего дня.");
+  setTimeout(() => { try { localStorage.setItem("atlas_applied", $("#jName").value.trim()); } catch (e) {} }, 0);
+});
+$$("[data-apply]").forEach(() => {});
+
+/* ---------- соцсети, подписка, мелкие кнопки ---------- */
+$$("[data-action]").forEach((a) => a.addEventListener("click", (e) => {
+  e.preventDefault();
+  const t = a.dataset.action === "tg" ? "Telegram: отвечаем в течение часа в рабочее время, t.me/atlas_kuhnya"
+         : a.dataset.action === "vk" ? "VK: фото залов и сеты «Вино и огонь» — vk.com/atlas_kuhnya"
+         : "Сохраним — вернёмся к этому в пару кликов";
+  showToast(t, "ok");
+}));
+$("#newsBtn").addEventListener("click", () => {
+  const v = $("#newsEmail").value.trim();
+  if (!emailOk(v)) { showToast("Почта вида name@domain.ru — и письмо уйдёт", "err"); return; }
+  showToast("Подписка оформлена. Письмо с подтверждением ушло на " + v + " — проверьте «Спам»", "ok");
+  $("#newsEmail").value = "";
+});
+$("#newsEmail").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#newsBtn").click(); });
+
+/* ---------- живое: места сегодня, кнопка наверх, бургер ---------- */
+$("#seatsToday").textContent = (40 + Math.floor(Math.random() * 55)) + " из 110";
+window.addEventListener("scroll", () => {
+  $("#upBtn").classList.toggle("show", window.scrollY > 600);
+  document.querySelector("header").style.boxShadow = window.scrollY > 40 ? "0 10px 30px rgba(0,0,0,.5)" : "";
+}, { passive: true });
+$("#upBtn").addEventListener("click", () => scrollToId("hero"));
+$("#burger").addEventListener("click", () => $("#nav").classList.toggle("open"));
+$("#nav").addEventListener("click", (e) => { if (e.target.tagName === "A") $("#nav").classList.remove("open"); });
+
+/* ---------- мелочи «живого» сайта ---------- */
+const now = new Date();
+$("#bTime").placeholder = "например, 19:30";
+showToast("Открыто до 23:00 · сегодня кухня до 22:30", "ok");
+</script>
+</body>
+</html>

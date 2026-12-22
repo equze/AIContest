@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Соль и Пепел — ресторан на живом огне</title>
+<meta name="claude:search" content="Сайт вымышленного ресторана «Соль и Пепел» в Москве: блюда на живом огне, меню с корзиной, доставка, бронирование столов, вакансии и информация о ресторане.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --char:#16120e; --char-2:#211b15; --ember:#e0572b; --ember-2:#f08a4b;
+  --bone:#f3ebdd; --sand:#cdb898; --moss:#2c3828; --line:rgba(243,235,221,.14);
+  --serif:"Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --sans:"Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--char);color:var(--bone);font-family:var(--sans);font-size:16px;line-height:1.6;min-height:100vh;padding-top:env(safe-area-inset-top,0px)}
+img,svg{max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ember-2);outline-offset:3px;border-radius:4px}
+::selection{background:var(--ember);color:var(--char)}
+
+/* Header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px clamp(20px,5vw,64px);background:rgba(22,18,14,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:.01em;white-space:nowrap}
+.logo span{color:var(--ember)}
+.nav{display:flex;gap:clamp(12px,2.4vw,30px);flex-wrap:wrap;justify-content:center}
+.nav a{font-size:15px;color:var(--sand);position:relative;padding:4px 0;transition:color .25s}
+.nav a::after{content:"";position:absolute;left:0;bottom:-2px;height:1px;width:0;background:var(--ember);transition:width .35s ease}
+.nav a:hover,.nav a.active{color:var(--bone)}
+.nav a.active::after,.nav a:hover::after{width:100%}
+.cart-btn{background:none;border:1px solid var(--line);border-radius:999px;padding:9px 18px;cursor:pointer;display:flex;gap:10px;align-items:center;font-size:15px;transition:border-color .25s,background .25s;white-space:nowrap}
+.cart-btn:hover{border-color:var(--ember);background:rgba(224,87,43,.08)}
+.badge{background:var(--ember);color:var(--char);min-width:22px;height:22px;border-radius:999px;display:inline-grid;place-items:center;font-size:13px;font-weight:700;padding:0 6px}
+
+/* Pages */
+.page{display:none;animation:rise .7s cubic-bezier(.2,.7,.2,1)}
+.page.active{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+section{padding:clamp(70px,10vw,130px) clamp(20px,6vw,96px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.05;letter-spacing:-.01em}
+h1{font-size:clamp(52px,9vw,128px)}
+h2{font-size:clamp(38px,5.4vw,68px);margin-bottom:24px}
+h3{font-size:28px;font-weight:600}
+p.lead{font-size:clamp(18px,1.7vw,21px);color:var(--sand);max-width:620px}
+.muted{color:var(--sand);opacity:.85}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--ember);color:#fff;border:none;border-radius:999px;padding:15px 30px;font-size:15px;font-weight:600;cursor:pointer;transition:background .25s,transform .2s,box-shadow .3s;box-shadow:0 10px 30px -12px rgba(224,87,43,.7)}
+.btn:hover{background:var(--ember-2);transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.ghost{background:transparent;border:1px solid var(--bone);box-shadow:none}
+.btn.ghost:hover{background:var(--bone);color:var(--char)}
+.btn.small{padding:9px 18px;font-size:14px;box-shadow:none}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+
+/* Hero */
+.hero{min-height:calc(100vh - 80px);min-height:calc(100svh - 80px);display:flex;align-items:flex-end;position:relative;overflow:hidden;padding-bottom:clamp(60px,9vw,110px)}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto auto;width:min(900px,120vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(224,87,43,.42) 0%,rgba(224,87,43,.12) 35%,transparent 65%);filter:blur(10px);animation:glow 9s ease-in-out infinite alternate}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,var(--char) 100%);pointer-events:none}
+@keyframes glow{from{transform:translate(0,0) scale(1)}to{transform:translate(-40px,30px) scale(1.08)}}
+.hero-inner{position:relative;z-index:1;max-width:1180px;margin:0 auto;width:100%}
+.hero h1{max-width:12ch}
+.hero h1 em{font-style:italic;color:var(--ember-2)}
+.hero .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:40px}
+.hero .meta{margin-top:56px;display:flex;gap:40px;flex-wrap:wrap;color:var(--sand);font-size:15px}
+.hero .meta b{display:block;font-family:var(--serif);font-size:34px;font-weight:500;color:var(--bone);line-height:1.1}
+
+/* Home sections */
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(40px,7vw,100px);align-items:center}
+.quote{font-family:var(--serif);font-style:italic;font-size:clamp(28px,3.6vw,44px);line-height:1.25;color:var(--bone)}
+.quote-by{margin-top:18px;color:var(--sand);font-size:15px}
+.stack{display:grid;gap:18px}
+.signature{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,3vw,36px);margin-top:50px}
+.dish{border-top:1px solid var(--line);padding-top:24px}
+.dish h3{margin-bottom:10px}
+.dish p{color:var(--sand);font-size:15px}
+.dish .price{margin-top:16px;font-family:var(--serif);font-size:24px;color:var(--ember-2)}
+.band{background:var(--char-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:50px}
+.review{padding:30px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.02);transition:transform .35s,border-color .35s}
+.review:hover{transform:translateY(-4px);border-color:rgba(224,87,43,.5)}
+.review p{font-family:var(--serif);font-size:21px;line-height:1.4;font-style:italic}
+.review small{display:block;margin-top:18px;color:var(--sand);font-size:14px}
+.stars{color:var(--ember-2);letter-spacing:3px;margin-bottom:14px}
+.cta-strip{text-align:center}
+.cta-strip p{margin:0 auto 34px}
+
+/* Menu */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:36px 0 44px}
+.chip{background:none;border:1px solid var(--line);border-radius:999px;padding:9px 20px;cursor:pointer;color:var(--sand);transition:all .25s;font-size:15px}
+.chip:hover{color:var(--bone);border-color:var(--sand)}
+.chip.on{background:var(--bone);color:var(--char);border-color:var(--bone)}
+.menu-cat{margin-bottom:56px}
+.menu-cat h3{margin-bottom:6px;font-size:clamp(30px,3.4vw,40px)}
+.menu-cat > p{color:var(--sand);font-size:15px;margin-bottom:22px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.item{display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:24px;border-radius:18px;background:var(--char-2);border:1px solid var(--line);transition:border-color .3s,transform .3s}
+.item:hover{border-color:rgba(224,87,43,.45);transform:translateY(-3px)}
+.item h4{font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.15}
+.item p{color:var(--sand);font-size:14px;margin-top:8px}
+.item .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.item .price{font-family:var(--serif);font-size:22px;color:var(--ember-2);white-space:nowrap}
+.item .btn{padding:9px 16px;font-size:14px;box-shadow:none}
+.item .btn.added{background:var(--moss);color:var(--bone)}
+.empty{color:var(--sand);padding:40px 0}
+
+/* Delivery */
+.cart-box{background:var(--char-2);border:1px solid var(--line);border-radius:22px;padding:30px}
+.cart-line{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.cart-line:last-child{border-bottom:none}
+.cart-line .name{font-family:var(--serif);font-size:20px;line-height:1.2}
+.cart-line .sub{color:var(--sand);font-size:14px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:none;cursor:pointer;font-size:18px;line-height:1;transition:border-color .2s,background .2s}
+.qty button:hover{border-color:var(--ember);background:rgba(224,87,43,.12)}
+.qty span{min-width:22px;text-align:center}
+.totals{margin-top:22px;display:grid;gap:8px;font-size:15px;color:var(--sand)}
+.totals .grand{color:var(--bone);font-family:var(--serif);font-size:28px;margin-top:8px}
+.form{display:grid;gap:16px}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:grid;gap:7px;font-size:14px;color:var(--sand)}
+input,select,textarea{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:13px 16px;width:100%;transition:border-color .25s,background .25s}
+select option{background:var(--char-2)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ember);background:rgba(224,87,43,.06)}
+textarea{min-height:110px;resize:vertical}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--sand)}
+.check input{width:auto;margin-top:4px;accent-color:var(--ember)}
+.panel{background:var(--char-2);border:1px solid var(--line);border-radius:22px;padding:clamp(26px,4vw,44px)}
+.success{display:none;text-align:center;padding:50px 20px}
+.success.show{display:block;animation:rise .6s ease}
+.success .big{font-family:var(--serif);font-size:clamp(40px,6vw,64px);color:var(--ember-2);line-height:1}
+.success p{color:var(--sand);margin-top:16px;max-width:460px;margin-left:auto;margin-right:auto}
+.code{display:inline-block;margin-top:22px;padding:10px 22px;border:1px dashed var(--ember-2);border-radius:12px;font-family:var(--serif);font-size:24px;letter-spacing:.08em}
+
+/* Jobs */
+.jobs{display:grid;gap:0;margin-top:40px;border-top:1px solid var(--line)}
+.job{display:grid;grid-template-columns:1.4fr 1fr auto;gap:20px;align-items:center;padding:28px 0;border-bottom:1px solid var(--line);transition:padding .35s}
+.job:hover{padding-left:14px}
+.job h3{font-size:30px}
+.job p{color:var(--sand);font-size:14px;margin-top:6px}
+.job .pay{font-family:var(--serif);font-size:22px}
+.job .pay small{display:block;font-family:var(--sans);font-size:13px;color:var(--sand)}
+.perks{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:60px}
+.perk{padding-top:20px;border-top:1px solid var(--line)}
+.perk h3{font-size:24px;margin-bottom:8px}
+.perk p{color:var(--sand);font-size:15px}
+
+/* About */
+.story{columns:2;column-gap:56px;color:var(--sand);font-size:17px}
+.story p{margin-bottom:18px;break-inside:avoid}
+.hours{display:grid;gap:0}
+.hours div{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);font-size:16px}
+.hours div span:last-child{color:var(--bone)}
+.map{position:relative;height:320px;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#2a2219,#1a150f);border:1px solid var(--line);margin-top:24px}
+.map::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;opacity:.6}
+.pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);text-align:center}
+.pin i{display:block;width:26px;height:26px;margin:0 auto;border-radius:50% 50% 50% 0;background:var(--ember);transform:rotate(-45deg);box-shadow:0 0 0 10px rgba(224,87,43,.2),0 0 40px rgba(224,87,43,.6)}
+.pin span{display:inline-block;margin-top:14px;background:var(--char);padding:6px 14px;border-radius:999px;font-size:14px;border:1px solid var(--line);white-space:nowrap}
+.values{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:50px}
+.value{padding:30px;border-radius:20px;background:var(--char-2);border:1px solid var(--line)}
+.value h3{font-size:26px;margin-bottom:10px}
+.value p{color:var(--sand);font-size:15px}
+
+/* Booking */
+.booking-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(30px,6vw,90px);align-items:start}
+.booking-grid .info p{color:var(--sand);margin-bottom:18px}
+.contacts{margin-top:30px;display:grid;gap:14px;font-size:17px}
+.contacts a{color:var(--ember-2)}
+
+/* Footer */
+footer{border-top:1px solid var(--line);padding:50px clamp(20px,6vw,96px);display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;color:var(--sand);font-size:14px;background:#120e0b}
+footer .logo{font-size:22px;color:var(--bone)}
+footer nav{display:flex;gap:22px;flex-wrap:wrap}
+footer a:hover{color:var(--bone)}
+
+/* Toast and cart drawer */
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,140%);background:var(--bone);color:var(--char);padding:14px 24px;border-radius:14px;font-weight:600;box-shadow:0 20px 50px -15px rgba(0,0,0,.6);transition:transform .45s cubic-bezier(.2,.8,.2,1);z-index:100;max-width:calc(100vw - 40px);text-align:center}
+#toast.show{transform:translate(-50%,0)}
+
+@media (max-width:920px){
+  .split,.booking-grid{grid-template-columns:1fr}
+  .signature,.reviews,.perks,.values{grid-template-columns:1fr}
+  .story{columns:1}
+  .job{grid-template-columns:1fr;gap:12px}
+  .top{flex-wrap:wrap;justify-content:center}
+  .logo{width:100%;text-align:center}
+}
+@media (max-width:560px){
+  .form .two{grid-template-columns:1fr}
+  .hero .meta{gap:26px}
+  .items{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="logo" href="#home">Соль <span>и</span> Пепел</a>
+  <nav class="nav" aria-label="Основная навигация">
+    <a href="#home" data-link="home">Главная</a>
+    <a href="#menu" data-link="menu">Меню</a>
+    <a href="#delivery" data-link="delivery">Доставка</a>
+    <a href="#booking" data-link="booking">Бронь</a>
+    <a href="#jobs" data-link="jobs">Вакансии</a>
+    <a href="#about" data-link="about">О нас</a>
+  </nav>
+  <a class="cart-btn" href="#delivery" aria-label="Корзина">Корзина <span class="badge" id="cartCount">0</span></a>
+</header>
+
+<main>
+
+<!-- HOME -->
+<div class="page" id="page-home">
+  <div class="hero">
+    <div class="hero-inner">
+      <h1>Огонь, соль<br>и <em>терпение</em></h1>
+      <div class="actions">
+        <a class="btn" href="#menu">Смотреть меню</a>
+        <a class="btn ghost" href="#booking">Забронировать стол</a>
+      </div>
+      <div class="meta">
+        <div><b>2014</b>год открытия</div>
+        <div><b>Угольная</b>печь и мангал</div>
+        <div><b>12</b>блюд из своей фермы</div>
+      </div>
+    </div>
+  </div>
+
+  <section class="band">
+    <div class="wrap split">
+      <div>
+        <h2>Мы не спешим. Угли сами решают, когда пора.</h2>
+        <p class="lead">Всё начинается с дров из яблоневого сада под Тулой и с мяса от фермеров, которых мы знаем по именам. Дальше работают огонь, соль и время.</p>
+      </div>
+      <div>
+        <p class="quote">«Лучший ужин — тот, после которого не хочется спешить домой.»</p>
+        <p class="quote-by">Матильда Соколова, шеф-повар</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Фирменные блюда</h2>
+      <p class="lead">То, что мы готовим каждый день и что чаще всего возвращает гостей.</p>
+      <div class="signature">
+        <div class="dish"><h3>Рибай на углях</h3><p>300 г говядины, выдержанной 40 дней. Подаётся с маслом из чёрного чеснока.</p><div class="price">2 490 ₽</div></div>
+        <div class="dish"><h3>Курица на вертеле</h3><p>Фермерская птица, маринованная в травах и лимоне, томится над яблоневыми дровами.</p><div class="price">1 190 ₽</div></div>
+        <div class="dish"><h3>Чизкейк с углём</h3><p>Нежный, с хрустящей крошкой из печёного печенья и ягодным соусом.</p><div class="price">480 ₽</div></div>
+      </div>
+      <div style="margin-top:48px"><a class="btn ghost" href="#menu">Полное меню</a></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Гости о нас</h2>
+      <div class="reviews">
+        <figure class="review"><div class="stars">★★★★★</div><p>Рибай, который забываешь через пять минут после того, как заказал следующий.</p><small>Андрей К., постоянный гость</small></figure>
+        <figure class="review"><div class="stars">★★★★★</div><p>Ужинали на веранде три часа и ни разу не почувствовали, что нас торопят.</p><small>Елена и Марк Р.</small></figure>
+        <figure class="review"><div class="stars">★★★★★</div><p>Доставка пришла горячей, упаковка продумана до мелочей. Заказываем каждую пятницу.</p><small>Ирина С.</small></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-strip">
+    <div class="wrap">
+      <h2>Ждём вас за столом</h2>
+      <p class="lead">Бронь занимает меньше минуты. Если захотите, можно сразу заказать доставку домой.</p>
+      <div class="actions" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <a class="btn" href="#booking">Забронировать</a>
+        <a class="btn ghost" href="#delivery">Заказать доставку</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- MENU -->
+<div class="page" id="page-menu">
+  <section>
+    <div class="wrap">
+      <h1 style="font-size:clamp(48px,7vw,96px)">Меню</h1>
+      <p class="lead" style="margin-top:18px">Всё готовим на живом огне. Добавляйте блюда в корзину и заказывайте доставку или стол.</p>
+      <div class="filters" id="filters"></div>
+      <div id="menuList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- DELIVERY -->
+<div class="page" id="page-delivery">
+  <section>
+    <div class="wrap">
+      <h1 style="font-size:clamp(48px,7vw,96px)">Доставка</h1>
+      <p class="lead" style="margin-top:18px">Привозим горячим в упаковке, которая сохраняет тепло. Минимальный заказ 1 500 ₽. Доставка бесплатна от 3 000 ₽.</p>
+      <div class="split" style="margin-top:60px;align-items:start">
+        <div class="cart-box">
+          <h3 style="margin-bottom:10px">Ваша корзина</h3>
+          <div id="cartItems"></div>
+          <div class="totals">
+            <div style="display:flex;justify-content:space-between"><span>Блюда</span><span id="sumItems">0 ₽</span></div>
+            <div style="display:flex;justify-content:space-between"><span>Доставка</span><span id="sumDelivery">—</span></div>
+            <div class="grand" style="display:flex;justify-content:space-between"><span>Итого</span><span id="sumTotal">0 ₽</span></div>
+          </div>
+        </div>
+
+        <div class="panel" id="orderPanel">
+          <div id="orderFormWrap">
+            <h3 style="margin-bottom:24px">Оформление заказа</h3>
+            <form class="form" id="orderForm" novalidate>
+              <div class="two">
+                <label>Имя<input name="name" autocomplete="name" placeholder="Как к вам обращаться" required></label>
+                <label>Телефон<input name="phone" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required></label>
+              </div>
+              <div class="two">
+                <label>Улица<input name="street" placeholder="ул. Пример" required></label>
+                <label>Дом, квартира<input name="house" placeholder="12, кв. 34" required></label>
+              </div>
+              <div class="two">
+                <label>Когда привезти
+                  <select name="time">
+                    <option>Как можно скорее (около 50 мин)</option>
+                    <option>В 18:00</option><option>В 19:00</option><option>В 20:00</option><option>В 21:00</option>
+                  </select>
+                </label>
+                <label>Оплата
+                  <select name="pay"><option>Картой курьеру</option><option>Онлайн</option><option>Наличными</option></select>
+                </label>
+              </div>
+              <label>Комментарий для курьера<textarea name="comment" placeholder="Домофон, этаж, пожелания"></textarea></label>
+              <label class="check"><input type="checkbox" name="cutlery" checked> Положить столовые приборы</label>
+              <button class="btn wide" type="submit" id="orderBtn">Оформить заказ</button>
+            </form>
+          </div>
+          <div class="success" id="orderSuccess">
+            <div class="big">Спасибо!</div>
+            <p>Заказ принят. Курьер свяжется с вами перед выездом. Номер заказа для отслеживания:</p>
+            <div class="code" id="orderCode">СП-0000</div>
+            <p style="margin-top:28px"><button class="btn ghost small" id="newOrder">Сделать новый заказ</button></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- BOOKING -->
+<div class="page" id="page-booking">
+  <section>
+    <div class="wrap booking-grid">
+      <div class="info">
+        <h1 style="font-size:clamp(48px,7vw,96px)">Бронь столов</h1>
+        <p class="lead" style="margin:18px 0 30px">Оставьте заявку, и администратор подтвердит стол в течение 15 минут. Для компаний от 8 человек — отдельный зал.</p>
+        <p>Веранда открыта с мая по сентябрь. Камин в зале работает круглый год.</p>
+        <div class="contacts">
+          <a href="tel:+78005553535">8 (800) 555-35-35</a>
+          <a href="mailto:hello@solpepel.ru">hello@solpepel.ru</a>
+          <span class="muted">Угольный переулок, 7, Москва</span>
+        </div>
+      </div>
+      <div class="panel" id="bookingPanel">
+        <div id="bookingFormWrap">
+          <h3 style="margin-bottom:24px">Заявка на стол</h3>
+          <form class="form" id="bookingForm" novalidate>
+            <div class="two">
+              <label>Имя<input name="name" placeholder="Ваше имя" required></label>
+              <label>Телефон<input name="phone" type="tel" placeholder="+7 (___) ___-__-__" required></label>
+            </div>
+            <div class="two">
+              <label>Дата<input name="date" type="date" required></label>
+              <label>Время
+                <select name="time">
+                  <option>13:00</option><option>14:00</option><option>15:00</option><option selected>18:00</option><option>19:00</option><option>20:00</option><option>21:00</option>
+                </select>
+              </label>
+            </div>
+            <div class="two">
+              <label>Гостей
+                <select name="guests"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8+</option></select>
+              </label>
+              <label>Где сидеть
+                <select name="place"><option>Не важно</option><option>Зал у камина</option><option>Веранда</option><option>Барная стойка</option></select>
+              </label>
+            </div>
+            <label>Пожелания<textarea name="wish" placeholder="День рождения, аллергии, детский стул"></textarea></label>
+            <button class="btn wide" type="submit">Отправить заявку</button>
+          </form>
+        </div>
+        <div class="success" id="bookingSuccess">
+          <div class="big">Заявка принята</div>
+          <p>Мы свяжемся с вами, чтобы подтвердить стол. Номер брони:</p>
+          <div class="code" id="bookingCode">БР-0000</div>
+          <p style="margin-top:28px"><button class="btn ghost small" id="newBooking">Оставить ещё одну заявку</button></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- JOBS -->
+<div class="page" id="page-jobs">
+  <section>
+    <div class="wrap">
+      <h1 style="font-size:clamp(48px,7vw,96px)">Работа у нас</h1>
+      <p class="lead" style="margin-top:18px">Мы ищем людей, которые любят готовить, слушать гостей и делать свою работу хорошо. Опыт важен, но характер важнее.</p>
+      <div class="jobs" id="jobList"></div>
+
+      <div class="panel" id="applyPanel" style="margin-top:80px;scroll-margin-top:110px">
+        <div id="applyFormWrap">
+          <h2 style="font-size:clamp(34px,4vw,48px)">Откликнуться</h2>
+          <p class="muted" style="margin-bottom:28px">Расскажите коротко о себе. Ответим в течение двух рабочих дней.</p>
+          <form class="form" id="applyForm" novalidate>
+            <div class="two">
+              <label>Имя и фамилия<input name="name" placeholder="Иван Иванов" required></label>
+              <label>Телефон<input name="phone" type="tel" placeholder="+7 (___) ___-__-__" required></label>
+            </div>
+            <div class="two">
+              <label>Должность
+                <select name="position" id="applyPosition"></select>
+              </label>
+              <label>Опыт работы
+                <select name="exp"><option>Без опыта</option><option>До 1 года</option><option>1–3 года</option><option>Больше 3 лет</option></select>
+              </label>
+            </div>
+            <label>О себе<textarea name="about" placeholder="Почему хотите работать у нас"></textarea></label>
+            <label class="check"><input type="checkbox" name="consent" required> Согласен на обработку персональных данных для рассмотрения заявки</label>
+            <button class="btn wide" type="submit">Отправить отклик</button>
+          </form>
+        </div>
+        <div class="success" id="applySuccess">
+          <div class="big">Спасибо за отклик</div>
+          <p>Ваша заявка у нас. Если подойдёте, пригласим на встречу с шефом.</p>
+          <p style="margin-top:28px"><button class="btn ghost small" id="newApply">Откликнуться на другую вакансию</button></p>
+        </div>
+      </div>
+
+      <div class="perks">
+        <div class="perk"><h3>Официальное оформление</h3><p>Белая зарплата, отпуск, медицинская страховка с первого месяца.</p></div>
+        <div class="perk"><h3>Питание на смене</h3><p>Бесплатный обед из нашей кухни и чай в любое время.</p></div>
+        <div class="perk"><h3>Обучение у шефов</h3><p>Курсы работы с огнём, вина и сервиса за счёт ресторана.</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ABOUT -->
+<div class="page" id="page-about">
+  <section>
+    <div class="wrap">
+      <h1 style="font-size:clamp(48px,7vw,96px)">О ресторане</h1>
+      <p class="lead" style="margin-top:18px">«Соль и Пепел» открылся в 2014 году в старом складе на Угольном переулке. С тех пор мы готовим на огне и ничего не меняем ради моды.</p>
+      <div class="split" style="margin-top:70px;align-items:start">
+        <div class="story">
+          <p>Всё началось с одной печи, которую шеф Матильда Соколова привезла из деревенского дома бабушки. Первые гости приходили по рекомендациям соседей.</p>
+          <p>Сегодня в зале три пространства: тёплый зал с камином, летняя веранда и барная стойка, где можно смотреть, как работают повара.</p>
+          <p>Мы закупаем мясо у фермеров Тульской и Калужской областей, овощи собираем у партнёров в Подмосковье, а хлеб печём каждое утро на закваске, которой уже больше десяти лет.</p>
+          <p>Нам важно, чтобы вы уходили сытыми, а не переполненными. Поэтому меню меняется каждые три месяца, а классика остаётся всегда.</p>
+        </div>
+        <div>
+          <h3 style="margin-bottom:18px">Часы работы</h3>
+          <div class="hours">
+            <div><span>Понедельник – четверг</span><span>12:00 – 23:00</span></div>
+            <div><span>Пятница – суббота</span><span>12:00 – 01:00</span></div>
+            <div><span>Воскресенье</span><span>12:00 – 23:00</span></div>
+          </div>
+          <div class="map" aria-label="Карта: Угольный переулок, 7">
+            <div class="pin"><i></i><span>Угольный переулок, 7</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="values">
+        <div class="value"><h3>Огонь</h3><p>Каждое блюдо проходит через угли. Мы не используем газ для гриля и не спешим.</p></div>
+        <div class="value"><h3>Честность</h3><p>Если мяса нет или рыба не свежая, в меню этого не будет. Вы всегда знаете, откуда продукты.</p></div>
+        <div class="value"><h3>Гостеприимство</h3><p>Администратор помнит ваши любимые места, а повар выйдет поговорить, если вам интересно.</p></div>
+      </div>
+
+      <div style="margin-top:70px;display:flex;gap:14px;flex-wrap:wrap">
+        <a class="btn" href="#booking">Забронировать стол</a>
+        <a class="btn ghost" href="#jobs">Вакансии</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<footer>
+  <div>
+    <div class="logo">Соль и Пепел</div>
+    <p style="margin-top:10px">Угольный переулок, 7, Москва</p>
+    <p>8 (800) 555-35-35</p>
+  </div>
+  <nav aria-label="Подвал">
+    <a href="#menu">Меню</a><a href="#delivery">Доставка</a><a href="#booking">Бронь</a><a href="#jobs">Вакансии</a><a href="#about">О нас</a>
+  </nav>
+  <div class="muted">© 2026 «Соль и Пепел». Все права защищены.</div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  const MENU = [
+    {id:1,cat:'Закуски',name:'Тартар из говядины',desc:'Выдержка 24 часа, угольное масло, жареный хлеб',price:690},
+    {id:2,cat:'Закуски',name:'Печёный баклажан',desc:'Тахини, гранат, мята и свежая зелень',price:420},
+    {id:3,cat:'Закуски',name:'Хлеб на закваске',desc:'Сливочное масло с морской солью и дымком',price:260},
+    {id:4,cat:'Основные',name:'Рибай на углях, 300 г',desc:'Выдержанная говядина, масло из чёрного чеснока',price:2490},
+    {id:5,cat:'Основные',name:'Курица на вертеле',desc:'Фермерская птица, лимон, травы, яблоневые дрова',price:1190},
+    {id:6,cat:'Основные',name:'Судак на мангале',desc:'Бурое сливочное масло, каперсы, укроп',price:1480},
+    {id:7,cat:'Основные',name:'Ризотто с грибами',desc:'Лесные грибы, пармезан, трюфельное масло',price:980},
+    {id:8,cat:'Гарниры',name:'Печёный картофель',desc:'Сметана с зелёным луком и копчёной солью',price:340},
+    {id:9,cat:'Гарниры',name:'Овощи с углей',desc:'Сезонные овощи, соевый соус и кунжут',price:360},
+    {id:10,cat:'Десерты',name:'Чизкейк с углём',desc:'Ягодный соус, крошка из печёного печенья',price:480},
+    {id:11,cat:'Десерты',name:'Тёмный шоколад',desc:'Карамель, морская соль, мороженое из сливок',price:520},
+    {id:12,cat:'Напитки',name:'Лимонад с розмарином',desc:'Домашний, с лимоном и ягодами сезона',price:280},
+    {id:13,cat:'Напитки',name:'Бокал Мальбека',desc:'Аргентина, мягкие танины, сочные ягоды',price:510},
+    {id:14,cat:'Напитки',name:'Ремесленное пиво',desc:'Светлый эль из московской пивоварни',price:390}
+  ];
+  const CATS = ['Все','Закуски','Основные','Гарниры','Десерты','Напитки'];
+  const JOBS = [
+    {title:'Повар горячего цеха',meta:'Полная занятость · график 2/2',pay:'от 90 000 ₽'},
+    {title:'Официант',meta:'Гибкий график · чаевые сохраняем себе',pay:'от 70 000 ₽'},
+    {title:'Су-шеф на углях',meta:'Полная занятость · опыт от 3 лет',pay:'от 150 000 ₽'},
+    {title:'Бариста',meta:'Сменный график · обучение с нуля',pay:'от 65 000 ₽'}
+  ];
+  const DELIVERY_MIN = 1500, DELIVERY_FREE = 3000, DELIVERY_FEE = 290;
+
+  const cart = {};
+  let filter = 'Все';
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+  const money = n => n.toLocaleString('ru-RU') + ' ₽';
+  const rnd = n => Math.floor(10000 + Math.random()*89999);
+
+  let toastTimer;
+  function toast(msg){
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 2800);
+  }
+
+  /* Menu */
+  function renderFilters(){
+    $('#filters').innerHTML = CATS.map(c =>
+      `<button class="chip${c===filter?' on':''}" data-cat="${c}">${c}</button>`).join('');
+  }
+  function renderMenu(){
+    const groups = (filter==='Все' ? CATS.slice(1) : [filter]);
+    $('#menuList').innerHTML = groups.map(cat => {
+      const items = MENU.filter(m => m.cat===cat);
+      return `<div class="menu-cat"><h3>${cat}</h3><div class="items">` + items.map(m => {
+        const added = cart[m.id];
+        return `<article class="item"><div><h4>${m.name}</h4><p>${m.desc}</p></div>
+          <div class="row"><span class="price">${money(m.price)}</span>
+          <button class="btn small${added?' added':''}" data-add="${m.id}">${added ? 'В корзине · ' + cart[m.id] : 'В корзину'}</button></div></article>`;
+      }).join('') + `</div></div>`;
+    }).join('');
+  }
+
+  /* Cart */
+  function cartTotals(){
+    let items = 0, count = 0;
+    for (const id in cart){ const m = MENU.find(x=>x.id==id); items += m.price*cart[id]; count += cart[id]; }
+    return {items, count};
+  }
+  function renderCart(){
+    const {items, count} = cartTotals();
+    $('#cartCount').textContent = count;
+    const box = $('#cartItems');
+    const ids = Object.keys(cart);
+    if (!ids.length){
+      box.innerHTML = `<p class="empty">Корзина пока пуста. Выберите блюда в <a href="#menu" style="color:var(--ember-2)">меню</a>.</p>`;
+    } else {
+      box.innerHTML = ids.map(id => {
+        const m = MENU.find(x=>x.id==id);
+        return `<div class="cart-line"><div><div class="name">${m.name}</div><div class="sub">${money(m.price)} × ${cart[id]}</div></div>
+          <div class="qty"><button data-dec="${id}" aria-label="Убрать одну порцию">−</button><span>${cart[id]}</span><button data-inc="${id}" aria-label="Добавить порцию">+</button></div></div>`;
+      }).join('');
+    }
+    const delivery = items===0 ? 0 : (items >= DELIVERY_FREE ? 0 : DELIVERY_FEE);
+    $('#sumItems').textContent = money(items);
+    $('#sumDelivery').textContent = items===0 ? '—' : (delivery===0 ? 'Бесплатно' : money(delivery));
+    $('#sumTotal').textContent = money(items + delivery);
+    $('#orderBtn').disabled = false;
+  }
+  function addToCart(id){
+    cart[id] = (cart[id]||0) + 1;
+    renderCart(); renderMenu();
+    const m = MENU.find(x=>x.id==id);
+    toast(`«${m.name}» добавлено в корзину`);
+  }
+  function changeQty(id, d){
+    cart[id] = (cart[id]||0) + d;
+    if (cart[id] <= 0) delete cart[id];
+    renderCart(); renderMenu();
+  }
+
+  document.addEventListener('click', e => {
+    const add = e.target.closest('[data-add]');
+    if (add) return addToCart(add.dataset.add);
+    const cat = e.target.closest('[data-cat]');
+    if (cat){ filter = cat.dataset.cat; renderFilters(); renderMenu(); return; }
+    const inc = e.target.closest('[data-inc]');
+    if (inc) return changeQty(inc.dataset.inc, 1);
+    const dec = e.target.closest('[data-dec]');
+    if (dec) return changeQty(dec.dataset.dec, -1);
+  });
+
+  /* Delivery form */
+  function validPhone(v){ return v.replace(/\D/g,'').length >= 10; }
+  $('#orderForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target, d = Object.fromEntries(new FormData(f));
+    const {items} = cartTotals();
+    if (!items){ toast('Сначала добавьте блюда в корзину'); return; }
+    if (items < DELIVERY_MIN){ toast(`Минимальный заказ — ${money(DELIVERY_MIN)}`); return; }
+    if (!d.name.trim() || !validPhone(d.phone) || !d.street.trim() || !d.house.trim()){
+      toast('Заполните имя, телефон, улицу и дом'); return;
+    }
+    const code = 'СП-' + rnd();
+    $('#orderCode').textContent = code;
+    $('#orderFormWrap').style.display = 'none';
+    $('#orderSuccess').classList.add('show');
+    for (const k in cart) delete cart[k];
+    renderCart(); renderMenu();
+  });
+  $('#newOrder').addEventListener('click', () => {
+    $('#orderSuccess').classList.remove('show');
+    $('#orderFormWrap').style.display = 'block';
+    $('#orderForm').reset();
+  });
+
+  /* Booking form */
+  $('#bookingForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.target));
+    if (!d.name.trim() || !validPhone(d.phone) || !d.date){ toast('Укажите имя, телефон и дату'); return; }
+    const today = new Date(); today.setHours(0,0,0,0);
+    if (new Date(d.date) < today){ toast('Выберите дату не раньше сегодня'); return; }
+    $('#bookingCode').textContent = 'БР-' + rnd();
+    $('#bookingFormWrap').style.display = 'none';
+    $('#bookingSuccess').classList.add('show');
+  });
+  $('#newBooking').addEventListener('click', () => {
+    $('#bookingSuccess').classList.remove('show');
+    $('#bookingFormWrap').style.display = 'block';
+    $('#bookingForm').reset();
+  });
+
+  /* Jobs */
+  function renderJobs(){
+    $('#jobList').innerHTML = JOBS.map((j,i) => `
+      <div class="job">
+        <div><h3>${j.title}</h3><p>${j.meta}</p></div>
+        <div class="pay">${j.pay}<small>до вычета налогов</small></div>
+        <button class="btn ghost small" data-apply="${j.title}">Откликнуться</button>
+      </div>`).join('');
+    $('#applyPosition').innerHTML = JOBS.map(j => `<option>${j.title}</option>`).join('') + '<option>Другое</option>';
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-apply]');
+    if (!b) return;
+    $('#applyPosition').value = b.dataset.apply;
+    $('#applyPanel').scrollIntoView({behavior:'smooth', block:'center'});
+    toast('Вакансия выбрана — заполните анкету');
+  });
+  $('#applyForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.target));
+    if (!d.name.trim() || !validPhone(d.phone)){ toast('Укажите имя и телефон'); return; }
+    if (!d.consent){ toast('Нужно согласие на обработку данных'); return; }
+    $('#applyFormWrap').style.display = 'none';
+    $('#applySuccess').classList.add('show');
+  });
+  $('#newApply').addEventListener('click', () => {
+    $('#applySuccess').classList.remove('show');
+    $('#applyFormWrap').style.display = 'block';
+    $('#applyForm').reset();
+  });
+
+  /* Routing */
+  const PAGES = ['home','menu','delivery','booking','jobs','about'];
+  function route(){
+    let page = location.hash.replace('#','') || 'home';
+    if (!PAGES.includes(page)) page = 'home';
+    PAGES.forEach(p => $('#page-'+p).classList.toggle('active', p===page));
+    $$('[data-link]').forEach(a => a.classList.toggle('active', a.dataset.link===page));
+    document.title = {
+      home:'Соль и Пепел — ресторан на живом огне', menu:'Меню — Соль и Пепел',
+      delivery:'Доставка — Соль и Пепел', booking:'Бронь стола — Соль и Пепел',
+      jobs:'Работа у нас — Соль и Пепел', about:'О ресторане — Соль и Пепел'
+    }[page];
+    window.scrollTo({top:0, behavior:'auto'});
+  }
+  window.addEventListener('hashchange', route);
+
+  renderFilters(); renderMenu(); renderCart(); renderJobs();
+  const today = new Date().toISOString().slice(0,10);
+  $('#bookingForm [name=date]').min = today;
+  route();
+})();
+</script>
+</body>
+</html>

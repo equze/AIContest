@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101e2b">
+<title>Зимняя сказка — 3D лес</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101e2b;font-family:Georgia,"Times New Roman",serif}#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}#view{position:relative;z-index:1;display:block;width:100%;height:100%;touch-action:none;cursor:grab}#view.dragging{cursor:grabbing}.topbar{position:fixed;z-index:5;top:17px;left:50%;transform:translateX(-50%);display:flex;gap:9px}button{border:1px solid #ffffff42;color:#fff4dc;background:#142b3bc4;backdrop-filter:blur(12px);border-radius:24px;padding:10px 16px;font:13px Georgia,serif;cursor:pointer;box-shadow:0 5px 22px #0002;transition:background .2s,border-color .2s}button:hover{background:#304858e8;border-color:#ffffff80}button:focus-visible{outline:2px solid #f4dca3;outline-offset:3px}#hint{position:fixed;z-index:5;bottom:15px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 22px);padding:9px 15px;border:1px solid #ffffff24;border-radius:20px;background:#142b3dc2;color:#fffde1d6;font-size:12px;text-align:center;backdrop-filter:blur(9px);pointer-events:none;white-space:nowrap}#toast{position:fixed;z-index:7;left:50%;bottom:61px;transform:translate(-50%,8px);opacity:0;max-width:90vw;padding:9px 15px;border:1px solid #f6e5bb45;border-radius:18px;background:#1a303ee8;color:#fff2d5;font-size:13px;text-align:center;pointer-events:none;transition:opacity .22s,transform .22s}#toast.show{opacity:1;transform:translate(-50%,0)}.brand{position:fixed;top:21px;left:22px;z-index:4;color:#fffbd49e;font-size:10px;letter-spacing:.2em;text-transform:uppercase;pointer-events:none}@media(max-width:650px){.brand{left:12px;top:15px;font-size:8px}.topbar{top:12px;left:auto;right:10px;transform:none;gap:5px}button{padding:9px 11px;font-size:12px}#hint{bottom:10px;font-size:10px;white-space:normal;text-align:center}#toast{bottom:57px}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="view" aria-label="Интерактивная трёхмерная новогодняя сцена"></canvas>
+<div class="brand">Winter · Little moments</div>
+<div class="topbar"><button id="timeBtn" type="button">☀ День</button><button id="soundBtn" type="button">♫ Звук: выкл.</button></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="hint">Потяни мышью — вращение · Колесо — масштаб · Кликни по предметам</div>
+<script>
+(()=>{'use strict';
+const skyCanvas=document.getElementById('sky'),sky=skyCanvas.getContext('2d');
+const canvas=document.getElementById('view'),gl=canvas.getContext('webgl',{antialias:true,alpha:true})||canvas.getContext('experimental-webgl');
+const timeBtn=document.getElementById('timeBtn'),soundBtn=document.getElementById('soundBtn'),toast=document.getElementById('toast');
+timeBtn.textContent='☀ День';
+if(!gl){toast.textContent='К сожалению, браузер не поддерживает WebGL';toast.classList.add('show');return;}
+let W=innerWidth,H=innerHeight,DPR=1,night=false,nightMix=0,elapsed=0,last=0;
+let yaw=.62,pitch=.48,distance=18.5,down=false,moved=false,downX=0,downY=0,lastX=0,lastY=0,hoverId=null,targets=[],toastTimer=0;
+let doorOpen=false,treeSparkle=false,lanternOn=true,snowmanWave=false,giftBounce=0,extraSmoke=0,ripples=[];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>a+Math.random()*(b-a);
+const V=(x,y,z)=>[x,y,z];
+// --- Minimal WebGL scene renderer (all geometry is generated in this file) ---
+const vs=`attribute vec3 aPos; attribute vec3 aNormal; uniform mat4 uMVP; uniform mat4 uModel; varying vec3 vNormal; varying vec3 vWorld; void main(){vec4 world=uModel*vec4(aPos,1.0);vWorld=world.xyz;vNormal=normalize(mat3(uModel)*aNormal);gl_Position=uMVP*vec4(aPos,1.0);}`;
+const fs=`precision mediump float; uniform vec3 uColor; uniform vec3 uLightDir; uniform float uNight; uniform float uEmissive; varying vec3 vNormal; varying vec3 vWorld; void main(){vec3 n=normalize(vNormal);float diff=max(dot(n,normalize(uLightDir)),0.0);float ambient=mix(0.52,0.28,uNight);float light=ambient+diff*mix(0.60,0.36,uNight);vec3 col=uColor*light;col=mix(col,uColor*1.25,clamp(uEmissive,0.0,1.0));float fog=clamp((length(vWorld.xz)-15.0)/30.0,0.0,0.28);vec3 fogColor=mix(vec3(0.62,0.76,0.79),vec3(0.055,0.105,0.16),uNight);col=mix(col,fogColor,fog);gl_FragColor=vec4(col,1.0);}`;
+function compile(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+let program;try{program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vs));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));}catch(e){console.error(e);toast.textContent='Не удалось создать 3D-сцену';toast.classList.add('show');return;}
+gl.useProgram(program);const loc={pos:gl.getAttribLocation(program,'aPos'),normal:gl.getAttribLocation(program,'aNormal'),mvp:gl.getUniformLocation(program,'uMVP'),model:gl.getUniformLocation(program,'uModel'),color:gl.getUniformLocation(program,'uColor'),light:gl.getUniformLocation(program,'uLightDir'),night:gl.getUniformLocation(program,'uNight'),emissive:gl.getUniformLocation(program,'uEmissive')};
+gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.clearDepth(1);
+function mesh(data){const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return{vb,count:data.length/6};}
+function addTri(out,a,b,c){const ab=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],ac=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[ab[1]*ac[2]-ab[2]*ac[1],ab[2]*ac[0]-ab[0]*ac[2],ab[0]*ac[1]-ab[1]*ac[0]],l=Math.hypot(...n)||1;n[0]/=l;n[1]/=l;n[2]/=l;for(const p of [a,b,c])out.push(p[0],p[1],p[2],n[0],n[1],n[2]);}
+function quad(out,a,b,c,d){addTri(out,a,b,c);addTri(out,a,c,d)}
+function makeCube(){let o=[];const f=[[[0,0,1],[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]],[[0,0,-1],[.5,-.5,-.5],[-.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5]],[[1,0,0],[.5,-.5,.5],[.5,-.5,-.5],[.5,.5,-.5],[.5,.5,.5]],[[-1,0,0],[-.5,-.5,-.5],[-.5,-.5,.5],[-.5,.5,.5],[-.5,.5,-.5]],[[0,1,0],[-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5],[-.5,.5,-.5]],[[0,-1,0],[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5]]];for(const q of f){const n=q[0],a=q[1],b=q[2],c=q[3],d=q[4];addTri(o,a,b,c);addTri(o,a,c,d);}return mesh(o)}
+function makeSphere(lat=12,lon=18){let o=[];for(let i=0;i<lat;i++){let p1=Math.PI*i/lat-Math.PI/2,p2=Math.PI*(i+1)/lat-Math.PI/2;for(let j=0;j<lon;j++){let t1=2*Math.PI*j/lon,t2=2*Math.PI*(j+1)/lon;const pt=(p,t)=>[Math.cos(p)*Math.cos(t),Math.sin(p),Math.cos(p)*Math.sin(t)];const a=pt(p1,t1),b=pt(p1,t2),c=pt(p2,t2),d=pt(p2,t1);addTri(o,a,c,b);addTri(o,a,d,c)}}return mesh(o)}
+function makeCone(seg=20){let o=[];for(let i=0;i<seg;i++){let a=2*Math.PI*i/seg,b=2*Math.PI*(i+1)/seg;const p=[0,1,0],q=[Math.cos(a),-1,Math.sin(a)],r=[Math.cos(b),-1,Math.sin(b)];addTri(o,p,r,q);addTri(o,[0,-1,0],q,r)}return mesh(o)}
+function makeCylinder(seg=18){let o=[];for(let i=0;i<seg;i++){let a=2*Math.PI*i/seg,b=2*Math.PI*(i+1)/seg;const p=[Math.cos(a),-.5,Math.sin(a)],q=[Math.cos(b),-.5,Math.sin(b)],r=[Math.cos(b),.5,Math.sin(b)],s=[Math.cos(a),.5,Math.sin(a)];addTri(o,p,q,r);addTri(o,p,r,s);addTri(o,[0,.5,0],s,r);addTri(o,[0,-.5,0],q,p)}return mesh(o)}
+function makeDisk(seg=96){let o=[];for(let i=0;i<seg;i++){let a=i*2*Math.PI/seg,b=(i+1)*2*Math.PI/seg;addTri(o,[0,0,0],[Math.cos(b),0,Math.sin(b)],[Math.cos(a),0,Math.sin(a)])}return mesh(o)}
+function makeQuad(){let o=[];quad(o,[-.5,-.5,0],[.5,-.5,0],[.5,.5,0],[-.5,.5,0]);return mesh(o)}
+function makeRoofSide(side){let o=[],x=side;const a=[x*2.52,2.25,-2.16],b=[0,3.83,-2.16],c=[0,3.83,2.16],d=[x*2.52,2.25,2.16];if(side<0)quad(o,a,b,c,d);else quad(o,d,c,b,a);return mesh(o)}
+function makeRoofSnow(side){let o=[],x=side;const a=[x*2.35,2.40,-2.02],b=[x*.12,3.88,-2.02],c=[x*.12,3.88,2.02],d=[x*2.35,2.40,2.02];quad(o,a,b,c,d);return mesh(o)}
+function makeGable(front=true){let o=[],z=front?1.705:-1.725;const a=[-2.2,2.28,z],b=[2.2,2.28,z],c=[0,3.72,z];if(front)addTri(o,a,b,c);else addTri(o,b,a,c);return mesh(o)}
+const M={cube:makeCube(),sphere:makeSphere(),cone:makeCone(),cylinder:makeCylinder(),disk:makeDisk(),quad:makeQuad(),roofL:makeRoofSide(-1),roofR:makeRoofSide(1),snowL:makeRoofSnow(-1),snowR:makeRoofSnow(1),gableF:makeGable(true),gableB:makeGable(false)};
+function I(){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1])}
+function mul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
+function tr(x,y,z){let m=I();m[12]=x;m[13]=y;m[14]=z;return m}
+function sc(x,y,z){let m=I();m[0]=x;m[5]=y;m[10]=z;return m}
+function ry(a){let m=I(),c=Math.cos(a),s=Math.sin(a);m[0]=c;m[2]=-s;m[8]=s;m[10]=c;return m}
+function rx(a){let m=I(),c=Math.cos(a),s=Math.sin(a);m[5]=c;m[6]=s;m[9]=-s;m[10]=c;return m}
+function rz(a){let m=I(),c=Math.cos(a),s=Math.sin(a);m[0]=c;m[1]=s;m[4]=-s;m[5]=c;return m}
+function perspective(fovy,aspect,near,far){const f=1/Math.tan(fovy/2),nf=1/(near-far),o=new Float32Array(16);o[0]=f/aspect;o[5]=f;o[10]=(far+near)*nf;o[11]=-1;o[14]=2*far*near*nf;return o}
+function lookAt(eye,center,up){let z=[eye[0]-center[0],eye[1]-center[1],eye[2]-center[2]],zl=Math.hypot(...z);z=z.map(v=>v/zl);let x=[up[1]*z[2]-up[2]*z[1],up[2]*z[0]-up[0]*z[2],up[0]*z[1]-up[1]*z[0]],xl=Math.hypot(...x);x=x.map(v=>v/xl);let y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];let o=I();o[0]=x[0];o[1]=y[0];o[2]=z[0];o[4]=x[1];o[5]=y[1];o[6]=z[1];o[8]=x[2];o[9]=y[2];o[10]=z[2];o[12]=-(x[0]*eye[0]+x[1]*eye[1]+x[2]*eye[2]);o[13]=-(y[0]*eye[0]+y[1]*eye[1]+y[2]*eye[2]);o[14]=-(z[0]*eye[0]+z[1]*eye[1]+z[2]*eye[2]);return o}
+let view=I(),proj=I(),vp=I();const target=[0,1.0,0];
+function camera(){const ce=Math.cos(pitch),eye=[target[0]+Math.sin(yaw)*ce*distance,target[1]+Math.sin(pitch)*distance,target[2]+Math.cos(yaw)*ce*distance];view=lookAt(eye,target,[0,1,0]);proj=perspective(Math.PI/4,W/Math.max(1,H),.1,100);vp=mul(proj,view)}
+function draw(meshObj,x,y,z,sx,sy,sz,color,em=0,rot=0,rotX=0,rotZ=0){let model=mul(tr(x,y,z),mul(ry(rot),mul(rx(rotX),mul(rz(rotZ),sc(sx,sy,sz))))),mvp=mul(vp,model);gl.bindBuffer(gl.ARRAY_BUFFER,meshObj.vb);gl.enableVertexAttribArray(loc.pos);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(loc.normal);gl.vertexAttribPointer(loc.normal,3,gl.FLOAT,false,24,12);gl.uniformMatrix4fv(loc.model,false,model);gl.uniformMatrix4fv(loc.mvp,false,mvp);gl.uniform3fv(loc.color,color);gl.uniform1f(loc.emissive,em);gl.drawArrays(gl.TRIANGLES,0,meshObj.count)}
+const C={snow:[.82,.89,.89],snowBright:[.94,.97,.94],ice:[.31,.57,.65],iceLight:[.53,.76,.79],wood:[.34,.19,.12],wood2:[.48,.29,.18],roof:[.18,.25,.31],roof2:[.25,.34,.39],pine1:[.055,.23,.17],pine2:[.075,.31,.22],pine3:[.12,.39,.27],trunk:[.25,.13,.075],gold:[.93,.66,.29],red:[.7,.19,.22],cream:[.96,.84,.62],dark:[.10,.14,.17]};
+function cube(x,y,z,sx,sy,sz,c,em=0,rot=0){draw(M.cube,x,y,z,sx,sy,sz,c,em,rot)}function sphere(x,y,z,sx,sy,sz,c,em=0){draw(M.sphere,x,y,z,sx,sy,sz,c,em)}function cone(x,y,z,sx,sy,sz,c,rot=0,rotX=0){draw(M.cone,x,y,z,sx,sy,sz,c,0,rot,rotX)}function cyl(x,y,z,sx,sy,sz,c,rot=0,rotX=0,rotZ=0){draw(M.cylinder,x,y,z,sx,sy,sz,c,0,rot,rotX,rotZ)}
+function roofPanel(meshObj,baseColor){draw(meshObj,-.55,0,-.45,1,1,1,baseColor)}
+const treePositions=[[-7,-4,4.0],[-5.7,-5.7,3.5],[-3.4,-6.7,3.2],[0,-7.0,3.7],[4.2,-6.2,4.0],[6.5,-4.2,3.9],[7,-.6,3.5],[-7,.1,3.6],[-6.3,4.2,3.5],[6.2,4.1,3.6],[-2,6.6,3.2],[2.5,6.5,3.3]];
+function drawFir(x,z,h,main=false){const base=h*.52;cyl(x,.28,z,.25,.56,.25,C.trunk);const tiers=main?4:3;for(let i=0;i<tiers;i++){const y=.42+i*(h*.19),hh=h*(main?.43:.48),r=h*(main?.25:.22)*(1-i*.17);cone(x,y+hh*.33,z,r,hh*.66,r,i===0?C.pine1:i===1?C.pine2:C.pine3); // snow cap, offset just above branch
+cone(x,y+hh*.42,z,r*.83,hh*.49,r*.83,[.70,.81,.82]);}
+if(main){for(let i=0;i<20;i++){const yy=.9+(i%6)*.43,ang=i*2.399,r=.82*(1-(yy-0.8)/4.3);const x1=x+Math.cos(ang)*r,z1=z+Math.sin(ang)*r;sphere(x1,yy,z1,.09,.09,.09,[[.9,.55,.31],[.73,.19,.24],[.92,.76,.42],[.46,.69,.68]][i%4],.34);if(i%3===0)sphere(x1+.035,yy+.04,z1,.035,.035,.035,[1,.83,.5],.8)}
+// soft golden star on top
+sphere(x, h+.16,z,.13,.13,.13,[1,.77,.34],.9);
+for(let i=0;i<24;i++){let yy=.8+(i%8)*.39,ang=i*2.4,r=.78*(1-(yy-.8)/4.3);const xx=x+Math.cos(ang)*r,zz=z+Math.sin(ang)*r;sphere(xx,yy,zz,.035,.035,.035,[1,.73,.43],.65)}
+}}
+function drawHouse(){// main log cabin volume
+cube(-.55,1.12,-.45,4.45,2.24,3.45,C.wood);
+// front and side timber courses
+for(let i=0;i<6;i++){let y=.28+i*.34;cube(-.55,y,1.29,4.55,.055,.09,C.wood2);cube(-2.83,y,-.45,.09,.055,3.48,C.wood2);cube(1.73,y,-.45,.09,.055,3.48,C.wood2)}
+// front gables and roof panels
+roofPanel(M.gableF,[.43,.25,.16]);roofPanel(M.gableB,[.37,.21,.14]);roofPanel(M.roofL,C.roof);roofPanel(M.roofR,C.roof2);roofPanel(M.snowL,[.78,.87,.86]);roofPanel(M.snowR,[.78,.87,.86]);
+// ridge and eaves
+cube(-.55,3.88,-.45,.18,.18,4.55,[.22,.3,.34]);cube(-3.08,2.28,-.45,.16,.17,4.5,[.28,.2,.16]);cube(1.98,2.28,-.45,.16,.17,4.5,[.28,.2,.16]);
+// chimney
+cube(-1.25,3.62,-.65,.53,1.05,.55,[.31,.20,.17]);cube(-1.25,4.16,-.65,.68,.16,.66,[.20,.18,.17]);
+// front door, frame, knob
+cube(.66,.91,1.33,.96,1.78,.16,[.20,.12,.09]);cube(.66+(doorOpen?-.32:0),.91,1.425,.78,1.61,.07,[.42,.23,.13],0,doorOpen?-.65:0);sphere(.95,.9,1.49,.065,.065,.065,C.gold,.35);
+// windows with warm emissive panes and wooden frames
+for(const x of [-1.76,.0]){cube(x,1.47,1.34,.88,.92,.16,[.18,.12,.09]);cube(x,1.47,1.435,.69,.72,.045,[1,.66,.28],lerp(.24,.98,nightMix));cube(x,1.47,1.47,.07,.74,.05,[.36,.21,.13]);cube(x,1.47,1.47,.72,.07,.05,[.36,.21,.13]);cube(x,1.92,1.46,.95,.08,.20,[.32,.19,.12]);cube(x,1.02,1.46,.95,.08,.20,[.32,.19,.12]);}
+// front garland wire approximated by little warm lamps
+for(let i=0;i<19;i++){const x=-2.48+i*.215,y=2.14-.24*Math.sin(i/18*Math.PI);sphere(x,y,1.48,.07,.07,.07,[[1,.68,.38],[.94,.43,.38],[.96,.82,.53],[.58,.78,.73]][i%4],lerp(.18,.98,nightMix)*(treeSparkle?1.12:1))}
+// snowy roof top tiny icicles
+for(let i=0;i<10;i++){let x=-2.2+i*.48;cone(x,2.14,1.57,.045,.23,.045,[.73,.86,.86]);}
+}
+function drawSnowman(){sphere(-3.85,.56,2.45,.58,.58,.55,C.snowBright);sphere(-3.85,1.34,2.45,.43,.43,.42,C.snowBright);sphere(-3.85,1.91,2.45,.31,.31,.3,C.snowBright);for(const x of [-3.96,-3.73])sphere(x,1.98,2.72,.045,.045,.045,[.12,.16,.17]);cone(-3.85,1.86,2.83,.13,.44,.13,[.86,.34,.15],0,Math.PI/2);for(let i=0;i<3;i++)sphere(-3.85,.73+i*.25,2.99,.065,.065,.04,[.19,.25,.28]);cyl(-3.85,2.25,2.45,.34,.12,.34,[.16,.19,.2]);cyl(-3.85,2.42,2.45,.23,.29,.23,[.16,.19,.2]);cyl(-4.33,1.44,2.43,.09,.7,.09,C.trunk,0,0,.62);cyl(-3.37,1.44,2.43,.09,.7,.09,C.trunk,0,0,snowmanWave?-.95:0);}
+function drawLamp(){cyl(-4.5,.98,.15,.09,1.96,.09,[.20,.19,.16]);cube(-4.5,1.98,.15,.48,.12,.48,[.19,.23,.24]);cube(-4.5,2.25,.15,.35,.48,.35,[.22,.29,.31]);sphere(-4.5,2.26,.15,.17,.17,.17,lanternOn?[1,.77,.42]:[.25,.31,.33],lanternOn?.95:0);cone(-4.5,2.55,.15,.32,.18,.32,[.22,.24,.23]);if(lanternOn)sphere(-4.5,2.26,.15,.32,.32,.32,[1,.72,.36],.2)}
+function drawGift(x,z,color,scale=1){const lift=(x<2.6&&giftBounce>0)?Math.abs(Math.sin(elapsed*13))*giftBounce*.3:0;cube(x,.36+lift,z,.78*scale,.72*scale,.72*scale,color);cube(x,.38+lift,z,.12*scale,.76*scale,.76*scale,C.gold);cube(x,.38+lift,z,.8*scale,.10*scale,.76*scale,C.gold);sphere(x-.1*scale,.78*scale+lift,z,.16*scale,.08*scale,.1*scale,C.gold);sphere(x+.1*scale,.78*scale+lift,z,.16*scale,.08*scale,.1*scale,C.gold)}
+function drawFence(){for(let i=0;i<8;i++){let x=-5.7+i*.42;cube(x,.42,-1.7,.10,.84,.11,[.36,.26,.18]);cone(x,.91,-1.7,.09,.16,.09,C.snowBright)}cube(-4.25,.57,-1.7,3.3,.09,.10,[.44,.32,.22]);}
+function makeCreekMesh(){const pts=[];for(let i=0;i<=36;i++){const t=i/36;pts.push([-7.6+t*15.2,0.035,4.75+Math.sin(t*Math.PI*2.3)*.52]);}const half=.42;let data=[];for(let i=0;i<pts.length-1;i++){let a=pts[i],b=pts[i+1],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz),nx=-dz/l*half,nz=dx/l*half;const a1=[a[0]+nx,a[1],a[2]+nz],a2=[a[0]-nx,a[1],a[2]-nz],b1=[b[0]+nx,b[1],b[2]+nz],b2=[b[0]-nx,b[1],b[2]-nz];quad(data,a1,b1,b2,a2)}return mesh(data)}
+const creekMesh=makeCreekMesh();
+function drawCreek(){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.bindBuffer(gl.ARRAY_BUFFER,creekMesh.vb);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(loc.normal,3,gl.FLOAT,false,24,12);gl.enableVertexAttribArray(loc.pos);gl.enableVertexAttribArray(loc.normal);gl.uniformMatrix4fv(loc.model,false,I());gl.uniformMatrix4fv(loc.mvp,false,vp);gl.uniform3fv(loc.color,[.27,.53,.62]);gl.uniform1f(loc.emissive,.13);gl.drawArrays(gl.TRIANGLES,0,creekMesh.count);gl.depthMask(true);gl.disable(gl.BLEND);
+for(let i=0;i<12;i++){let t=(i/12+elapsed*.055)%1,x=-7.2+t*14.4,z=4.75+Math.sin(t*Math.PI*2.3)*.52;sphere(x,.07,z,.26,.018,.025,[.72,.9,.91],.32)}
+for(const r of ripples){let k=(elapsed-r.t)/1.8;if(k<1){const rad=.12+k*.55;sphere(r.x,.075,r.z,rad,.012,rad*.48,[.75,.91,.92],.6)}}ripples=ripples.filter(r=>elapsed-r.t<1.8);
+}
+function drawGround(){// broad continuous round island: one smooth disk, no radial patch seams
+sphere(0,-.13,0,8.35,.17,7.15,C.snow);draw(M.disk,0,.005,0,8.3,1,7.05,[.88,.93,.91],0);sphere(-4.8,.02,1.8,1.7,.22,1.15,[.89,.94,.92]);sphere(4.5,.02,-1.7,1.5,.2,1.05,[.91,.95,.92]);sphere(0,.01,4.3,2.0,.13,.6,[.92,.96,.93]);}
+function drawNightLights(){// soft bulbs along the garland and tree
+for(let i=0;i<19;i++){let x=-2.48+i*.215,y=2.14-.24*Math.sin(i/18*Math.PI);sphere(x,y,1.54,.035,.035,.035,[[1,.73,.45],[1,.48,.39],[1,.87,.61],[.64,.85,.82]][i%4],lerp(.18,.98,nightMix)*(treeSparkle?1.12:1))}
+for(let i=0;i<20;i++){let yy=.9+(i%7)*.4,ang=i*2.4,r=.83*(1-(yy-.8)/4.1),x=3.55+Math.cos(ang)*r,z=-.7+Math.sin(ang)*r;sphere(x,yy,z,.045,.045,.045,[1,.71,.42],lerp(.22,1,nightMix))}
+}
+function drawSmoke(){if(extraSmoke>0){for(let i=0;i<Math.min(7,extraSmoke);i++){const k=(elapsed*.34+i*.19)%1;sphere(-1.25+Math.sin(elapsed*1.7+i)*.12,4.3+k*1.4,-.65,.10+k*.12,.10+k*.12,.10+k*.12,[.67,.73,.73],.08)}}}
+function drawScene(){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3f(loc.light,-.35,.85,.42);gl.uniform1f(loc.night,nightMix);
+drawGround();drawCreek();drawFence();treePositions.forEach(t=>drawFir(t[0],t[1],t[2]));drawFir(3.55,-.7,4.55,true);drawHouse();drawSmoke();drawSnowman();drawLamp();drawGift(2.25,1.9,[.69,.16,.21],1);drawGift(3.0,1.45,[.20,.38,.42],.82);drawNightLights();drawSnowFlakes();updateTargets();}
+// camera-space screen projection for stable click targets
+function project(x,y,z){const v=[x,y,z,1],o=[0,0,0,0];for(let r=0;r<4;r++)o[r]=vp[r]*v[0]+vp[4+r]*v[1]+vp[8+r]*v[2]+vp[12+r];if(o[3]<=0)return{x:-999,y:-999};return{x:(o[0]/o[3]*.5+.5)*W,y:(1-(o[1]/o[3]*.5+.5))*H};}
+const interactive=[{id:'door',label:'Дверь домика',point:[.66,1.1,1.65],r:47},{id:'tree',label:'Новогодняя ёлка',point:[3.55,2.2,-.7],r:54},{id:'lantern',label:'Фонарь',point:[-4.5,2.2,.15],r:42},{id:'stream',label:'Ледяной ручей',point:[1,.1,4.8],r:48},{id:'snowman',label:'Снеговик',point:[-3.85,1.2,2.5],r:48},{id:'gift',label:'Подарок',point:[2.25,.5,1.9],r:43},{id:'chimney',label:'Труба',point:[-1.25,4,-.65],r:38}];
+function updateTargets(){targets=interactive.map(t=>({...t,...project(...t.point)}));if(hoverId){const t=targets.find(a=>a.id===hoverId);if(t){/* hover label is drawn on 2D overlay */}}}
+function drawSnowFlakes(){// screen-aligned snowfall is layered by the 2D canvas overlay below
+}
+// Overlay canvas keeps snow and subtle UI glints stable while the world remains true 3D.
+const overlay=document.createElement('canvas');overlay.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2';document.body.appendChild(overlay);const oc=overlay.getContext('2d');
+const flakes=Array.from({length:170},()=>({x:Math.random(),y:Math.random(),r:rand(.7,2.4),v:rand(12,40),dr:rand(-9,9),p:rand(0,6.28)}));const stars=Array.from({length:110},()=>({x:Math.random(),y:Math.random()*.56,r:rand(.45,1.5),p:rand(0,6.28)}));
+function drawOverlay(dt){oc.clearRect(0,0,W,H);if(nightMix>.02){oc.save();oc.globalAlpha=nightMix;for(const s of stars){let tw=.6+.4*Math.sin(elapsed*1.4+s.p);oc.fillStyle=`rgba(255,247,224,${.35+tw*.55})`;oc.beginPath();oc.arc(s.x*W,s.y*H,s.r,0,Math.PI*2);oc.fill()}oc.restore()}
+oc.save();for(const f of flakes){f.y+=f.v*dt/H;f.x+=Math.sin(elapsed*.7+f.p)*f.dr*dt/W;if(f.y>1.04){f.y=-.04;f.x=Math.random()}if(f.x<-.03)f.x=1.03;if(f.x>1.03)f.x=-.03;oc.globalAlpha=.42+nightMix*.3;oc.fillStyle='#fff';oc.beginPath();oc.arc(f.x*W,f.y*H,f.r,0,Math.PI*2);oc.fill()}oc.restore();
+if(hoverId){const t=targets.find(a=>a.id===hoverId);if(t&&t.x>-100){oc.save();oc.strokeStyle='#fff0c8d9';oc.lineWidth=1.4;oc.setLineDash([3,5]);oc.beginPath();oc.arc(t.x,t.y,22+Math.sin(elapsed*4)*3,0,Math.PI*2);oc.stroke();oc.setLineDash([]);oc.font='13px Georgia';const tw=oc.measureText(t.label).width,bw=tw+22,bx=clamp(t.x-bw/2,8,W-bw-8),by=clamp(t.y-40,8,H-42);oc.fillStyle='#172c3cdd';oc.beginPath();oc.roundRect(bx,by,bw,26,13);oc.fill();oc.fillStyle='#fff2d6';oc.textAlign='center';oc.fillText(t.label,bx+bw/2,by+17);oc.restore()}}
+}
+function mixRGB(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t))}
+function rgba(c,a=1){return `rgba(${c[0]},${c[1]},${c[2]},${a})`}
+function drawSky(){
+  const d=nightMix,top=mixRGB([91,157,196],[5,13,31],d),mid=mixRGB([165,205,222],[15,34,57],d),low=mixRGB([226,235,229],[39,63,79],d);
+  const g=sky.createLinearGradient(0,0,0,H);g.addColorStop(0,rgba(top));g.addColorStop(.58,rgba(mid));g.addColorStop(1,rgba(low));
+  sky.clearRect(0,0,W,H);sky.fillStyle=g;sky.fillRect(0,0,W,H);
+  // soft atmospheric glow near the horizon
+  let haze=sky.createRadialGradient(W*.5,H*.72,0,W*.5,H*.72,H*.55);haze.addColorStop(0,`rgba(${d>.5?'126,166,183':'255,239,214'},${.19*(1-d)+.055*d})`);haze.addColorStop(1,'rgba(0,0,0,0)');sky.fillStyle=haze;sky.fillRect(0,0,W,H);
+  // daytime sun fades into a crescent moon at night
+  const sx=W*.79,sy=H*.19,r=Math.max(22,Math.min(W,H)*.035),sunA=1-d,moonA=d;
+  if(sunA>.005){sky.save();sky.globalAlpha=sunA;let halo=sky.createRadialGradient(sx,sy,r*.15,sx,sy,r*3.8);halo.addColorStop(0,'rgba(255,244,204,.42)');halo.addColorStop(1,'rgba(255,244,204,0)');sky.fillStyle=halo;sky.beginPath();sky.arc(sx,sy,r*3.8,0,Math.PI*2);sky.fill();sky.fillStyle='#fff0c4';sky.beginPath();sky.arc(sx,sy,r*.72,0,Math.PI*2);sky.fill();sky.restore()}
+  if(moonA>.005){sky.save();sky.globalAlpha=moonA;let halo=sky.createRadialGradient(sx,sy,r*.2,sx,sy,r*3.2);halo.addColorStop(0,'rgba(218,235,255,.25)');halo.addColorStop(1,'rgba(218,235,255,0)');sky.fillStyle=halo;sky.beginPath();sky.arc(sx,sy,r*3.2,0,Math.PI*2);sky.fill();sky.fillStyle='#e7f0fa';sky.beginPath();sky.arc(sx,sy,r*.72,0,Math.PI*2);sky.fill();sky.globalCompositeOperation='destination-out';sky.beginPath();sky.arc(sx+r*.34,sy-r*.2,r*.66,0,Math.PI*2);sky.fill();sky.restore()}
+}
+function resize(){W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);skyCanvas.width=Math.round(W*DPR);skyCanvas.height=Math.round(H*DPR);sky.setTransform(DPR,0,0,DPR,0,0);canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);overlay.width=Math.round(W*DPR);overlay.height=Math.round(H*DPR);gl.viewport(0,0,canvas.width,canvas.height);oc.setTransform(DPR,0,0,DPR,0,0);camera()}
+function showToast(t){toast.textContent=t;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2100)}
+function pick(x,y){let best=null,dd=Infinity;for(const t of targets){const d=Math.hypot(x-t.x,y-t.y);if(t.x>=0&&d<t.r&&d<dd){best=t;dd=d}}return best}
+function trigger(id){switch(id){case'door':doorOpen=!doorOpen;showToast(doorOpen?'Дверь домика приоткрылась':'Дверь мягко закрылась');break;case'tree':treeSparkle=!treeSparkle;showToast(treeSparkle?'Ёлочные огоньки засияли ярче':'Игрушки тихонько мерцают');break;case'lantern':lanternOn=!lanternOn;showToast(lanternOn?'Фонарь снова освещает тропинку':'Фонарь погас');break;case'stream':ripples.push({x:rand(.2,1.8),z:rand(4.3,5.2),t:elapsed});showToast('По ручью разбежались серебряные круги');break;case'snowman':snowmanWave=!snowmanWave;showToast(snowmanWave?'Снеговик машет тебе веточкой':'Снеговик снова замер в снегу');break;case'gift':giftBounce=1;showToast('Внутри подарка звякнул колокольчик');break;case'chimney':extraSmoke=Math.min(8,extraSmoke+3);showToast('Из трубы поднялось облачко дыма');break}playChime(id)}
+canvas.addEventListener('pointerdown',e=>{down=true;moved=false;downX=lastX=e.clientX;downY=lastY=e.clientY;canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging')});
+canvas.addEventListener('pointermove',e=>{if(down){let dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.hypot(e.clientX-downX,e.clientY-downY)>3)moved=true;if(moved){yaw-=dx*.007;pitch=clamp(pitch+dy*.005,.16,1.02);camera()}lastX=e.clientX;lastY=e.clientY}else{let t=pick(e.clientX,e.clientY);hoverId=t?t.id:null;canvas.style.cursor=t?'pointer':'grab'}});
+canvas.addEventListener('pointerup',e=>{if(down&&!moved){const t=pick(e.clientX,e.clientY);if(t)trigger(t.id)}down=false;canvas.classList.remove('dragging')});canvas.addEventListener('pointercancel',()=>{down=false;canvas.classList.remove('dragging')});canvas.addEventListener('wheel',e=>{e.preventDefault();distance=clamp(distance*Math.exp(e.deltaY*.001),10.5,30);camera()},{passive:false});canvas.addEventListener('pointerleave',()=>{if(!down){hoverId=null;canvas.style.cursor='grab'}});
+timeBtn.addEventListener('click',()=>{night=!night;timeBtn.textContent=night?'☾ Ночь':'☀ День';showToast(night?'Сумерки сгущаются, загораются звёзды':'Солнце поднимается над зимним лесом');playChime('time')});
+// Procedural Web Audio music and object chimes
+let audio=null,master=null,soundOn=false,musicTimer=0,musicStep=0;const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,587.33,659.25,523.25,493.88,587.33,659.25,587.33];
+function ensureAudio(){if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){showToast('Звук не поддерживается этим браузером');return false}audio=new AC();master=audio.createGain();master.gain.value=.38;master.connect(audio.destination)}if(audio.state==='suspended')audio.resume();return true}
+function tone(freq,duration,vol=.04,type='sine',delay=0){if(!soundOn||!audio)return;const t=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(master);o.start(t);o.stop(t+duration+.03)}
+function musicLoop(){if(!soundOn)return;const n=melody[musicStep%melody.length];tone(n,.9,.018);if(musicStep%4===0)tone(n/2,1.25,.011,'triangle',.02);musicStep++;musicTimer=setTimeout(musicLoop,480)}
+function playChime(id){if(!soundOn)return;const notes={door:[659,784,988],tree:[784,988,1175],lantern:[587,784],stream:[523,659,784],snowman:[659,880,784],gift:[880,1175,1397],chimney:[523,659],time:[659,784,988]};(notes[id]||[659,880]).forEach((n,i)=>tone(n,.28,.035,'sine',i*.085))}
+soundBtn.addEventListener('click',()=>{if(!soundOn){if(!ensureAudio())return;soundOn=true;soundBtn.textContent='♫ Звук: вкл.';musicStep=0;musicLoop();showToast('Звучит тихая новогодняя мелодия')}else{soundOn=false;clearTimeout(musicTimer);soundBtn.textContent='♫ Звук: выкл.';showToast('Звук выключен')}});
+function animate(ts){const dt=Math.min(.04,(ts-last)/1000||.016);last=ts;elapsed+=dt;nightMix=lerp(nightMix,night?1:0,1-Math.exp(-dt*1.2));drawSky();giftBounce=Math.max(0,giftBounce-dt*.72);extraSmoke=Math.max(0,extraSmoke-dt*.5);camera();drawScene();drawOverlay(dt);requestAnimationFrame(animate)}
+window.addEventListener('resize',resize);resize();requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
