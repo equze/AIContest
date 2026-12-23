@@ -1,0 +1,43 @@
+{
+  "title": "Мой Лева",
+  "description": "Ухаживай и взаимодействуй с Левой",
+  "date": "2026-12-23",
+  "models": {
+    "gigachat.html": {
+      "shortName": "GigaChat",
+      "fullName": "GigaChat 4 (Reasoning) ",
+      "time": "7м 5с",
+      "revisions": 0
+    },
+    "aliceai.html": {
+      "shortName": "Алиса AI",
+      "fullName": "Alice AI LLM (Expert)",
+      "time": "7м 01с",
+      "revisions": 1
+    },
+    "deepseek-browser.html": {
+      "shortName": "DeepSeek Browser",
+      "fullName": "DeepSeek Browser (Thinking)",
+      "time": "1м 45с",
+      "revisions": 0
+    },
+    "deepseek.html": {
+      "shortName": "DeepSeek",  
+      "fullName": "DeepSeek V4.1 Flash 1214 (high)",
+      "time": "35м 1с",
+      "revisions": 0
+    },
+    "gpt.html": {
+      "shortName": "ChatGPT",
+      "fullName": "GPT-5.6 Luna (Thinking)",
+      "time": "2м 47с",
+      "revisions": 0  
+    },
+    "claude.html": {
+      "shortName": "Claude",
+      "fullName": "Claude Sonnet 5.6 (Medium)",
+      "time": "1м 46с",
+      "revisions": 0
+    }
+  }
+}

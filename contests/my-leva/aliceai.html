@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мой Лева</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:radial-gradient(1200px 800px at 50% -10%, #33406e, #14182b);display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:"PT Sans","Segoe UI",Arial,sans-serif;user-select:none}
+#game{position:relative;width:min(97vw,900px);height:min(94vh,640px);border-radius:26px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);background:#5c4632}
+#stage{position:absolute;inset:0;overflow:hidden;touch-action:none}
+.room{position:absolute;inset:0;opacity:0;transition:opacity .45s;pointer-events:none}
+.room.active{opacity:1;pointer-events:auto}
+.wall{position:absolute;left:0;right:0;top:0;height:66%}
+.floor{position:absolute;left:0;right:0;bottom:0;height:34%}
+.floor::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:rgba(0,0,0,.18)}
+.f{position:absolute}
+.wl{position:absolute;border-radius:14px;box-shadow:0 12px 0 rgba(0,0,0,.14),inset 0 -8px 0 rgba(0,0,0,.10)}
+/* --- Лева --- */
+#lewa{position:absolute;left:0;bottom:0;width:190px;height:262px;will-change:transform;cursor:grab;z-index:30}
+#lewa.dragging{cursor:grabbing}
+#lewaSvg{width:100%;height:100%;display:block;overflow:visible}
+#lewaSvg .leg,#lewaSvg .arm,#lewaSvg #browL,#lewaSvg #browR{transition:transform .12s linear}
+#lewaSvg #legL{transform-origin:108px 252px}
+#lewaSvg #legR{transform-origin:131px 252px}
+#lewaSvg #armL{transform-origin:0px 0px}
+#lewaSvg #armR{transform-origin:0px 0px}
+#lewaSvg #torsoG{transform-origin:120px 260px}
+#lewaSvg #bellyE{transform-origin:120px 220px}
+#lewaSvg #headG{transform-origin:120px 140px}
+#lewaSvg #pupils{transition:transform .12s ease-out}
+/* пузырь */
+#bubble{position:absolute;max-width:230px;background:#fffdf6;border:3px solid #3c3527;border-radius:16px;padding:8px 12px;font-size:16px;color:#3c3527;z-index:40;opacity:0;transition:opacity .25s;transform:translate(-50%,0);text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-12px;margin-left:-8px;border:8px solid transparent;border-top:10px solid #3c3527}
+#bubble.show{opacity:1}
+#bubble .em{font-size:19px}
+/* частицы */
+#fx{position:absolute;inset:0;pointer-events:none;z-index:35}
+.pt{position:absolute;pointer-events:none;font-size:20px;will-change:transform,opacity}
+.pt.heart{animation:ptFloat 1.2s ease-out forwards}
+.pt.sweat{animation:ptFall .9s ease-in forwards;font-size:16px}
+.pt.bub{animation:ptRise 1.4s ease-out forwards}
+.pt.zz{animation:ptZ 2s ease-out forwards;font-weight:bold;color:#5d7bd0;font-family:"PT Sans",sans-serif;font-size:22px}
+.pt.crum{animation:ptFall .8s ease-in forwards;font-size:14px}
+.pt.dust{border-radius:50%;background:rgba(120,110,90,.5);animation:ptPuff .6s ease-out forwards}
+.pt.star{animation:ptFloat 1s ease-out forwards;font-size:24px}
+.pt.fly{width:9px;height:9px;border-radius:50%;background:#3c3c2c;box-shadow:0 0 6px #3c3c2c}
+@keyframes ptFloat{0%{opacity:1;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-70px) scale(1.25)}}
+@keyframes ptFall{0%{opacity:1}100%{opacity:0;transform:translateY(70px) translateX(14px)}}
+@keyframes ptRise{0%{opacity:.9;transform:translateY(0) scale(.7)}100%{opacity:0;transform:translateY(-90px) scale(1.4)}}
+@keyframes ptZ{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-60px) translateX(24px) scale(1.1)}}
+@keyframes ptPuff{0%{opacity:.8;transform:scale(.5)}100%{opacity:0;transform:scale(2.2)}}
+/* душ */
+#showerFx{position:absolute;z-index:31;pointer-events:none;display:none}
+#showerFx .drop{position:absolute;top:0;width:4px;height:16px;border-radius:3px;background:linear-gradient(rgba(140,200,255,.1),rgba(160,215,255,.85));animation:dropFall .55s linear infinite}
+@keyframes dropFall{0%{transform:translateY(-30px)}100%{transform:translateY(240px)}}
+#showerFx .steam{position:absolute;bottom:150px;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.16);filter:blur(6px);animation:steamRise 2.2s ease-out infinite}
+@keyframes steamRise{0%{opacity:0;transform:translateY(0) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translateY(-130px) scale(1.7)}}
+#foam{opacity:0;transition:opacity .4s}
+/* беговая дорожка */
+#belt{background:repeating-linear-gradient(90deg,#2a2f3d 0 26px,#3a4152 26px 34px)}
+.rm-gym-active #belt{animation:beltRun .5s linear infinite}
+@keyframes beltRun{0%{background-position:0 0}100%{background-position:34px 0}}
+/* HUD */
+#hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:12px 14px;gap:10px;z-index:60;pointer-events:none}
+#nameChip{background:rgba(20,18,30,.62);backdrop-filter:blur(6px);border:2px solid rgba(255,255,255,.16);color:#fff;border-radius:14px;padding:8px 14px;cursor:pointer;pointer-events:auto;line-height:1.25}
+#nameChip b{font-size:18px}
+#nameChip span{font-size:13px;color:#ffd479;display:block}
+#bars{display:grid;grid-template-columns:repeat(5,auto);gap:6px;align-items:center;background:rgba(20,18,30,.62);backdrop-filter:blur(6px);border:2px solid rgba(255,255,255,.16);border-radius:14px;padding:9px 12px;pointer-events:auto}
+.bar{width:74px}
+.bar label{font-size:11px;color:#cfd4ea;display:block;margin-bottom:2px;white-space:nowrap}
+.bar .tr{height:10px;border-radius:6px;background:rgba(255,255,255,.16);overflow:hidden}
+.bar .fl{height:100%;border-radius:6px;background:linear-gradient(90deg,#7ecb7e,#4caf50);transition:width .4s;transform-origin:left}
+.bar.low .fl{background:linear-gradient(90deg,#f0a24c,#e35d3c)}
+/* панели */
+#roomsBar{position:absolute;left:12px;bottom:12px;display:flex;gap:7px;z-index:60;flex-wrap:wrap;max-width:60%}
+#actionsBar{position:absolute;right:12px;bottom:12px;display:flex;gap:7px;z-index:60;flex-wrap:wrap;justify-content:flex-end;max-width:55%}
+.btn{border:none;cursor:pointer;font-family:inherit;font-size:14px;font-weight:bold;color:#fff;padding:9px 13px;border-radius:14px;background:linear-gradient(#4a5680,#333d5e);box-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 16px rgba(0,0,0,.3);transition:transform .12s,filter .15s}
+.btn:hover{filter:brightness(1.18)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.btn.hot{background:linear-gradient(#e0763c,#c05a26)}
+.btn.warn{background:linear-gradient(#d0483c,#a83226)}
+/* модалка */
+#modal{position:absolute;inset:0;background:rgba(10,8,18,.62);display:none;align-items:center;justify-content:center;z-index:100}
+#modal.show{display:flex}
+#sheet{background:linear-gradient(#fffdf6,#f3ecdd);border-radius:22px;padding:20px 22px;max-width:min(92%,540px);width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:88%;overflow:auto}
+#sheet h2{font-size:21px;margin-bottom:10px;color:#3c3527}
+#sheet p{font-size:15px;color:#5c5342;margin-bottom:10px}
+#nameInput{width:100%;font-size:19px;padding:10px 14px;border-radius:12px;border:3px solid #d8cdb4;font-family:inherit;outline:none;margin-bottom:12px}
+#nameInput:focus{border-color:#e0763c}
+.optGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px;margin-bottom:14px}
+.opt{background:#fff;border:3px solid #e4dac2;border-radius:14px;padding:10px 6px;cursor:pointer;text-align:center;transition:transform .12s,border-color .15s}
+.opt:hover{transform:translateY(-2px)}
+.opt.sel{border-color:#e0763c;background:#fff4e6}
+.opt .sw{width:34px;height:34px;border-radius:50%;margin:0 auto 6px;box-shadow:inset -6px -6px 0 rgba(0,0,0,.12)}
+.opt small{display:block;font-size:11px;color:#6b6250}
+.opt b{font-size:13px;color:#3c3527}
+.foodFx{font-size:11px;color:#8a7f68;display:block;margin-top:3px}
+.bigBtn{width:100%;font-size:17px;padding:12px;border:none;border-radius:14px;background:linear-gradient(#e0763c,#c05a26);color:#fff;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 #8a3f18}
+.bigBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #8a3f18}
+.hidden{display:none!important}
+@media (max-width:640px){
+ #bars{grid-template-columns:repeat(3,auto)}
+ .bar{width:56px}
+ #lewa{width:150px;height:207px}
+ #bubble{font-size:14px;max-width:180px}
+}
+</style>
+</head>
+<body>
+<div id="game">
+ <div id="stage">
+
+  <!-- ГОСТИНАЯ -->
+  <div class="room active" id="rm-living">
+   <div class="wall" style="background:linear-gradient(#b9a887,#a3926f)"></div>
+   <div class="floor" style="background:repeating-linear-gradient(90deg,#8a6a45 0 90px,#7d5f3d 90px 96px)"></div>
+   <div class="f" style="left:6%;top:6%;width:190px;height:120px;border:10px solid #6b4a2c;border-radius:12px;background:linear-gradient(#9fd4f0,#cfeaf8);box-shadow:inset 0 0 30px rgba(255,255,255,.4)">
+     <div style="position:absolute;left:18px;top:44px;width:120px;height:34px;border-radius:50%;background:#7fb26a;opacity:.7"></div>
+     <div style="position:absolute;left:80px;top:58px;width:70px;height:22px;border-radius:50%;background:#6da25b;opacity:.8"></div>
+     <div style="position:absolute;left:24px;top:16px;width:52px;height:16px;border-radius:9px;background:rgba(255,255,255,.9)"></div>
+     <div style="position:absolute;left:110px;top:24px;width:40px;height:13px;border-radius:8px;background:rgba(255,255,255,.8)"></div>
+   </div>
+   <div class="f wl" style="right:4%;bottom:22%;width:230px;height:96px;background:linear-gradient(#c25b3d,#a8482e)"></div>
+   <div class="f" style="right:4.5%;bottom:calc(22% + 84px);width:220px;height:52px;border-radius:20px 20px 6px 6px;background:linear-gradient(#d16a4b,#b3543a)"></div>
+   <div class="f" style="right:12%;bottom:calc(22% + 20px);width:74px;height:56px;border-radius:12px;background:#e5b23f;box-shadow:inset 0 -8px 0 rgba(0,0,0,.15)"></div>
+   <div class="f" style="right:calc(12% + 86px);bottom:calc(22% + 20px);width:74px;height:56px;border-radius:12px;background:#3f7d5c;box-shadow:inset 0 -8px 0 rgba(0,0,0,.15)"></div>
+   <div class="f" style="left:32%;bottom:24%;width:180px;height:76px;border-radius:14px;background:linear-gradient(#5a5a66,#2f2f3a);box-shadow:0 10px 0 rgba(0,0,0,.2)">
+     <div style="position:absolute;inset:8px;border-radius:8px;background:linear-gradient(135deg,#7ea8d8,#3c5a86)"><div style="position:absolute;left:12px;top:10px;width:34px;height:10px;border-radius:5px;background:rgba(255,255,255,.5)"></div></div>
+   </div>
+   <div class="f" style="left:36%;bottom:21%;width:40px;height:16px;background:#3a2a1c;border-radius:4px"></div>
+   <div class="f" style="left:50%;bottom:16%;width:280px;height:70px;border-radius:50%;background:radial-gradient(#b06b45,#8f5330);opacity:.85"></div>
+   <div class="f" style="left:2%;bottom:26%;width:54px;height:64px;background:#b5563a;border-radius:8px 8px 16px 16px"></div>
+   <svg class="f" style="left:1%;bottom:calc(26% + 52px);width:64px;height:80px" viewBox="0 0 60 70"><rect x="26" y="30" width="8" height="36" fill="#7d5a35"/><ellipse cx="30" cy="18" rx="22" ry="20" fill="#3f7d5c"/><ellipse cx="12" cy="30" rx="12" ry="9" fill="#356b4f"/><ellipse cx="48" cy="30" rx="12" ry="9" fill="#356b4f"/></svg>
+  </div>
+
+  <!-- КУХНЯ -->
+  <div class="room" id="rm-kitchen">
+   <div class="wall" style="background:linear-gradient(#d8c9a8,#c4b48f)"></div>
+   <div class="wall" style="background:repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 60px,transparent 60px 62px)"></div>
+   <div class="floor" style="background:repeating-linear-gradient(45deg,#9a7752 0 60px,#8a6a46 60px 66px)"></div>
+   <div class="f" id="fridge" style="left:5%;bottom:26%;width:120px;height:240px;background:linear-gradient(#f2f6f8,#cfd9e2);border-radius:14px;box-shadow:0 12px 0 rgba(0,0,0,.16);cursor:pointer">
+     <div style="position:absolute;left:0;right:0;top:34%;height:5px;background:#aab7c4"></div>
+     <div style="position:absolute;right:12px;top:14%;width:7px;height:56px;border-radius:4px;background:#8fa0b3"></div>
+     <div style="position:absolute;right:12px;top:42%;width:7px;height:80px;border-radius:4px;background:#8fa0b3"></div>
+     <div style="position:absolute;left:14px;top:14px;width:14px;height:14px;border-radius:50%;background:#e8b23f"></div>
+     <div style="position:absolute;left:14px;top:48%;width:12px;height:12px;border-radius:50%;background:#7ecb7e"></div>
+   </div>
+   <div class="f wl" style="right:30%;bottom:26%;width:250px;height:110px;background:linear-gradient(#9a7752,#7d5f3d)"></div>
+   <div class="f" style="right:31%;bottom:calc(26% + 104px);width:240px;height:16px;background:#cfd9e2;border-radius:6px"></div>
+   <div class="f" style="right:44%;bottom:calc(26% + 118px);width:70px;height:44px;border-radius:6px;background:#4a4f5c;box-shadow:inset 0 0 0 3px #31353f"></div>
+   <div style="position:absolute;right:45.5%;bottom:calc(26% + 130px);width:16px;height:16px;border-radius:50%;background:#e0763c;box-shadow:inset 0 -4px 0 #a84e1c;animation:burnPulse 1.2s ease-in-out infinite"></div>
+   <div style="position:absolute;right:calc(44% + 30px);bottom:calc(26% + 130px);width:16px;height:16px;border-radius:50%;background:#4a4f5c;box-shadow:inset 0 -4px 0 #31353f"></div>
+   <div class="f" style="right:16%;bottom:26%;width:150px;height:150px;background:rgba(160,220,255,.18);border:8px solid #7a5230;border-radius:12px;overflow:hidden">
+     <div style="position:absolute;inset:0;background:linear-gradient(#a7d6f2,#dff0fa)"></div>
+     <div style="position:absolute;left:16px;bottom:18px;width:22px;height:16px;border:3px solid #7a5230;border-top:none;border-radius:0 0 8px 8px;background:#fff"></div>
+   </div>
+  </div>
+
+  <!-- ВАННАЯ -->
+  <div class="room" id="rm-bath">
+   <div class="wall" style="background:repeating-linear-gradient(90deg,#cfe4ee 0 54px,#bcd4e2 54px 58px),linear-gradient(#cfe4ee,#bcd4e2)"></div>
+   <div class="floor" style="background:repeating-conic-gradient(#8fa8b8 0 25%,#a3bccb 0 50%) 0 0/56px 56px"></div>
+   <div class="f" id="cabin" style="left:6%;bottom:26%;width:190px;height:210px;background:linear-gradient(rgba(190,230,250,.28),rgba(190,230,250,.12));border:6px solid #9db8c8;border-radius:16px 16px 4px 4px;cursor:pointer">
+     <div style="position:absolute;right:8px;top:6px;width:10px;height:10px;border-radius:50%;background:#5c768a"></div>
+     <div style="position:absolute;right:11px;top:14px;width:4px;height:26px;background:#5c768a"></div>
+     <div style="position:absolute;right:2px;top:38px;width:20px;height:10px;border-radius:0 0 8px 8px;background:#7d99ad"></div>
+     
+   </div>
+   <div class="f" id="tub" style="left:34%;bottom:24%;width:230px;height:88px;background:linear-gradient(#ffffff,#d7e2ea);border-radius:18px 18px 28px 28px;box-shadow:0 12px 0 rgba(0,0,0,.14)"></div>
+   <div class="f" style="left:37%;bottom:calc(24% + 62px);width:210px;height:20px;border-radius:10px;background:#eef4f8"></div>
+   <div class="f" style="left:40%;bottom:calc(24% + 26px);width:110px;height:34px;border-radius:0 0 16px 16px;background:linear-gradient(#bcdcea,#9cc2d6)"></div>
+   <div class="f" style="left:calc(34% + 200px);bottom:calc(24% + 70px);width:34px;height:14px;border-radius:0 0 8px 8px;background:#8fa8b8"></div>
+   <div class="f" id="toilet" style="right:16%;bottom:26%;width:96px;height:150px;cursor:pointer">
+     <div style="position:absolute;left:12px;bottom:0;width:72px;height:74px;background:#f4f8fa;border-radius:10px 10px 34px 34px;box-shadow:0 8px 0 rgba(0,0,0,.12)"></div>
+     <div style="position:absolute;left:2px;bottom:52px;width:92px;height:30px;border-radius:15px;background:#ffffff;box-shadow:inset 0 -6px 0 #cfdbe4"></div>
+     <div style="position:absolute;left:16px;bottom:78px;width:64px;height:76px;background:#eef4f8;border-radius:10px;box-shadow:inset 0 8px 0 #d7e2ea"></div>
+     <div style="position:absolute;right:-4px;bottom:104px;width:16px;height:30px;border-radius:8px;background:#c3d2dc"></div>
+   </div>
+   <div class="f" style="right:36%;bottom:26%;width:120px;height:70px;background:#eef4f8;border-radius:12px;box-shadow:inset 0 -8px 0 #cfdbe4"></div>
+   <div class="f" style="right:37%;bottom:calc(26% + 66px);width:110px;height:120px;border-radius:56px 56px 12px 12px;background:linear-gradient(#a7d6f2,#dff0fa);border:6px solid #9db8c8"></div>
+  </div>
+
+  <!-- СПАЛЬНЯ -->
+  <div class="room" id="rm-bed">
+   <div class="wall" style="background:linear-gradient(#7c86a8,#6a749a)"></div>
+   <div class="wall" style="background:radial-gradient(circle at 80% 30%,rgba(255,255,255,.12),transparent 30%)"></div>
+   <div class="floor" style="background:linear-gradient(#8a7256,#7a6448)"></div>
+   <div class="f" style="left:34%;bottom:26%;width:270px;height:26px;background:#4a3626;border-radius:6px 6px 0 0"></div>
+   <div class="f" id="bed" style="left:36%;bottom:calc(26% + 22px);width:250px;height:64px;background:linear-gradient(#d8cbb2,#c4b598);border-radius:12px;cursor:pointer;box-shadow:0 10px 0 rgba(0,0,0,.16)">
+     <div style="position:absolute;left:14px;top:-20px;width:86px;height:34px;border-radius:14px;background:#fff;box-shadow:inset 0 -8px 0 #e2e8ef"></div>
+     <div style="position:absolute;right:0;top:-12px;width:190px;height:44px;border-radius:12px;background:linear-gradient(#5a72b8,#47609f)"></div>
+   </div>
+   <div class="f" style="left:33.2%;bottom:calc(26% + 84px);width:290px;height:92px;background:linear-gradient(#7d5a35,#64472a);border-radius:14px 14px 0 0"></div>
+   <div class="f" id="wardrobe" style="right:5%;bottom:26%;width:190px;height:250px;background:linear-gradient(#8a6236,#6f4c28);border-radius:12px;cursor:pointer;box-shadow:0 12px 0 rgba(0,0,0,.18)">
+     <div style="position:absolute;left:8px;top:8px;bottom:8px;width:44%;background:linear-gradient(#9a7040,#7d5a30);border-radius:8px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.12)"></div>
+     <div style="position:absolute;right:8px;top:8px;bottom:8px;width:44%;background:linear-gradient(#9a7040,#7d5a30);border-radius:8px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.12)"></div>
+     <div style="position:absolute;left:47%;top:45%;width:7px;height:24px;border-radius:4px;background:#e8d8a8"></div>
+     <div style="position:absolute;left:51%;top:45%;width:7px;height:24px;border-radius:4px;background:#e8d8a8"></div>
+     <div style="position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:16px">👕</div>
+   </div>
+   <div class="f" style="left:6%;bottom:26%;width:16px;height:150px;background:#4a3626;border-radius:8px"></div>
+   <div class="f" style="left:2.5%;bottom:calc(26% + 146px);width:110px;height:64px;background:linear-gradient(#e8b23f,#c9942a);border-radius:12px 12px 20px 20px;box-shadow:0 6px 12px rgba(0,0,0,.2)"></div>
+   <div class="f" style="left:20%;top:8%;width:150px;height:110px;border:8px solid #5c4632;border-radius:12px;background:linear-gradient(#2c3860,#4a5a8c)"></div>
+   <div style="position:absolute;left:calc(20% + 92px);top:calc(8% + 24px);width:36px;height:36px;border-radius:50%;background:#f4ecd0;box-shadow:-9px 0 0 -7px rgba(0,0,0,.25)"></div>
+   <div style="position:absolute;left:calc(20% + 20px);top:calc(8% + 18px);width:5px;height:5px;border-radius:50%;background:#fff"></div>
+   <div style="position:absolute;left:calc(20% + 56px);top:calc(8% + 60px);width:4px;height:4px;border-radius:50%;background:#fff"></div>
+   <div style="position:absolute;left:calc(20% + 120px);top:calc(8% + 78px);width:5px;height:5px;border-radius:50%;background:#fff"></div>
+  </div>
+
+  <!-- СПОРТЗАЛ -->
+  <div class="room" id="rm-gym">
+   <div class="wall" style="background:linear-gradient(#8c9aa8,#78868f)"></div>
+   <div class="floor" style="background:repeating-linear-gradient(0deg,#6b5540 0 40px,#5f4a37 40px 80px)"></div>
+   <div class="f" id="tread" style="left:34%;bottom:24%;width:220px;height:120px;cursor:pointer">
+     <div id="belt" style="position:absolute;left:8px;bottom:0;width:190px;height:30px;border-radius:6px"></div>
+     <div style="position:absolute;left:0;bottom:26px;width:206px;height:14px;background:#3a4152;border-radius:7px"></div>
+     <div style="position:absolute;left:14px;bottom:38px;width:12px;height:96px;background:#6b7280;border-radius:6px"></div>
+     <div style="position:absolute;right:14px;bottom:38px;width:12px;height:96px;background:#6b7280;border-radius:6px"></div>
+     <div style="position:absolute;left:6px;bottom:128px;width:190px;height:16px;background:#6b7280;border-radius:8px"></div>
+     <div style="position:absolute;left:30px;bottom:136px;width:70px;height:26px;border-radius:6px;background:#22252e;color:#7ee08a;font-size:11px;display:flex;align-items:center;justify-content:center;font-family:monospace" id="treadDisp">ГОТОВ</div>
+   </div>
+   <div class="f" style="right:6%;bottom:26%;width:200px;height:20px;background:#5c4a36;border-radius:6px"></div>
+   <div class="f" style="right:7%;bottom:calc(26% + 18px);width:40px;height:60px;background:repeating-linear-gradient(#9aa0aa 0 12px,#5b6068 12px 22px);border-radius:6px"></div>
+   <div class="f" style="right:calc(7% + 52px);bottom:calc(26% + 18px);width:40px;height:60px;background:repeating-linear-gradient(#9aa0aa 0 12px,#5b6068 12px 22px);border-radius:6px"></div>
+   <div class="f" style="right:calc(7% + 104px);bottom:calc(26% + 18px);width:40px;height:60px;background:repeating-linear-gradient(#9aa0aa 0 12px,#5b6068 12px 22px);border-radius:6px"></div>
+   <div class="f" style="left:5%;top:10%;width:170px;height:200px;background:#fdfaf2;border-radius:10px;transform:rotate(-2deg);box-shadow:0 10px 20px rgba(0,0,0,.25);padding:12px;text-align:center">
+     <div style="display:flex;align-items:center;justify-content:center;gap:4px;margin-top:4px"><div style="width:10px;height:30px;background:#4a4f5c;border-radius:3px"></div><div style="width:52px;height:9px;background:#9aa0aa;border-radius:5px"></div><div style="width:10px;height:30px;background:#4a4f5c;border-radius:3px"></div></div>
+     <div style="font-weight:bold;color:#c04a2c;font-size:26px;letter-spacing:2px">КАЧ!</div>
+     <div style="font-size:12px;color:#6b6250;margin-top:4px">Нет боли — нет Лёвы.<br>(то есть Левы)</div>
+   </div>
+   <div class="f" style="right:8%;top:12%;width:44px;height:110px;background:linear-gradient(#3a5a8c,#2c466e);border-radius:10px"></div>
+  </div>
+
+  <div id="lewa">
+   <svg id="lewaSvg" viewBox="0 0 240 330" aria-label="Лева">
+    <defs>
+      <radialGradient id="swGrad" cx="42%" cy="32%" r="75%">
+        <stop offset="0%" stop-color="var(--swHi,#4356a8)"/>
+        <stop offset="100%" stop-color="var(--sw,#2b3a7e)"/>
+      </radialGradient>
+      <radialGradient id="skinGrad" cx="40%" cy="30%" r="80%">
+        <stop offset="0%" stop-color="#f7d3a8"/>
+        <stop offset="100%" stop-color="#eab684"/>
+      </radialGradient>
+    </defs>
+    <ellipse id="shadowE" cx="120" cy="318" rx="60" ry="10" fill="rgba(20,16,10,.30)"/>
+    <g id="charG">
+      <g id="legL" class="leg"><rect x="99" y="252" width="17" height="54" rx="8" fill="var(--swd,#222d61)"/><ellipse cx="107" cy="310" rx="16" ry="9" fill="#dfe4ec"/></g>
+      <g id="legR" class="leg"><rect x="124" y="252" width="17" height="54" rx="8" fill="var(--swd,#222d61)"/><ellipse cx="132" cy="310" rx="16" ry="9" fill="#dfe4ec"/></g>
+      <g id="torsoG">
+        <ellipse id="torsoE" cx="120" cy="198" rx="48" ry="64" fill="url(#swGrad)"/>
+        <ellipse id="bellyE" cx="120" cy="220" rx="44" ry="42" fill="var(--sw)"/>
+        <path id="bellyHi" d="M92 206 Q120 222 148 206" stroke="rgba(255,255,255,.22)" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <g id="marks" opacity="0">
+          <path d="M98 234 Q102 244 98 252" stroke="rgba(255,255,255,.55)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M142 234 Q138 244 142 252" stroke="rgba(255,255,255,.55)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </g>
+        <rect x="88" y="252" width="64" height="12" rx="6" fill="var(--swd)"/>
+        <g id="armL" class="arm"><rect x="-9" y="-4" width="18" height="60" rx="9" fill="var(--sw)"/><circle cx="0" cy="58" r="9.5" fill="var(--skin,#f0c297)"/></g>
+        <g id="armR" class="arm"><rect x="-9" y="-4" width="18" height="60" rx="9" fill="var(--sw)"/><circle cx="0" cy="58" r="9.5" fill="var(--skin,#f0c297)"/></g>
+      </g>
+      <g id="headG">
+        <circle cx="74" cy="104" r="9" fill="var(--skin,#f0c297)"/>
+        <circle cx="166" cy="104" r="9" fill="var(--skin,#f0c297)"/>
+        <ellipse cx="120" cy="98" rx="47" ry="43" fill="url(#skinGrad)"/>
+        <ellipse id="chin" cx="120" cy="121" rx="37" ry="21" fill="var(--skin,#f0c297)"/>
+        <path d="M75 94 Q74 52 120 50 Q166 52 165 94 Q150 64 120 66 Q90 64 75 94 Z" fill="#43301f"/>
+        <rect x="72" y="94" width="8" height="14" rx="4" fill="#43301f"/>
+        <rect x="160" y="94" width="8" height="14" rx="4" fill="#43301f"/>
+        <g id="browL"><rect x="84" y="76" width="21" height="6" rx="3" fill="#43301f"/></g>
+        <g id="browR"><rect x="135" y="76" width="21" height="6" rx="3" fill="#43301f"/></g>
+        <g id="eyesOpen">
+          <ellipse cx="99" cy="92" rx="8.5" ry="10" fill="#fff"/>
+          <ellipse cx="141" cy="92" rx="8.5" ry="10" fill="#fff"/>
+          <g id="pupils"><circle cx="101" cy="94" r="4.4" fill="#2a2530"/><circle cx="143" cy="94" r="4.4" fill="#2a2530"/></g>
+        </g>
+        <g id="eyesClosed" opacity="0">
+          <path d="M90 92 Q99 99 108 92" stroke="#3a2a1c" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M132 92 Q141 99 150 92" stroke="#3a2a1c" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </g>
+        <ellipse cx="120" cy="106" rx="8" ry="6.5" fill="#e0a878"/>
+        <ellipse cx="109" cy="114" rx="11" ry="4.6" fill="#43301f" transform="rotate(-9 109 114)"/>
+        <ellipse cx="131" cy="114" rx="11" ry="4.6" fill="#43301f" transform="rotate(9 131 114)"/>
+        <path id="mouth" d="M106 120 Q120 130 134 120" fill="none" stroke="#5b3324" stroke-width="3.5" stroke-linecap="round"/>
+        <ellipse id="blushL" cx="88" cy="107" rx="9" ry="5" fill="#ff9d9d" opacity="0"/>
+        <ellipse id="blushR" cx="152" cy="107" rx="9" ry="5" fill="#ff9d9d" opacity="0"/>
+        <g id="pimples"></g>
+        <g id="foam">
+          <circle cx="98" cy="66" r="11" fill="#fff" opacity=".95"/><circle cx="118" cy="58" r="13" fill="#fff" opacity=".95"/>
+          <circle cx="140" cy="66" r="11" fill="#fff" opacity=".95"/><circle cx="108" cy="76" r="9" fill="#fff" opacity=".9"/>
+          <circle cx="132" cy="78" r="9" fill="#fff" opacity=".9"/><circle cx="120" cy="70" r="10" fill="#fff"/>
+        </g>
+        <g id="glassesG" opacity="0">
+          <circle cx="99" cy="92" r="12" fill="rgba(190,225,255,.22)" stroke="#33333d" stroke-width="3.5"/>
+          <circle cx="141" cy="92" r="12" fill="rgba(190,225,255,.22)" stroke="#33333d" stroke-width="3.5"/>
+          <path d="M111 92 Q120 86 129 92" stroke="#33333d" stroke-width="3.5" fill="none"/>
+        </g>
+        <g id="hatCap" opacity="0">
+          <path d="M74 74 Q76 40 120 38 Q164 40 166 74 L166 66 Q164 32 120 30 Q76 32 74 66 Z" fill="#d94f4f"/>
+          <path d="M74 74 A46 34 0 0 1 166 74 Q120 84 74 74 Z" fill="#d94f4f"/>
+          <rect x="150" y="66" width="26" height="9" rx="4.5" fill="#b03a2e" transform="rotate(8 150 70)"/>
+          <circle cx="120" cy="36" r="5" fill="#f2c14e"/>
+        </g>
+        <g id="hatBeanie" opacity="0">
+          <path d="M72 76 Q74 38 120 36 Q166 38 168 76 Q120 64 72 76 Z" fill="#5a8fd6"/>
+          <rect x="70" y="68" width="100" height="14" rx="7" fill="#4777bd"/>
+          <circle cx="120" cy="34" r="8" fill="#fff"/>
+        </g>
+        <g id="hatCrown" opacity="0">
+          <path d="M84 66 L84 40 L98 54 L110 34 L120 52 L130 34 L142 54 L156 40 L156 66 Z" fill="#f2c14e" stroke="#c9992a" stroke-width="2"/>
+        </g>
+      </g>
+    </g>
+   </svg>
+  </div>
+  <div id="showerFx"></div>
+  <div id="fx"></div>
+  <div id="bubble"><span id="bubbleText"></span></div>
+ </div>
+
+ <div id="hud">
+   <div id="nameChip"><b id="chipName">Лева</b><span id="chipW">86 кг</span></div>
+   <div id="bars">
+     <div class="bar" id="barFullW"><label>🍗 Сытость</label><div class="tr"><div class="fl"></div></div></div>
+     <div class="bar" id="barEnergyW"><label>⚡ Энергия</label><div class="tr"><div class="fl"></div></div></div>
+     <div class="bar" id="barHygW"><label>🫧 Чистота</label><div class="tr"><div class="fl"></div></div></div>
+     <div class="bar" id="barHappyW"><label>😊 Настроение</label><div class="tr"><div class="fl"></div></div></div>
+     <div class="bar" id="barBlW"><label>🚽 Пузырь</label><div class="tr"><div class="fl"></div></div></div>
+   </div>
+ </div>
+
+ <div id="roomsBar">
+   <button class="btn" data-room="living">🛋 Гостиная</button>
+   <button class="btn" data-room="kitchen">🍳 Кухня</button>
+   <button class="btn" data-room="bath">🛁 Ванная</button>
+   <button class="btn" data-room="bed">🛏 Спальня</button>
+   <button class="btn" data-room="gym">🏋 Спортзал</button>
+ </div>
+ <div id="actionsBar"></div>
+
+ <div id="modal"><div id="sheet"></div></div>
+</div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const rand=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[(Math.random()*a.length)|0];
+
+/* ---------- звук ---------- */
+let AC=null;
+function tone(f,d,type,v,delay){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const t0=AC.currentTime+(delay||0);
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||'sine';o.frequency.value=f;
+    g.gain.setValueAtTime(v||.12,t0);
+    g.gain.exponentialRampToValueAtTime(.001,t0+d);
+    o.connect(g);g.connect(AC.destination);
+    o.start(t0);o.stop(t0+d);
+  }catch(e){}
+}
+const sfx={
+  pop(){tone(520,.09,'sine',.15);tone(760,.12,'sine',.1,.05)},
+  munch(){tone(180+Math.random()*60,.07,'square',.06)},
+  burp(){tone(120,.25,'sawtooth',.12);tone(90,.3,'sawtooth',.1,.08)},
+  splash(){tone(700,.2,'sine',.06);tone(400,.3,'triangle',.08,.06)},
+  flush(){tone(220,.5,'sawtooth',.09);tone(330,.4,'sawtooth',.07,.15)},
+  whist(){tone(880,.2,'sine',.08);tone(660,.25,'sine',.08,.18)},
+  grunt(){tone(140,.15,'square',.1)},
+  ding(){tone(880,.12,'sine',.1);tone(1320,.2,'sine',.1,.1)},
+  thud(){tone(90,.12,'sine',.2)}
+};
+
+/* ---------- состояние ---------- */
+const DEF={seen:false,name:'Лева',weight:86,full:62,energy:72,hyg:66,happy:70,bl:38,outfit:'classic',hat:'none',glasses:false,room:'living',x:.5,h:0,mil:{c100:false,c150:false,c60:false}};
+let S=Object.assign({},DEF);
+try{const raw=localStorage.getItem('leva_save_v1');if(raw)S=Object.assign({},DEF,JSON.parse(raw));}catch(e){}
+function save(){try{S.x=R.x/Math.max(1,stageW);localStorage.setItem('leva_save_v1',JSON.stringify(S));}catch(e){}}
+
+const OUTFITS={
+  classic:{n:'Классика',sw:'#2b3a7e',swHi:'#4356a8',swd:'#222d61',d:'+0'},
+  sport:{n:'Спортивка',sw:'#d94f4f',swHi:'#ef6a5a',swd:'#b03a2e',d:'+2 к бодрости'},
+  hoodie:{n:'Худи',sw:'#7d828c',swHi:'#9aa0aa',swd:'#5c616b',d:'уютно'},
+  pajama:{n:'Пижама',sw:'#7ec8e3',swHi:'#a3dff2',swd:'#5ba4c4',d:'для сна'},
+  holiday:{n:'Праздничная',sw:'#e8a63f',swHi:'#f6c65e',swd:'#c9822a',d:'торжество'}
+};
+const HATS={none:'Без головного убора',cap:'Кепка',beanie:'Шапка',crown:'Корона'};
+
+/* ---------- ссылки на DOM ---------- */
+const stage=$('#stage'),game=$('#game');
+const lewa=$('#lewa');
+const E={charG:$('#charG'),torsoG:$('#torsoG'),torsoE:$('#torsoE'),bellyE:$('#bellyE'),chin:$('#chin'),armL:$('#armL'),armR:$('#armR'),
+ legL:$('#legL'),legR:$('#legR'),headG:$('#headG'),pupils:$('#pupils'),eyesOpen:$('#eyesOpen'),eyesClosed:$('#eyesClosed'),
+ mouth:$('#mouth'),browL:$('#browL'),browR:$('#browR'),blushL:$('#blushL'),blushR:$('#blushR'),
+ pimples:$('#pimples'),marks:$('#marks'),foam:$('#foam'),shadowE:$('#shadowE'),
+ bubble:$('#bubble'),bubbleText:$('#bubbleText'),fx:$('#fx'),showerFx:$('#showerFx'),
+ chipName:$('#chipName'),chipW:$('#chipW'),modal:$('#modal'),sheet:$('#sheet')};
+
+/* прыщики — генерируются один раз */
+(function(){
+  const spots=[[98,68],[112,62],[126,64],[136,70],[86,98],[156,100],[110,128],[132,126],[92,80],[146,82]];
+  spots.forEach(p=>{
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1]);
+    c.setAttribute('r',(2.2+Math.random()*1.4).toFixed(1));
+    c.setAttribute('fill','#e06666');
+    E.pimples.appendChild(c);
+  });
+})();
+
+/* ---------- рантайм ---------- */
+let stageW=0,stageH=0;
+function measure(){const r=stage.getBoundingClientRect();stageW=r.width;stageH=r.height;}
+window.addEventListener('resize',measure);measure();
+
+const R={x:0,h:0,vx:0,vh:0,dragging:false,moved:false,dragOffX:0,dragOffY:0,lastPX:0,lastPY:0,
+ target:null,after:null,busy:null,busyT:0,busyMax:0,running:false,sleeping:false,
+ phase:0,bob:0,airborne:false,lastPet:0,petCount:0,annoyUntil:0,
+ nextAuto:8,nextFly:0,flying:false,mood:'ok',muscleT:0,pointer:{x:0,y:0}};
+
+R.x=stageW/2;R.h=0;window.addEventListener('load',()=>{measure();R.x=clamp(stageW/2,70,Math.max(71,stageW-70));});
+
+/* ---------- фразы ---------- */
+const PH={
+ petHead:['Хе-хе, щекотно!','Приятно же…','Ещё, ещё!','Ты мой любимый человек!','Мур… кхм. Не слышал ты этого.'],
+ petBelly:['Ай, животик!','Хе-хе, тикильно!','Бум! Я упругий!','Не тыкай, он думает!'],
+ annoyed:['Эй, хватит!','Ай! Хватит щекотать!','Ну всё, обиделся!'],
+ hungry:['Жрать хочется…','В холодильнике пусто?','Кушать хочу!','Я слышу запах… а нет.'],
+ tired:['Устал я…','Глаза слипаются…','Хочу спа-а-ать…'],
+ dirty:['Я что-то пахну?','Надо бы помыться…','Морда чешется.'],
+ toilet:['Мне надо по-маленькому…','Туалет срочно!','Ой-ой-ой…'],
+ bored:['Скучно…','Погладь меня!','Чё делаем?','Может, мячик бросим?'],
+ sad:['Мне грустно…','Всё пропало… шавермы нет…'],
+ fat:['Я что, потолстел?','Кофта жмёт в боках…','Штаны держатся на честном слове.'],
+ thin:['Я худею? Ну наконец-то!'],
+ eatDone:['Бурп!','Вкусно было!','Ещё бы добавил…','Спасибо!'],
+ runDone:['Фух! Аж потёк…','Всё, не могу больше!','Я как выжатый лимон'],
+ washDone:['Свежесть — это приятно','Чистенький!','Пахну теперь хорошо'],
+ toiletDone:['Как выдохнул!','Уф-ф, полегчало','Порядок!'],
+ wake:['А-а-а, я спал!','Ещё пять минуточек…','Доброе утро, что ли…'],
+ lifted:['Ну как, накачался?','Я — гора мышц! (почти)','Ох, руки ватные'],
+ playDone:['Классно!','Ещё разок!','Ух ты, сколько адреналина!'],
+ dragGrab:['Ой-ой-ой!','Куда меня?!','Я не самолёт!'],
+ fallLand:['Плюх!','Ой…','Ноги целы? Ноги целы.'],
+ eatStart:['Ням-ням!','Ммм, вкуснятина!','Не спасайте еду, спасайте меня!']
+};
+
+/* ---------- частицы ---------- */
+function spawn(kind,x,y,txt){
+  const d=document.createElement('div');
+  d.className='pt '+kind;
+  d.style.left=x+'px';d.style.top=y+'px';
+  if(txt)d.textContent=txt;
+  E.fx.appendChild(d);
+  setTimeout(()=>d.remove(),2200);
+}
+function charTopY(){return stageH-R.h-262;}
+function fxAtChar(kind,dy,txt,offx){
+  spawn(kind,R.x+(offx||rand(-30,30)),charTopY()+(dy==null?rand(30,120):dy),txt);
+}
+function burst(kind,n,dy,txt){
+  for(let i=0;i<n;i++)setTimeout(()=>fxAtChar(kind,dy,txt),i*120);
+}
+
+/* ---------- речь ---------- */
+let bubbleTimer=null,sayCool=0;
+function say(txt,dur){
+  E.bubbleText.textContent=txt;
+  E.bubble.classList.add('show');
+  clearTimeout(bubbleTimer);
+  bubbleTimer=setTimeout(()=>E.bubble.classList.remove('show'),(dur||2.6)*1000);
+}
+function maybeSay(arr,cool){
+  const now=performance.now();
+  if(now-sayCool<(cool||2200))return;
+  sayCool=now;say(pick(arr));
+}
+
+/* ---------- визуал персонажа ---------- */
+function bellyRx(){return 34+(S.weight-55)*0.60;}
+function applyOutfit(){
+  const o=OUTFITS[S.outfit]||OUTFITS.classic;
+  const st=lewaSvg.style;
+  st.setProperty('--sw',o.sw);st.setProperty('--swHi',o.swHi);st.setProperty('--swd',o.swd);
+  ['hatCap','hatBeanie','hatCrown'].forEach(id=>{const g=$('#'+id);if(g)g.setAttribute('opacity',id==='hat'+(S.hat[0].toUpperCase()+S.hat.slice(1))?'1':'0');});
+  $('#glassesG').setAttribute('opacity',S.glasses?'1':'0');
+}
+const lewaSvg=$('#lewaSvg');
+
+function setMouth(d,fill,stroke){
+  E.mouth.setAttribute('d',d);
+  if(fill){E.mouth.setAttribute('fill',fill);E.mouth.setAttribute('stroke','none');}
+  else{E.mouth.setAttribute('fill','none');E.mouth.setAttribute('stroke',stroke||'#5b3324');}
+}
+let eatPhase=0;
+function drawMood(t){
+  let mouth='idle',brows=0,blush=0,openEyes=true;
+  if(R.sleeping){mouth='sleep';openEyes=false;}
+  else if(R.busy==='eat'||R.busy==='munch'){mouth=(Math.floor(eatPhase*6)%2)?'open':'chew';}
+  else if(R.busy==='toilet'){mouth='strain';}
+  else if(R.busy==='lift'){mouth='strain';}
+  else if(R.running||R.busy==='run'){mouth='flat';}
+  else if(R.busy==='shower'){mouth='happy';}
+  else if(R.annoyUntil>performance.now()){mouth='frown';brows=-14;}
+  else if(S.happy>75||R.mood==='happy'){mouth='happy';blush=.55;}
+  else if(S.happy<30||R.mood==='sad'){mouth='sad';brows=8;}
+  else if(S.happy<45){mouth='flat';}
+  else{mouth='idle';}
+  if(R.mood==='shock'){mouth='shock';brows=-10;}
+
+  const M={
+    idle:['M106 120 Q120 129 134 120',null],
+    happy:['M102 117 Q120 134 138 117 Q120 126 102 117 Z','#8a4a3f'],
+    open:['M104 114 Q120 140 136 114 Q120 122 104 114 Z','#8a4a3f'],
+    chew:['M104 116 Q120 126 136 116 Q120 120 104 116 Z','#8a4a3f'],
+    frown:['M106 126 Q120 114 134 126',null],
+    sad:['M107 125 Q120 115 133 125',null],
+    flat:['M108 122 L132 122',null],
+    shock:['M106 112 Q120 146 134 112 Q120 120 106 112 Z','#7a3b3b'],
+    strain:['M108 118 Q120 124 132 118 Q120 138 108 118 Z','#7a3b3b'],
+    sleep:['M110 122 Q120 125 130 122',null]
+  };
+  const m=M[mouth]||M.idle;
+  setMouth(m[0],m[1]);
+
+  E.browL.style.transform='rotate('+(-brows)+'deg)';
+  E.browR.style.transform='rotate('+(brows)+'deg)';
+  E.browL.setAttribute('transform','');
+  E.browL.firstElementChild.setAttribute('transform','translate('+(brows>0?brows*0.25:0)+' '+(brows!==0?4:0)+') rotate('+(-brows)+' '+(brows<0?105:94)+' 79)');
+  E.browR.firstElementChild.setAttribute('transform','translate('+(brows<0?-brows*0.25:0)+' '+(brows!==0?4:0)+') rotate('+(brows)+' '+(brows>0?135:146)+' 79)');
+  E.blushL.setAttribute('opacity',blush);
+  E.blushR.setAttribute('opacity',blush);
+  E.eyesOpen.setAttribute('opacity',openEyes?'1':'0');
+  E.eyesClosed.setAttribute('opacity',openEyes?'0':'1');
+}
+function drawBody(t){
+  const brx=bellyRx();
+  E.torsoE.setAttribute('rx',brx.toFixed(1));
+  E.torsoE.setAttribute('ry',(64+(S.weight-70)*0.10).toFixed(1));
+  E.bellyE.setAttribute('rx',(brx*0.92).toFixed(1));
+  E.bellyE.setAttribute('ry',(40+(S.weight-70)*0.06).toFixed(1));
+  E.chin.setAttribute('rx',(36+(S.weight-80)*0.12).toFixed(1));
+  E.marks.setAttribute('opacity',clamp((S.weight-112)/50,0,1)*0.55);
+  const wob=R.wob||0;
+  E.bellyE.setAttribute('transform','scale('+(1+wob).toFixed(3)+' '+(1-wob*0.55).toFixed(3)+')');
+  const br=clamp((62-S.hyg)/50,0,1);
+  E.pimples.setAttribute('opacity',(0.25+br*0.75).toFixed(2));
+}
+function drawPose(t,dt){
+  const walking=R.walking;
+  const running=R.running;
+  const spd=running?15:9.5;
+  if(walking||running)R.phase+=dt*spd; 
+  const amp=running?26:14;
+  const sw=walking?Math.sin(R.phase)*amp:(running?Math.sin(R.phase)*amp:Math.sin(t*1.6)*3);
+  E.legL.style.transform='rotate('+sw.toFixed(1)+'deg)';
+  E.legR.style.transform='rotate('+(-sw).toFixed(1)+'deg)';
+  const lift=(R.busy==='lift')?Math.max(0,Math.sin(t*4.2))*-52:0;
+  const sh=(R.busy==='shower')?-14:0;
+  E.armL.style.transform='translate('+(120-bellyRx()-2).toFixed(1)+'px,'+(158+sh+lift*0).toFixed(1)+'px) rotate('+(sw*0.6+lift+sh).toFixed(1)+'deg)';
+  E.armR.style.transform='translate('+(120+bellyRx()-14).toFixed(1)+'px,'+(158+sh).toFixed(1)+'px) rotate('+(-sw*0.6-lift+sh).toFixed(1)+'deg)';
+  const breathe=Math.sin(t*2.1)*0.012;
+  E.torsoG.style.transform='scale('+(1+breathe+wobPuff())+','+(1-breathe-wobPuff())+')';
+  const bobV=walking||running?-Math.abs(Math.sin(R.phase))*4:(R.airborne?0:0);
+  R.bob=bobV;
+  if(!R.dragging&&!R.airborne){
+    E.charG.style.transform='translateY('+bobV.toFixed(1)+'px)'+(R.sleeping?' rotate(-84deg)':'')+(R.running?' rotate(3deg)':'');
+    E.charG.style.transformOrigin='120px 210px';
+  }
+}
+function wobPuff(){return 0;}
+/* ====== ЧАСТЬ 2: логика игры ====== */
+R.wob=0;R.wobV=0;R.walking=false;R.pose=null;R.hTarget=0;R.blushT=0;
+R.nextBlink=2;R.blinkT=0;R.eatCrumT=0;R.sweatT=0;R.bubT=0;R.ballEl=null;R.ballT=0;
+R.needCool={};R.flyEls=[];R.mood='ok';
+
+function walkSpeed(){return clamp(100-(S.weight-70)*0.7,38,110);}
+function spots(){
+  const H=stageH,W=stageW;
+  return {
+    fridge:{x:0.05*W+170},
+    shower:{x:0.06*W+95},
+    toilet:{x:W-0.16*W-48},
+    bed:{x:0.36*W+125},
+    tread:{x:0.34*W+110},
+    center:{x:W/2}
+  };
+}
+function hideLegs(v){E.legL.style.opacity=v?'0':'1';E.legR.style.opacity=v?'0':'1';}
+function stopAll(quiet){
+  if(R.running){R.running=false;if(!quiet)say(pick(PH.runDone));}
+  if(R.busy==='sleep'&&!quiet){/* проснётся через wakeUp */}
+  if(R.sleeping){R.sleeping=false;}
+  R.busy=null;R.pose=null;R.after=null;R.target=null;R.walking=false;
+  hideLegs(false);R.hTarget=0;E.foam.setAttribute('opacity','0');E.showerFx.style.display='none';
+  if(R.ballEl){R.ballEl.remove();R.ballEl=null;}
+}
+function wakeUp(angry){
+  R.sleeping=false;R.busy=null;R.pose=null;R.hTarget=0;hideLegs(false);
+  if(angry){R.annoyUntil=performance.now()+2500;R.mood='annoy';}
+  say(pick(PH.wake),3);sfx.whist();renderActions();
+}
+function gotoSpot(name,then){
+  const sp=spots()[name];
+  R.after=then;R.target=sp.x;R.walking=true;
+}
+function beginBusy(name,dur,pose){
+  R.busy=name;R.busyT=dur;R.busyMax=dur||1;R.busyDt=0;R.walking=false;R.target=null;
+  const sp=spots();
+  if(pose==='sit'){R.pose='sit';R.h=0.26*stageH+66;R.h=R.h;R.x=sp.toilet.x;hideLegs(true);}
+  else if(pose==='lie'){R.pose='lie';R.h=0.26*stageH+96;R.x=sp.bed.x;hideLegs(true);}
+  if(name==='shower'){R.pose='shower';R.h=0.26*stageH+8;R.x=sp.shower.x;hideLegs(false);
+    E.foam.setAttribute('opacity','0');
+    E.showerFx.style.left=(R.x-75)+'px';E.showerFx.style.bottom='26%';
+    E.showerFx.style.width='150px';E.showerFx.style.height='270px';
+    if(!E.showerFx.dataset.built){
+      for(let i=0;i<14;i++){const d=document.createElement('div');d.className='drop';d.style.left=(8+Math.random()*134)+'px';d.style.animationDelay=(Math.random()*0.55).toFixed(2)+'s';E.showerFx.appendChild(d);}
+      for(let i=0;i<3;i++){const s=document.createElement('div');s.className='steam';s.style.left=(10+i*50)+'px';s.style.animationDelay=(i*0.7).toFixed(2)+'s';E.showerFx.appendChild(s);}
+      E.showerFx.dataset.built='1';
+    }
+    E.showerFx.style.display='block';
+    sfx.splash();
+  }
+  if(name==='eat'){R.eatCrumT=0;maybeSay(PH.eatStart,100);}
+  if(name==='lift'){maybeSay(['Раз…','Два…','Тяжело-о!'],100);}
+  if(name==='toilet'){maybeSay(['Секундочку…','Не подглядывать!'],100);}
+  if(name==='play'){R.ballT=0;makeBall();}
+}
+function finishBusy(){
+  const n=R.busy;
+  R.busy=null;R.pose=null;hideLegs(false);R.hTarget=0;
+  if(n==='eat'){
+    const f=R.eatPending;R.eatPending=null;
+    if(f){
+      S.full=clamp(S.full+f.full,0,100);
+      S.happy=clamp(S.happy+f.happy,0,100);
+      S.weight=clamp(S.weight+f.w,55,170);
+      if(f.bl)S.bl=clamp(S.bl+f.bl,0,100);
+      sfx.burp();burst('crum',4,150);
+      say(pick(PH.eatDone),2.4);
+    }
+  }
+  if(n==='shower'){S.hyg=100;say(pick(PH.washDone),2.6);sfx.ding();}
+  if(n==='toilet'){S.bl=0;S.happy=clamp(S.happy+6,0,100);sfx.flush();say(pick(PH.toiletDone),2.6);}
+  if(n==='lift'){S.weight=clamp(S.weight-1.1,55,170);S.energy=clamp(S.energy-8,0,100);S.full=clamp(S.full-4,0,100);S.happy=clamp(S.happy+4,0,100);say(pick(PH.lifted),2.6);burst('star',2,10);}
+  if(n==='sleep'){wakeUp(false);}
+  if(n==='play'){S.happy=clamp(S.happy+8,0,100);S.energy=clamp(S.energy-5,0,100);if(R.ballEl){R.ballEl.remove();R.ballEl=null;}say(pick(PH.playDone),2.4);}
+  renderActions();
+}
+function stopRun(){R.running=false;R.hTarget=0;say(pick(PH.runDone),2.6);$('#treadDisp').textContent='ГОТОВ';renderActions();}
+
+function makeBall(){
+  const d=document.createElement('div');
+  d.style.cssText='position:absolute;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6f6f6 20%,#2b2b2b 21%);box-shadow:0 4px 8px rgba(0,0,0,.3);z-index:34;pointer-events:none';
+  E.fx.appendChild(d);R.ballEl=d;R.ballT=0;
+}
+function ballFrame(dt){
+  if(!R.ballEl)return;
+  R.ballT+=dt;
+  const bx=R.x+((R.ballT*190)% (stageW-2*R.x));
+  const by=18+Math.abs(Math.sin(R.ballT*5.2))*170;
+  R.ballEl.style.left=(bx-13)+'px';
+  R.ballEl.style.bottom=(by)+'px';
+  R.ballEl.style.transform='rotate('+(R.ballT*300)+'deg)';
+}
+
+/* ---------- действия ---------- */
+const ACTIONS={
+ living:[{id:'play',label:'⚽ Побросать мячик'}],
+ kitchen:[{id:'fridge',label:'🧊 Холодильник'}],
+ bath:[{id:'shower',label:'🚿 Душ'},{id:'toilet',label:'🚽 Туалет'}],
+ bed:[{id:'sleep',label:'🛏 Спать',dyn:true},{id:'wardrobe',label:'👕 Наряды'}],
+ gym:[{id:'run',label:'🏃 Бежать',dyn:true},{id:'lift',label:'🏋 Штанга'}]
+};
+function renderActions(){
+  const bar=$('#actionsBar');bar.innerHTML='';
+  (ACTIONS[S.room]||[]).forEach(a=>{
+    const b=document.createElement('button');
+    b.className='btn';b.dataset.id=a.id;
+    b.textContent=a.dyn&&R.running?'🏁 Стоп':(a.dyn&&R.sleeping?'☀️ Разбудить':a.label);
+    b.addEventListener('click',()=>startAction(a.id));
+    bar.appendChild(b);
+  });
+}
+function startAction(id){
+  if(!S.seen)return;
+  if(R.running&&id==='run'){stopRun();renderActions();return;}
+  if(R.sleeping&&id==='sleep'){wakeUp();renderActions();return;}
+  if(R.sleeping){say('Сначала разбудите меня…');return;}
+  if(R.busy||R.running)return;
+  if((id==='run'||id==='lift')&&S.energy<12){say('Нет сил совсем… надо поспать.');return;}
+  if((id==='run'||id==='lift')&&S.full<8){say('На голодный желудок не бегают.');return;}
+  switch(id){
+    case 'fridge':openFood();break;
+    case 'wardrobe':openWardrobe();break;
+    case 'shower':gotoSpot('shower',()=>beginBusy('shower',6));break;
+    case 'toilet':gotoSpot('toilet',()=>beginBusy('toilet',4,'sit'));break;
+    case 'sleep':gotoSpot('bed',()=>{R.busy='sleep';R.busyT=1e9;R.pose='lie';R.h=0.26*stageH+96;R.x=spots().bed.x;hideLegs(true);R.sleeping=true;renderActions();});break;
+    case 'run':gotoSpot('tread',()=>{R.running=true;R.h=0.24*stageH+34;R.hTarget=R.h;R.pose='shower';$('#treadDisp').textContent='БЕГ!';say('Поехали!');sfx.whist();renderActions();});break;
+    case 'lift':gotoSpot('tread',()=>beginBusy('lift',3.2));break;
+    case 'play':beginBusy('play',3.2);break;
+  }
+}
+function eatFood(f){
+  if(R.busy||R.running||R.sleeping)return;
+  if(S.full>92){say('Больше не влезет! Мне и так плохо…');return;}
+  R.eatPending=f;closeModal();
+  if(R.h>1){R.hTarget=0;}
+  beginBusy('eat',2.4);
+}
+
+/* ---------- модалки ---------- */
+function openModal(html){E.sheet.innerHTML=html;E.modal.classList.add('show');}
+function closeModal(){E.modal.classList.remove('show');}
+function nameModal(){
+  openModal('<h2>Как назовём питомца?</h2><p>Толстый, усатый, весь твой. Он ждёт имени.</p><input id="nameInput" maxlength="14" placeholder="Лева"><button class="bigBtn" id="startBtn">Поехали!</button>');
+  const inp=$('#nameInput');inp.value=S.name;
+  $('#startBtn').addEventListener('click',()=>{
+    S.name=(inp.value.trim()||'Лева').slice(0,14);
+    S.seen=true;closeModal();
+    E.chipName.textContent=S.name;save();sfx.ding();
+    setTimeout(()=>say('Привет! Я '+S.name+'. Погладь меня!'),400);
+  });
+}
+function openFood(){
+  if(R.busy||R.running||R.sleeping)return;
+  let cards='';
+  FOODS.forEach(f=>{
+    const fx='+'+f.full+' сытости · '+(f.happy>=0?'+':'')+f.happy+' настроения · '+(f.w>=0?'+':'')+f.w.toFixed(1)+' кг'+(f.bl?' · +'+f.bl+' пузыря':'');
+    cards+='<div class="opt" data-food="'+f.id+'"><div style="font-size:30px">'+f.e+'</div><b>'+f.n+'</b><span class="foodFx">'+fx+'</span></div>';
+  });
+  openModal('<h2>Что покормим '+S.name+'а?</h2><div class="optGrid">'+cards+'</div><button class="bigBtn" id="closeFood">Потом поем</button>');
+  $$('#sheet .opt').forEach(el=>el.addEventListener('click',()=>{
+    const f=FOODS.find(x=>x.id===el.dataset.food);if(f)eatFood(f);
+  }));
+  $('#closeFood').addEventListener('click',closeModal);
+}
+function openWardrobe(){
+  if(R.busy||R.running||R.sleeping)return;
+  let outs='';
+  Object.keys(OUTFITS).forEach(k=>{
+    const o=OUTFITS[k];
+    outs+='<div class="opt'+(S.outfit===k?' sel':'')+'" data-out="'+k+'"><div class="sw" style="background:'+o.sw+'"></div><b>'+o.n+'</b><small>'+o.d+'</small></div>';
+  });
+  let hats='';
+  Object.keys(HATS).forEach(k=>{
+    const ic={none:'🚫',cap:'🧢',beanie:'🧶',crown:'👑'}[k];
+    hats+='<div class="opt'+(S.hat===k?' sel':'')+'" data-hat="'+k+'"><div style="font-size:26px">'+ic+'</div><b>'+HATS[k]+'</b></div>';
+  });
+  openModal('<h2>Нарядный уголок</h2><p>Кофта, головной убор и очки — стильно, тепло, важно.</p><div class="optGrid">'+outs+'</div><div class="optGrid">'+hats+'<div class="opt'+(S.glasses?' sel':'')+'" id="glassesOpt"><div style="font-size:26px">👓</div><b>Очки</b></div></div><button class="bigBtn" id="closeWard">Готово</button>');
+  $$('#sheet .opt[data-out]').forEach(el=>el.addEventListener('click',()=>{
+    S.outfit=el.dataset.out;applyOutfit();
+    $$('#sheet .opt[data-out]').forEach(x=>x.classList.toggle('sel',x===el));
+    say(pick(['Как мне? А? А?','Круто же!','Стильно выгляжу!']),2.2);
+    sfx.pop();save();
+  }));
+  $$('#sheet .opt[data-hat]').forEach(el=>el.addEventListener('click',()=>{
+    S.hat=el.dataset.hat;applyOutfit();
+    $$('#sheet .opt[data-hat]').forEach(x=>x.classList.toggle('sel',x===el));
+    sfx.pop();save();
+  }));
+  $('#glassesOpt').addEventListener('click',()=>{
+    S.glasses=!S.glasses;applyOutfit();
+    $('#glassesOpt').classList.toggle('sel',S.glasses);sfx.pop();save();
+  });
+  $('#closeWard').addEventListener('click',closeModal);
+}
+
+/* ---------- комнаты ---------- */
+$$('.btn[data-room]').forEach(b=>b.addEventListener('click',()=>setRoom(b.dataset.room)));
+function setRoom(r){
+  if(r===S.room)return;
+  stopAll(true);
+  S.room=r;
+  $$('.room').forEach(el=>el.classList.remove('active'));
+  $('#rm-'+r).classList.add('active');
+  game.classList.toggle('rm-gym-active',r==='gym');
+  R.x=clamp(stageW/2,70,stageW-70);R.h=0;R.hTarget=0;
+  renderActions();save();
+}
+/* мебель — тоже кликабельная */
+$('#fridge').addEventListener('click',()=>{if(S.room==='kitchen')startAction('fridge');});
+$('#cabin').addEventListener('click',()=>{if(S.room==='bath')startAction('shower');});
+$('#tub').addEventListener('click',()=>{if(S.room==='bath'&&!R.busy)say('Ванна? Мне душ хватит. И вообще я не помещаюсь.');});
+$('#toilet').addEventListener('click',()=>{if(S.room==='bath')startAction('toilet');});
+$('#bed').addEventListener('click',()=>{if(S.room==='bed')startAction('sleep');});
+$('#wardrobe').addEventListener('click',()=>{if(S.room==='bed')startAction('wardrobe');});
+$('#tread').addEventListener('click',()=>{if(S.room==='gym')startAction('run');});
+E.chipName.parentElement.addEventListener('click',()=>{nameModal();$('#nameInput').value=S.name;});
+
+/* ---------- управление ---------- */
+function rel(e){const r=stage.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function onDown(e){
+  R.pointer=rel(e);
+  if(e.target.closest('#lewa')){
+    R.dragging=true;R.moved=false;
+    const p=rel(e);
+    R.dragOffX=p.x-R.x;R.dragOffY=p.y-(stageH-R.h);
+    R.lastPX=p.x;R.lastPY=p.y;
+    lewa.classList.add('dragging');
+  } else if(!R.busy&&!R.running&&!R.sleeping){
+    const p=rel(e);
+    R.target=clamp(p.x,70,stageW-70);R.after=null;R.walking=true;
+  }
+}
+function onMove(e){
+  const p=rel(e);R.pointer=p;
+  if(!R.dragging)return;
+  if(Math.abs(p.x-(R.x+R.dragOffX))>12||Math.abs(p.y-(stageH-R.h+R.dragOffY))>12)R.moved=true;
+  if(R.moved){
+    if(R.busy||R.running||R.sleeping)stopAll(true);
+    R.airborne=false;R.pose=null;
+    const nx=clamp(p.x-R.dragOffX,70,stageW-70);
+    const nh=clamp(stageH-(p.y-R.dragOffY),0,stageH-40);
+    R.vx=clamp((nx-R.x)*14,-900,900);
+    R.vh=clamp((R.h-nh)*14,-900,900);
+    R.x=nx;R.h=nh;
+    if(!R.grabSaid&&R.h>10){R.grabSaid=true;maybeSay(PH.dragGrab,100);R.mood='shock';setTimeout(()=>{R.mood='ok';},900);}
+  }
+}
+function onUp(){
+  if(!R.dragging)return;
+  R.dragging=false;lewa.classList.remove('dragging');
+  if(R.moved){
+    R.airborne=true;R.pose=null;R.hTarget=0;
+    if(Math.abs(R.vh)<60)R.vh=0;
+  } else pet();
+  R.grabSaid=false;
+}
+stage.addEventListener('pointerdown',onDown);
+window.addEventListener('pointermove',onMove);
+window.addEventListener('pointerup',onUp);
+
+function pet(){
+  const now=performance.now();
+  if(R.sleeping){wakeUp(true);return;}
+  if(now-R.lastPet<420)R.petCount++;else R.petCount=1;
+  R.lastPet=now;
+  if(R.petCount>=6){
+    R.annoyUntil=now+4500;R.mood='annoy';
+    S.happy=clamp(S.happy-3,0,100);
+    say(pick(PH.annoyed),2.4);sfx.grunt();R.wobV+=1.0;
+    return;
+  }
+  sfx.pop();
+  S.happy=clamp(S.happy+2,0,100);
+  R.blushT=now+1600;R.wobV+=0.8;
+  burst('heart',2,10);
+  const headZone=R.pointer.y<charTopY()+150;
+  if(now-sayCool>1300){say(pick(headZone?PH.petHead:PH.petBelly),2.2);sayCool=now;}
+}
+
+/* ---------- обновление ---------- */
+function pickNeedPhrase(){
+  const t=performance.now();
+  const tryNeed=(key,arr,cond)=>{
+    if(cond&&(!R.needCool[key]||t-R.needCool[key]>14000)){R.needCool[key]=t;say(pick(arr),3);return true;}
+    return false;
+  };
+  tryNeed('bl',PH.toilet,S.bl>86)||
+  tryNeed('full',PH.hungry,S.full<25)||
+  tryNeed('energy',PH.tired,S.energy<20)||
+  tryNeed('hyg',PH.dirty,S.hyg<25)||
+  tryNeed('happy',S.happy<30?PH.sad:PH.bored,S.happy<45)||
+  tryNeed('fat',PH.fat,S.weight>128);
+}
+function update(dt){
+  R.wobV+=(-R.wob*55-R.wobV*6)*dt;R.wob+=R.wobV*dt;R.wob=clamp(R.wob,-0.22,0.22);
+  R.nextBlink-=dt;
+  if(R.nextBlink<=0){R.nextBlink=rand(2.2,5.5);R.blinkT=0.13;}
+  if(R.blinkT>0)R.blinkT-=dt;
+  const openEyes=!(R.blinkT>0)&&!R.sleeping;
+
+  if(R.dragging)return;
+  if(R.sleeping){
+    S.energy=clamp(S.energy+4.5*dt,0,100);
+    S.full=clamp(S.full-0.012*dt,0,100);
+    S.bl=clamp(S.bl+0.02*dt,0,100);
+    R.zzT=(R.zzT||0)-dt;
+    if(R.zzT<=0){R.zzT=1.3;spawn('zz',R.x-30,charTopY()+40,'Z');}
+    if(S.energy>=100)wakeUp(false);
+    return;
+  }
+  if(R.running){
+    S.weight=clamp(S.weight-0.26*dt,55,170);
+    S.energy=clamp(S.energy-1.6*dt,0,100);
+    S.full=clamp(S.full-0.16*dt,0,100);
+    S.hyg=clamp(S.hyg-0.5*dt,0,100);
+    R.sweatT-=dt;
+    if(R.sweatT<=0){R.sweatT=0.3;fxAtChar('sweat',rand(20,70),'💦');}
+    if(S.energy<=10||S.full<=6)stopRun();
+    return;
+  }
+  if(R.busy){
+    R.busyT-=dt;R.busyDt=(R.busyDt||0)+dt;
+    if(R.busy==='eat'){
+      eatPhase+=dt;
+      R.eatCrumT-=dt;
+      if(R.eatCrumT<=0){R.eatCrumT=0.4;sfx.munch();fxAtChar('crum',120,'🍪');}
+    }
+    if(R.busy==='shower'){
+      S.hyg=clamp(S.hyg+17*dt,0,100);
+      R.bubT-=dt;
+      if(R.bubT<=0){R.bubT=0.18;fxAtChar('bub',rand(10,110));}
+    }
+    if(R.busy==='lift'){
+      R.liftT=(R.liftT||0)-dt;
+      if(R.liftT<=0){R.liftT=1.0;sfx.grunt();}
+    }
+    if(R.busyT<=0)finishBusy();
+    return;
+  }
+  /* падение / ходьба */
+  if(R.h>R.hTarget+0.5){
+    R.h=Math.max(R.hTarget,R.h-160*dt);
+    if(R.h<=R.hTarget){sfx.thud();R.wobV+=0.7;burst('dust',1,0);}
+  } else if(R.airborne){
+    R.vh-=900*dt;R.h+=R.vh*dt;
+    if(R.h<=0){
+      R.h=0;
+      if(Math.abs(R.vh)>70){R.vh=-R.vh*0.42;R.wobV+=0.8;spawn('dust',R.x,stageH-16);}
+      else{R.vh=0;R.airborne=false;maybeSay(PH.fallLand,3000);}
+    }
+  } else if(R.target!=null){
+    const v=walkSpeed(),d=R.target-R.x;
+    if(Math.abs(d)<4){R.x=R.target;R.target=null;R.walking=false;
+      const a=R.after;R.after=null;if(a)a();}
+    else{R.x+=Math.sign(d)*v*dt;R.walking=true;}
+  } else R.walking=false;
+  /* естественный расход */
+  S.full=clamp(S.full-0.045*dt,0,100);
+  S.energy=clamp(S.energy-0.03*dt,0,100);
+  S.hyg=clamp(S.hyg-0.02*dt,0,100);
+  S.bl=clamp(S.bl+0.055*dt,0,100);
+  const ideal=clamp(S.full*0.4+S.energy*0.3+S.hyg*0.3-(S.bl>85?22:0),0,100);
+  S.happy=clamp(S.happy+(ideal-S.happy)*0.05*dt,0,100);
+  if(S.full>85)S.weight=clamp(S.weight+0.016*dt,55,170);
+  if(S.full<15)S.weight=clamp(S.weight-0.028*dt,55,170);
+  R.nextAuto-=dt;
+  if(R.nextAuto<=0){
+    R.nextAuto=rand(9,16);
+    if(!R.target&&!R.busy&&!R.running)pickNeedPhrase();
+  }
+}
+
+/* ---------- рендер ---------- */
+function drawMood(t){
+  let mouth='idle',browA=0,blush=0,openEyes=true;
+  if(R.sleeping){mouth='sleep';openEyes=false;}
+  else if(R.busy==='eat'){mouth=(Math.floor(eatPhase*6)%2)?'open':'chew';}
+  else if(R.busy==='toilet'||R.busy==='lift'){mouth='strain';}
+  else if(R.running){mouth='flat';}
+  else if(R.busy==='shower'){mouth='happy';blush=.4;}
+  else if(R.annoyUntil>performance.now()){mouth='frown';browA=-14;}
+  else if(R.mood==='shock'){mouth='shock';}
+  else if(S.happy>72){mouth='happy';blush=.5;}
+  else if(S.happy<30){mouth='sad';browA=8;}
+  else if(S.happy<45){mouth='flat';}
+  if(R.blushT>performance.now())blush=Math.max(blush,.6);
+  const M={
+    idle:['M106 120 Q120 129 134 120',null],
+    happy:['M102 117 Q120 134 138 117 Q120 126 102 117 Z','#8a4a3f'],
+    open:['M104 114 Q120 140 136 114 Q120 122 104 114 Z','#8a4a3f'],
+    chew:['M104 116 Q120 126 136 116 Q120 120 104 116 Z','#8a4a3f'],
+    frown:['M106 126 Q120 114 134 126',null],
+    sad:['M107 125 Q120 115 133 125',null],
+    flat:['M108 122 L132 122',null],
+    shock:['M106 112 Q120 146 134 112 Q120 120 106 112 Z','#7a3b3b'],
+    strain:['M108 118 Q120 124 132 118 Q120 138 108 118 Z','#7a3b3b'],
+    sleep:['M110 122 Q120 125 130 122',null]
+  };
+  const m=M[mouth]||M.idle;
+  setMouth(m[0],m[1]);
+  E.browL.style.transformOrigin='94px 79px';
+  E.browR.style.transformOrigin='146px 79px';
+  E.browL.style.transform='rotate('+(-browA).toFixed(1)+'deg)';
+  E.browR.style.transform='rotate('+(browA).toFixed(1)+'deg)';
+  E.blushL.setAttribute('opacity',blush);
+  E.blushR.setAttribute('opacity',blush);
+  E.eyesOpen.setAttribute('opacity',openEyes?'1':'0');
+  E.eyesClosed.setAttribute('opacity',openEyes?'0':'1');
+}
+function drawPose(t,dt){
+  const walking=R.walking,running=R.running;
+  if(walking||running)R.phase+=dt*(running?15:9.5);
+  const amp=running?26:14;
+  const sw=(walking||running)?Math.sin(R.phase)*amp:Math.sin(t*1.6)*3;
+  if(R.pose==='sit'||R.pose==='lie'){E.legL.style.opacity='0';E.legR.style.opacity='0';}
+  else{E.legL.style.opacity='1';E.legR.style.opacity='1';
+    E.legL.style.transform='rotate('+sw.toFixed(1)+'deg)';
+    E.legR.style.transform='rotate('+(-sw).toFixed(1)+'deg)';}
+  const brx=bellyRx();
+  const lift=(R.busy==='lift')?Math.max(0,Math.sin(t*4.2))*-55:0;
+  E.armL.style.transform='translate('+(118-brx-10).toFixed(1)+'px,'+(156).toFixed(1)+'px) rotate('+((running?sw*0.9:sw*0.5)+lift).toFixed(1)+'deg)';
+  E.armR.style.transform='translate('+(122+brx+2).toFixed(1)+'px,'+(156).toFixed(1)+'px) rotate('+((running?-sw*0.9:-sw*0.5)-lift).toFixed(1)+'deg)';
+  const breathe=Math.sin(t*2.1)*0.012;
+  E.torsoG.style.transformOrigin='120px 262px';
+  E.torsoG.style.transform='scale('+(1+breathe).toFixed(4)+','+(1-breathe).toFixed(4)+')';
+  const bob=(walking||running)?-Math.abs(Math.sin(R.phase))*4:0;
+  R.bob=bob;
+  if(!R.dragging&&!R.airborne){
+    let tf='translateY('+bob.toFixed(1)+'px)';
+    if(R.sleeping)tf+=' rotate(-84deg)';
+    else if(R.running)tf+=' rotate(3deg)';
+    E.charG.style.transformOrigin='120px 210px';
+    E.charG.style.transform=tf;
+  }
+  const sc=clamp(1-R.h/400,0.55,1);
+  E.shadowE.setAttribute('rx',(60*sc).toFixed(1));
+  E.shadowE.setAttribute('opacity',(0.3*sc*2.2).toFixed(2)>1?'1':(0.66*sc).toFixed(2));
+}
+function render(t,dt){
+  R.x=clamp(R.x,70,Math.max(71,stageW-70));
+  drawBody(t);drawMood(t);drawPose(t,dt);ballFrame(dt);
+  /* мухи */
+  const wantFlies=S.hyg<28&&!R.busy;
+  if(wantFlies&&R.flyEls.length===0){
+    for(let i=0;i<2;i++){const f=document.createElement('div');f.className='pt fly';E.fx.appendChild(f);R.flyEls.push(f);}
+  } else if(!wantFlies&&R.flyEls.length){
+    R.flyEls.forEach(f=>f.remove());R.flyEls=[];
+  }
+  R.flyEls.forEach((f,i)=>{
+    const a=t*3+i*2.6;
+    f.style.left=(R.x+Math.cos(a)*46-4)+'px';
+    f.style.top=(charTopY()+70+Math.sin(a*1.3)*26)+'px';
+  });
+  /* зрачки */
+  const dx=clamp((R.pointer.x-R.x)/46,-4.4,4.4);
+  const dy=clamp((R.pointer.y-(charTopY()+110))/46,-3.5,4.5);
+  E.pupils.style.transform='translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px)';
+  /* позиция */
+  lewa.style.transform='translate('+(R.x-95).toFixed(1)+'px,'+(-(R.h+R.bob)).toFixed(1)+'px)';
+  E.bubble.style.left=R.x+'px';
+  E.bubble.style.bottom=(R.h+R.bob+272)+'px';
+}
+
+/* ---------- HUD ---------- */
+function setBar(id,v){const w=$(id+'W');const fl=w.querySelector('.fl');fl.style.width=clamp(v,0,100)+'%';w.classList.toggle('low',v<28);}
+function updateHUD(){
+  setBar('#barFull',S.full);setBar('#barEnergy',S.energy);setBar('#barHyg',S.hyg);setBar('#barHappy',S.happy);setBar('#barBl',S.bl);
+  E.chipW.textContent=Math.round(S.weight)+' кг';
+  if(S.weight>=100&&!S.mil.c100){S.mil.c100=true;say('Ой… сотка есть! Надо в спортзал.');}
+  if(S.weight>=150&&!S.mil.c150){S.mil.c150=true;say('Кофта трещит по швам!');}
+  if(S.weight<=64&&!S.mil.c60){S.mil.c60=true;say('Я худею? Ну наконец-то!');}
+}
+setInterval(updateHUD,400);
+setInterval(save,8000);
+
+/* ---------- главный игровой цикл ---------- */
+let last=performance.now();
+function frame(t){
+  const dt=Math.min(0.05,(t-last)/1000);last=t;
+  update(dt);
+  render(t/1000,dt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- запуск ---------- */
+measure();
+R.x=clamp((S.x||.5)*stageW,70,Math.max(71,stageW-70));
+applyOutfit();
+renderActions();
+if(!S.seen)nameModal();
+else{E.chipName.textContent=S.name;setTimeout(()=>say('Я снова тут! '+S.name+' на связи.'),600);}
+document.body.addEventListener('pointerdown',()=>{try{AC&&AC.resume();}catch(e){}},{once:false});
+</script>
+</body>
+</html>

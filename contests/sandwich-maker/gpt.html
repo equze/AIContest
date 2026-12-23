@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6efe5">
+<title>STACK & SLICE — Sandwich Studio</title>
+<style>
+:root{
+  --ink:#28251f;--muted:#82796c;--paper:#fbf8f2;--cream:#f3eadc;--line:#e6dccd;
+  --tomato:#e86b4f;--tomato-dark:#c64e37;--green:#678b67;--green-dark:#46684d;
+  --gold:#e4b85d;--gold-dark:#c8953e;--shadow:0 16px 42px rgba(67,48,29,.10);
+  --round:22px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#f6efe5;color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,-apple-system,Segoe UI,sans-serif}
+body{background-image:radial-gradient(rgba(145,119,82,.10) .7px,transparent .7px);background-size:8px 8px}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid rgba(232,107,79,.45);outline-offset:3px}
+#app{min-height:100vh;max-width:1460px;margin:0 auto;padding:20px 28px 32px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:44px;height:44px;border-radius:15px;background:var(--tomato);display:grid;place-items:center;box-shadow:0 5px 0 var(--tomato-dark);transform:rotate(-4deg);color:white;font-size:23px}
+.brand-name{font-weight:1000;font-size:18px;letter-spacing:1.9px;line-height:1}
+.brand-sub{font-size:10px;letter-spacing:2.2px;font-weight:800;color:var(--muted);margin-top:5px}
+.top-right{display:flex;align-items:center;gap:10px}
+.pill{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:999px;padding:9px 13px;font-size:12px;font-weight:900;color:#655b4e;box-shadow:0 4px 14px rgba(70,50,30,.04)}
+.pill .coin{color:#c48a2d;font-size:16px}
+.icon-btn{width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.8);border:1px solid var(--line);color:var(--ink);font-size:17px}
+.screen{display:none;animation:screenIn .35s ease both}.screen.active{display:block}
+@keyframes screenIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.eyebrow{font-size:10px;letter-spacing:2.3px;font-weight:1000;text-transform:uppercase;color:var(--tomato-dark)}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(36px,5vw,64px);line-height:.98;letter-spacing:-2.7px;margin:12px 0 16px;font-weight:1000}
+h2{font-size:26px;letter-spacing:-.8px;margin-bottom:8px}
+h3{font-size:15px;margin-bottom:7px}
+.muted{color:var(--muted)}
+.hero{display:grid;grid-template-columns:1.12fr .88fr;gap:22px;align-items:stretch}
+.hero-copy{background:#fffaf2;border:1px solid #e8ddcd;border-radius:30px;padding:clamp(25px,4vw,48px);box-shadow:var(--shadow);position:relative;overflow:hidden;min-height:345px}
+.hero-copy:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #f0dfc8;border-radius:50%;right:-98px;bottom:-150px;box-shadow:0 0 0 24px rgba(240,223,200,.22),0 0 0 49px rgba(240,223,200,.15);pointer-events:none}
+.hero-copy p{font-size:15px;line-height:1.6;color:#766c5f;max-width:450px;margin-bottom:24px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.btn{padding:13px 19px;border-radius:14px;font-weight:950;font-size:13px;transition:transform .18s,box-shadow .18s,background .18s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--tomato);color:#fff;box-shadow:0 5px 0 var(--tomato-dark),0 12px 25px rgba(210,82,57,.16)}
+.btn-primary:hover{background:#ed775d}
+.btn-secondary{background:#efe6d9;color:#5a5043;box-shadow:0 4px 0 #dfd1bd}
+.btn-quiet{background:transparent;color:#786e60;border:1px solid var(--line)}
+.btn-small{padding:9px 12px;font-size:11px;border-radius:11px}
+.hero-art{border-radius:30px;min-height:345px;position:relative;overflow:hidden;background:linear-gradient(145deg,#7f9a78,#486d56);box-shadow:var(--shadow);border:1px solid rgba(59,95,66,.22);display:flex;align-items:center;justify-content:center}
+.hero-art:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.16),transparent 46%),repeating-linear-gradient(130deg,transparent 0 30px,rgba(255,255,255,.035) 31px 32px)}
+.hero-art canvas{position:relative;width:min(100%,560px);height:auto;filter:drop-shadow(0 16px 17px rgba(23,43,27,.24))}
+.art-stamp{position:absolute;right:22px;top:20px;background:#fff2d6;color:#6b5631;border-radius:50%;width:82px;height:82px;display:grid;place-items:center;text-align:center;font-size:10px;font-weight:1000;line-height:1.2;transform:rotate(9deg);box-shadow:0 7px 0 rgba(71,55,33,.12)}
+.home-lower{display:grid;grid-template-columns:1.3fr .7fr;gap:18px;margin-top:18px}
+.panel{background:rgba(255,252,246,.92);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 8px 25px rgba(67,48,29,.055)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.panel-head h3{margin:0;font-size:14px}
+.difficulty-row{display:flex;gap:8px;flex-wrap:wrap}
+.diff{background:#f1e9dd;border:1px solid #e6dac9;color:#796e5f;border-radius:12px;padding:10px 13px;font-size:11px;font-weight:950;transition:.18s}
+.diff.active{background:#2f3e32;color:#fff;border-color:#2f3e32;box-shadow:0 4px 0 #1f2c22}
+.diff span{display:block;font-size:9px;font-weight:700;opacity:.72;margin-top:3px}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#f5eee3;border-radius:15px;padding:13px}
+.stat b{font-size:23px;display:block;letter-spacing:-1px}
+.stat small{font-size:10px;color:var(--muted);font-weight:800}
+.tipbox{background:#f8edda;border:1px solid #eedcbb;border-radius:17px;padding:15px;display:flex;gap:12px;align-items:flex-start}
+.tip-icon{width:34px;height:34px;flex:none;border-radius:11px;background:#e8bd6b;display:grid;place-items:center;font-size:17px}
+.tipbox p{font-size:11px;line-height:1.5;margin:0;color:#786343}
+.section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:4px 0 18px}
+.section-heading p{margin:0;color:var(--muted);font-size:12px}
+/* game */
+.game-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.shift-progress{flex:1;max-width:360px}
+.progress-label{display:flex;justify-content:space-between;font-size:10px;font-weight:900;color:#786d5e;margin-bottom:6px}
+.progress-track{height:8px;background:#e5dac9;border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;background:var(--green);border-radius:20px;transition:width .35s}
+.game-grid{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(480px,1.42fr);gap:18px;align-items:stretch}
+.order-column{display:flex;flex-direction:column;gap:13px}
+.customer-card{background:#2f4034;color:#fff8e9;border-radius:22px;padding:17px;position:relative;overflow:hidden;min-height:112px;display:flex;align-items:center;gap:14px}
+.customer-card:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;border:1px solid rgba(255,255,255,.09);right:-39px;top:-76px;box-shadow:0 0 0 17px rgba(255,255,255,.035),0 0 0 34px rgba(255,255,255,.025)}
+.avatar{width:57px;height:57px;flex:none;border-radius:19px;background:#f2c982;display:grid;place-items:center;font-size:31px;box-shadow:inset 0 -4px 0 rgba(117,73,30,.12);position:relative;z-index:1}
+.customer-info{position:relative;z-index:1}
+.customer-info .eyebrow{color:#d8b978;font-size:9px}
+.customer-info b{display:block;font-size:17px;margin:3px 0}
+.customer-info small{color:#d5d9cd;font-size:10px}
+.ticket{background:#fffaf1;border:1px solid #e8ddcc;border-radius:22px;padding:18px;box-shadow:0 8px 24px rgba(67,48,29,.055);flex:1}
+.ticket-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ticket-title{font-size:10px;letter-spacing:1.8px;font-weight:1000;color:#8b7b65}
+.ticket-no{font-size:10px;font-weight:900;color:#b29b7a;background:#f1e8d9;padding:6px 9px;border-radius:99px}
+.recipe-bread{display:flex;align-items:center;gap:10px;background:#f4ead9;padding:10px 12px;border-radius:13px;margin-bottom:10px}
+.recipe-bread .food-emoji{font-size:23px}
+.recipe-bread b{font-size:12px;display:block}
+.recipe-bread small{font-size:9px;color:#877967}
+.recipe-list{display:flex;flex-direction:column;gap:6px}
+.recipe-item{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:10px;background:rgba(243,235,222,.55);font-size:11px;font-weight:850;color:#51483e}
+.recipe-item .food-emoji{width:25px;text-align:center;font-size:17px}
+.recipe-item .num{margin-left:auto;font-size:9px;color:#b2a28d}
+.recipe-note{font-size:10px;line-height:1.5;color:#8b7d6a;margin:13px 0 0;border-top:1px dashed #e2d4bf;padding-top:10px}
+.timer-panel{background:#fffaf1;border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.timer-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.timer-top span:first-child{font-size:10px;font-weight:1000;letter-spacing:1.4px;color:#8a7b67}
+.timer-value{font-size:22px;font-weight:1000;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.timer-track{height:10px;background:#e9dfd0;border-radius:20px;overflow:hidden}
+.timer-fill{height:100%;background:linear-gradient(90deg,#7b9d72,#d8b35f,#e46c4e);border-radius:20px;width:100%;transition:width .15s linear}
+.workbench{background:#fffaf2;border:1px solid #e8ddcd;border-radius:24px;box-shadow:var(--shadow);padding:17px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.workbench-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.workbench-head b{font-size:11px;letter-spacing:1.5px}
+.workbench-head small{color:#948672;font-size:10px;font-weight:800}
+.sandwich-stage{height:260px;min-height:220px;border-radius:17px;overflow:hidden;background:linear-gradient(155deg,#e8ead7,#d6dfc9 60%,#c9d6bb);position:relative;border:1px solid #cdd8c2}
+.sandwich-stage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 90%,rgba(82,103,63,.18),transparent 55%),repeating-linear-gradient(0deg,transparent 0 35px,rgba(255,255,255,.12) 36px 37px)}
+#sandwichCanvas{width:100%;height:100%;display:block;position:relative;z-index:1}
+.stage-hint{position:absolute;left:13px;bottom:10px;font-size:9px;font-weight:900;letter-spacing:1px;color:rgba(63,83,56,.62);z-index:2;pointer-events:none}
+.build-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;color:#8a7c69;font-weight:850}
+.build-meta strong{color:#4d5f48}
+.tabs{display:flex;gap:7px;flex-wrap:wrap}
+.tab{border:1px solid #e8dece;background:#f3ecdf;border-radius:10px;color:#7a6e5e;padding:8px 12px;font-size:10px;font-weight:950;transition:.15s}
+.tab.active{background:#e5f0df;border-color:#cddfc7;color:#46664b}
+.ingredient-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;min-height:101px}
+.ingredient{position:relative;background:#fff;border:1px solid #eee4d6;border-radius:13px;min-width:0;padding:9px 5px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:transform .16s,border .16s,background .16s;box-shadow:0 3px 0 rgba(94,71,42,.035)}
+.ingredient:hover{transform:translateY(-3px);border-color:#cfddc5;background:#fbfff8}
+.ingredient:active{transform:translateY(0)}
+.ingredient .sprite{width:64px;height:35px;display:block;overflow:visible}
+.ingredient .name{font-size:9px;font-weight:900;color:#62584b;text-align:center;line-height:1.15;overflow-wrap:anywhere}
+.ingredient .plus{position:absolute;right:5px;top:4px;color:#9eb397;font-size:11px;font-weight:1000;opacity:0}
+.ingredient:hover .plus{opacity:1}
+.ingredient:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.4)}
+.work-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px dashed #e3d7c6;padding-top:11px}
+.control-left{display:flex;gap:7px;flex-wrap:wrap}
+.submit-btn{min-width:155px}
+/* shop */
+.shop-banner{background:#2f4034;border-radius:24px;color:#fff8ea;padding:24px;display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:17px;overflow:hidden;position:relative}
+.shop-banner:after{content:"✦";position:absolute;font-size:170px;color:rgba(255,255,255,.04);right:120px;top:-68px;transform:rotate(14deg)}
+.shop-banner h2{margin:6px 0 6px}.shop-banner p{font-size:12px;color:#d4d7cc;margin:0;max-width:440px;line-height:1.5}
+.shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.upgrade-card{background:#fffaf2;border:1px solid var(--line);border-radius:19px;padding:17px;display:flex;gap:14px;align-items:flex-start;box-shadow:0 7px 20px rgba(67,48,29,.045)}
+.upgrade-icon{width:52px;height:52px;flex:none;border-radius:16px;background:#f1e5d1;display:grid;place-items:center;font-size:26px}
+.upgrade-info{flex:1;min-width:0}.upgrade-info p{font-size:11px;color:#867968;line-height:1.45;margin:4px 0 9px}
+.upgrade-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.levels{display:flex;gap:4px}.level-dot{width:15px;height:6px;border-radius:9px;background:#e7ddcf}.level-dot.on{background:#759571}
+.price{font-size:11px;font-weight:1000;color:#9b6e2b}
+.decor-preview{margin-top:16px;background:#f1e8d9;border:1px solid #e5d8c3;border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px}
+.decor-preview .room{height:62px;width:116px;border-radius:12px;background:linear-gradient(#d7b78a 0 38%,#809477 38%);position:relative;overflow:hidden;flex:none}
+.decor-preview .room:before{content:"";position:absolute;left:15px;top:9px;width:24px;height:24px;border-radius:50%;background:#f8e6ba;box-shadow:55px 11px 0 -4px #52704e}
+.decor-preview .room:after{content:"";position:absolute;left:0;right:0;bottom:0;height:15px;background:#795940}
+.decor-preview p{font-size:10px;color:#786d5e;margin:3px 0 0;line-height:1.45}
+/* result overlay */
+.modal-backdrop{position:fixed;inset:0;z-index:20;background:rgba(38,42,33,.46);display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(5px)}
+.modal-backdrop.show{display:flex;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.result-card{background:#fffaf2;border:1px solid #e8ddcd;border-radius:25px;width:min(100%,410px);padding:27px;text-align:center;box-shadow:0 25px 80px rgba(0,0,0,.2);animation:popIn .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes popIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.result-icon{font-size:48px;margin:5px 0 12px;display:block}.result-card h2{margin-bottom:6px}.result-card p{color:#877968;font-size:12px;line-height:1.5}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:17px 0}
+.result-stat{background:#f2ebdf;border-radius:13px;padding:11px 5px}.result-stat b{display:block;font-size:20px}.result-stat small{font-size:9px;color:#887b69;font-weight:900}
+.result-card .btn{width:100%}
+/* end shift */
+.end-card{background:#fffaf2;border:1px solid var(--line);border-radius:26px;padding:clamp(24px,4vw,40px);max-width:700px;margin:34px auto;text-align:center;box-shadow:var(--shadow)}
+.end-card .big-star{font-size:56px}.end-card h1{font-size:46px;margin:8px 0}.end-card>p{color:#817667;font-size:13px;line-height:1.5}
+.end-results{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.end-results .stat{text-align:center}.end-results .stat b{font-size:27px}
+.end-card .btn{min-width:180px}
+.footer-note{text-align:center;color:#aa9d8b;font-size:9px;margin:24px 0 0;letter-spacing:.6px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#2f4034;color:#fff8e8;border-radius:12px;padding:11px 16px;font-size:11px;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+@media(max-width:980px){#app{padding:16px}.game-grid{grid-template-columns:1fr}.order-column{display:grid;grid-template-columns:1fr 1fr}.timer-panel{grid-column:1/-1}.ticket{min-height:250px}.hero{grid-template-columns:1fr .85fr}.hero-art{min-height:300px}}
+@media(max-width:700px){#app{padding:12px}.topbar{margin-bottom:14px}.brand-name{font-size:15px}.brand-mark{width:39px;height:39px}.pill{padding:8px 10px;font-size:10px}.hero,.home-lower{grid-template-columns:1fr}.hero-art{min-height:230px;max-height:250px}.hero-copy{min-height:auto}.hero-copy p{font-size:13px}.home-lower{margin-top:12px}.order-column{display:flex}.game-head{flex-wrap:wrap}.shift-progress{order:3;max-width:none;flex-basis:100%}.game-grid{gap:12px}.workbench{padding:12px}.sandwich-stage{height:220px}.ingredient-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.shop-grid{grid-template-columns:1fr}.shop-banner{padding:19px}.shop-banner p{font-size:11px}.section-heading{align-items:flex-start;flex-direction:column}.end-results{gap:6px}.stat{padding:10px}.stat b{font-size:19px}}
+@media(max-width:390px){.top-right .pill:first-child{display:none}.ingredient-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.btn{padding:12px 14px}.work-controls{align-items:stretch}.submit-btn{flex:1}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">▰</div><div><div class="brand-name">STACK <span style="color:var(--tomato)">&</span> SLICE</div><div class="brand-sub">SANDWICH STUDIO</div></div></div>
+    <div class="top-right">
+      <div class="pill"><span class="coin">✦</span><span id="headerCoins">0</span><span>монет</span></div>
+      <div class="pill"><span>☀</span><span id="headerDay">День 1</span></div>
+      <button class="icon-btn" id="soundBtn" title="Звук включён" aria-label="Переключить звук">♫</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="screen active" id="homeScreen">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">ТВОЯ МАЛЕНЬКАЯ СЭНДВИЧНАЯ</div>
+          <h1>Хороший день<br>начинается с<br><span style="color:var(--tomato)">хорошего</span> слоя.</h1>
+          <p>Принимай заказы, собирай сэндвичи один слой за другим и превращай уютную закусочную в самое популярное место района.</p>
+          <div class="hero-actions"><button class="btn btn-primary" id="startShiftBtn">Начать смену <span>→</span></button><button class="btn btn-secondary" id="openShopBtn">Улучшить кафе <span>✦</span></button></div>
+        </div>
+        <div class="hero-art"><canvas id="heroCanvas" width="600" height="380"></canvas><div class="art-stamp">FRESH<br>MADE<br>DAILY</div></div>
+      </div>
+      <div class="home-lower">
+        <div class="panel">
+          <div class="panel-head"><h3>Выбери темп смены</h3><span class="eyebrow">СЛОЖНОСТЬ</span></div>
+          <div class="difficulty-row">
+            <button class="diff" data-diff="calm">Спокойно<span>Больше времени</span></button>
+            <button class="diff active" data-diff="normal">Обычная<span>Золотая середина</span></button>
+            <button class="diff" data-diff="rush">Час пик<span>Быстрые заказы</span></button>
+          </div>
+          <div style="height:14px"></div>
+          <div class="stats-grid">
+            <div class="stat"><b id="statDays">1</b><small>День работы</small></div>
+            <div class="stat"><b id="statBest">0</b><small>Лучший счёт</small></div>
+            <div class="stat"><b id="statServed">0</b><small>Заказов выдано</small></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Маленький совет</h3><span style="font-size:18px">✦</span></div>
+          <div class="tipbox"><div class="tip-icon">🥬</div><p>Сначала прочитай заказ, затем добавляй ингредиенты в нужной последовательности. За идеальную сборку и быстрое обслуживание полагаются щедрые чаевые!</p></div>
+        </div>
+      </div>
+      <div class="footer-note">СВЕЖИЕ ИНГРЕДИЕНТЫ · ДОБРЫЕ ЛЮДИ · ОЧЕНЬ ХОРОШИЕ СЭНДВИЧИ</div>
+    </section>
+
+    <section class="screen" id="gameScreen">
+      <div class="game-head">
+        <button class="btn btn-quiet btn-small" id="quitShiftBtn">← В меню</button>
+        <div class="shift-progress"><div class="progress-label"><span id="progressText">СМЕНА · ЗАКАЗ 1 ИЗ 5</span><span id="progressPct">0%</span></div><div class="progress-track"><div class="progress-fill" id="shiftProgress" style="width:0%"></div></div></div>
+        <div class="pill"><span class="coin">✦</span><span id="gameCoins">0</span></div>
+      </div>
+      <div class="game-grid">
+        <aside class="order-column">
+          <div class="customer-card"><div class="avatar" id="customerAvatar">🧑🏻</div><div class="customer-info"><div class="eyebrow">СЛЕДУЮЩИЙ ГОСТЬ</div><b id="customerName">Алекс</b><small id="customerMood">«Что-нибудь очень вкусное!»</small></div></div>
+          <div class="ticket">
+            <div class="ticket-head"><span class="ticket-title">ЗАКАЗ ГОСТЯ</span><span class="ticket-no" id="ticketNo">#001</span></div>
+            <div class="recipe-bread"><span class="food-emoji" id="recipeBreadEmoji">🍞</span><div><b id="recipeBreadName">Белый хлеб</b><small>Основа сэндвича</small></div></div>
+            <div class="recipe-list" id="recipeList"></div>
+            <p class="recipe-note" id="recipeNote">Собери всё в указанном порядке. Не забудь основу!</p>
+          </div>
+          <div class="timer-panel"><div class="timer-top"><span>ВРЕМЯ НА ЗАКАЗ</span><b class="timer-value" id="timerValue">01:00</b></div><div class="timer-track"><div class="timer-fill" id="timerFill"></div></div></div>
+        </aside>
+        <section class="workbench">
+          <div class="workbench-head"><b>РАБОЧАЯ СТАНЦИЯ</b><small id="buildHint">Выбери хлеб, чтобы начать</small></div>
+          <div class="sandwich-stage"><canvas id="sandwichCanvas" width="920" height="430"></canvas><div class="stage-hint">СОБИРАЙ ПО СЛОЯМ</div></div>
+          <div class="build-meta"><span>ТВОЙ СЭНДВИЧ</span><strong id="buildCount">0 ингредиентов</strong></div>
+          <div class="tabs" id="ingredientTabs">
+            <button class="tab active" data-tab="bread">🍞 Хлеб</button>
+            <button class="tab" data-tab="sauce">🥣 Соусы</button>
+            <button class="tab" data-tab="protein">🍗 Начинки</button>
+            <button class="tab" data-tab="cheese">🧀 Сыр</button>
+            <button class="tab" data-tab="veggie">🥬 Овощи</button>
+          </div>
+          <div class="ingredient-grid" id="ingredientGrid"></div>
+          <div class="work-controls"><div class="control-left"><button class="btn btn-quiet btn-small" id="undoBtn">↶ Убрать слой</button><button class="btn btn-quiet btn-small" id="clearBtn">Очистить</button></div><button class="btn btn-primary submit-btn" id="submitBtn">Отдать заказ <span>→</span></button></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="shopScreen">
+      <div class="section-heading"><div><div class="eyebrow">РАСТИ И РАЗВИВАЙСЯ</div><h2>Кафе становится лучше</h2><p>Вкладывай заработанные монеты в оборудование и уют.</p></div><button class="btn btn-quiet btn-small" id="shopBackBtn">← Назад</button></div>
+      <div class="shop-banner"><div><div class="eyebrow" style="color:#e4bd76">ТВОЯ ЗАКУСОЧНАЯ</div><h2>Маленькое место.<br>Большие сэндвичи.</h2><p>Хорошее оборудование экономит время, а довольные гости оставляют больше чаевых. Каждое улучшение работает на тебя.</p></div><div style="font-size:66px;position:relative;z-index:1">🥪</div></div>
+      <div class="shop-grid" id="shopGrid"></div>
+      <div class="decor-preview"><div class="room" id="roomPreview"></div><div><b style="font-size:12px">Атмосфера кафе</b><p id="decorText">Добавь немного уюта — гости это замечают. Уровень интерьера также приносит бонус к итоговой оценке смены.</p></div></div>
+    </section>
+
+    <section class="screen" id="endScreen">
+      <div class="end-card"><div class="big-star" id="endIcon">🏆</div><div class="eyebrow">СМЕНА ЗАВЕРШЕНА</div><h1 id="endTitle">Отличная работа!</h1><p id="endMessage">Твои сэндвичи сделали этот день чуточку вкуснее.</p><div class="end-results"><div class="stat"><b id="endScore">0</b><small>Очки за смену</small></div><div class="stat"><b id="endMoney">0</b><small>Монет заработано</small></div><div class="stat"><b id="endPerfect">0/5</b><small>Идеальных заказов</small></div></div><div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap"><button class="btn btn-primary" id="againBtn">Ещё смена →</button><button class="btn btn-secondary" id="endShopBtn">Улучшить кафе ✦</button></div></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="resultModal"><div class="result-card"><span class="result-icon" id="resultIcon">🥪</span><div class="eyebrow" id="resultEyebrow">ЗАКАЗ ГОТОВ</div><h2 id="resultTitle">Красота!</h2><p id="resultText">Гость уже наслаждается своим сэндвичем.</p><div class="result-stats"><div class="result-stat"><b id="resultAccuracy">100%</b><small>ТОЧНОСТЬ</small></div><div class="result-stat"><b id="resultPoints">150</b><small>ОЧКИ</small></div><div class="result-stat"><b id="resultEarned">+12</b><small>МОНЕТЫ</small></div></div><button class="btn btn-primary" id="nextOrderBtn">Следующий заказ →</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const ING = {
+  bread:[
+    {id:'white',name:'Белый хлеб',emoji:'🍞',color:'#e4b76f'},
+    {id:'grain',name:'Зерновой',emoji:'🌾',color:'#b9864c'},
+    {id:'rye',name:'Ржаной',emoji:'🍞',color:'#96613e'},
+    {id:'brioche',name:'Бриошь',emoji:'🥯',color:'#edc06a'}
+  ],
+  sauce:[
+    {id:'mayo',name:'Майонез',emoji:'🥣',color:'#f4e9c8'},
+    {id:'mustard',name:'Горчица',emoji:'🟡',color:'#e4b83d'},
+    {id:'pesto',name:'Песто',emoji:'🌿',color:'#6e9950'},
+    {id:'bbq',name:'Барбекю',emoji:'🍯',color:'#9b5035'},
+    {id:'spicy',name:'Острый соус',emoji:'🌶️',color:'#d95c3f'}
+  ],
+  protein:[
+    {id:'turkey',name:'Индейка',emoji:'🍗',color:'#d99b69'},
+    {id:'ham',name:'Ветчина',emoji:'🥓',color:'#d9897c'},
+    {id:'chicken',name:'Курица',emoji:'🍗',color:'#dca15e'},
+    {id:'bacon',name:'Бекон',emoji:'🥓',color:'#9e5440'},
+    {id:'egg',name:'Яйцо',emoji:'🥚',color:'#f6e2a4'},
+    {id:'tuna',name:'Тунец',emoji:'🐟',color:'#b9a58b'}
+  ],
+  cheese:[
+    {id:'cheddar',name:'Чеддер',emoji:'🧀',color:'#e9ae43'},
+    {id:'swiss',name:'Швейцарский',emoji:'🧀',color:'#efd27b'},
+    {id:'mozzarella',name:'Моцарелла',emoji:'🤍',color:'#f3edda'}
+  ],
+  veggie:[
+    {id:'lettuce',name:'Салат',emoji:'🥬',color:'#79a85b'},
+    {id:'tomato',name:'Томат',emoji:'🍅',color:'#d95e48'},
+    {id:'cucumber',name:'Огурец',emoji:'🥒',color:'#75a65e'},
+    {id:'onion',name:'Красный лук',emoji:'🧅',color:'#a96a92'},
+    {id:'pickle',name:'Пикули',emoji:'🥒',color:'#668c4f'},
+    {id:'avocado',name:'Авокадо',emoji:'🥑',color:'#80a45b'},
+    {id:'jalapeno',name:'Халапеньо',emoji:'🌶️',color:'#5c914b'}
+  ]
+};
+const ALL = Object.values(ING).flat();
+const findIng = id => ALL.find(x=>x.id===id);
+const DIFFS = {
+  calm:{name:'Спокойно',time:78,layers:[3,4],bonus:.85},
+  normal:{name:'Обычная',time:59,layers:[4,5],bonus:1},
+  rush:{name:'Час пик',time:43,layers:[5,6],bonus:1.35}
+};
+const UPGRADES = [
+  {id:'oven',name:'Печь с турборежимом',icon:'🔥',desc:'Даёт дополнительные секунды на каждый заказ. Больше времени, меньше суеты.',base:75,max:3,effect:l=>`+${l*6} сек. к заказу`},
+  {id:'knife',name:'Нож шеф-повара',icon:'🔪',desc:'Точные срезы и аккуратные слои. Бонусные очки за качество сборки.',base:90,max:3,effect:l=>`+${l*7} очков за заказ`},
+  {id:'service',name:'Быстрое обслуживание',icon:'🛎️',desc:'Уютная подача и внимательный сервис. Гости оставляют больше чаевых.',base:110,max:3,effect:l=>`+${l*12}% к заработку`},
+  {id:'decor',name:'Обновление интерьера',icon:'🪴',desc:'Растения, свет и детали создают особую атмосферу. Бонус к каждой завершённой смене.',base:95,max:3,effect:l=>`+${l*25} очков за смену`}
+];
+const NAMES=['Алекс','Мира','Даниил','Саша','Лея','Макс','Эмма','Ника','Тим','Вера','Лука','Рита'];
+const AVATARS=['🧑🏻','👩🏽','🧔🏻','👨🏾','👩🏻‍🦰','🧑🏽‍🦱','👨🏻‍🦰','👩🏾'];
+const MOODS=['«Что-нибудь очень вкусное!»','«Сегодня я заслужил хороший обед.»','«Сделай, как для себя!»','«Пожалуйста, побольше свежих овощей.»','«Удиви меня своим фирменным вкусом!»','«У меня мало времени, но я голоден.»'];
+const STORAGE='stackSliceSave_v1';
+let save=loadSave();
+let selectedDifficulty='normal';
+let screen='home';
+let activeTab='bread';
+let orders=[];
+let orderIndex=0;
+let buildBread=null;
+let buildLayers=[];
+let timeLeft=0;
+let timeTotal=0;
+let timerHandle=null;
+let orderResolved=false;
+let shiftScore=0,shiftEarned=0,shiftPerfect=0,shiftPoints=[];
+let totalServedThisShift=0;
+let soundOn=true;
+let audioCtx=null;
+let toastHandle=null;
+
+function loadSave(){
+  try {const raw=JSON.parse(localStorage.getItem(STORAGE));if(raw&&typeof raw.coins==='number')return {...raw,upgrades:{oven:0,knife:0,service:0,decor:0,...raw.upgrades}};}catch(e){}
+  return {coins:120,day:1,best:0,served:0,upgrades:{oven:0,knife:0,service:0,decor:0},lastScore:0};
+}
+function persist(){try{localStorage.setItem(STORAGE,JSON.stringify(save));}catch(e){}}
+function setScreen(name){
+  stopTimer();screen=name;
+  document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('active',el.id===name+'Screen'));
+  if(name==='home')renderHome(); if(name==='shop')renderShop(); if(name==='game')requestAnimationFrame(fitCanvases);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function updateHeader(){
+  $('headerCoins').textContent=save.coins.toLocaleString('ru-RU');$('headerDay').textContent='День '+save.day;
+}
+function renderHome(){
+  updateHeader();$('statDays').textContent=save.day;$('statBest').textContent=save.best.toLocaleString('ru-RU');$('statServed').textContent=save.served.toLocaleString('ru-RU');
+  document.querySelectorAll('.diff').forEach(b=>b.classList.toggle('active',b.dataset.diff===selectedDifficulty));
+}
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastHandle);toastHandle=setTimeout(()=>el.classList.remove('show'),2100);}
+function sfx(freq=520,duration=.055,type='sine'){
+  if(!soundOn)return;
+  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type=type;osc.frequency.value=freq;gain.gain.setValueAtTime(.055,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+duration);}catch(e){}
+}
+function rand(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function makeOrder(i){
+  const d=DIFFS[selectedDifficulty];const min=d.layers[0],max=d.layers[1];
+  const count=min+Math.floor(Math.random()*(max-min+1));
+  const bread=rand(ING.bread).id;
+  let pool=shuffle([...ING.sauce,...ING.protein,...ING.cheese,...ING.veggie]);
+  // Ensure recipes have a satisfying mix of ingredient groups.
+  const chosen=[];
+  const must=[rand(ING.protein),rand(ING.veggie)];
+  if(Math.random()>.35)must.push(rand(ING.cheese));
+  if(Math.random()>.35)must.push(rand(ING.sauce));
+  must.forEach(x=>{if(!chosen.some(y=>y.id===x.id))chosen.push(x);});
+  pool.forEach(x=>{if(chosen.length<count&&!chosen.some(y=>y.id===x.id))chosen.push(x);});
+  return {bread,layers:shuffle(chosen.slice(0,count)).map(x=>x.id),name:rand(NAMES),avatar:rand(AVATARS),mood:rand(MOODS),number:String(i+1).padStart(3,'0')};
+}
+function startShift(){
+  orders=Array.from({length:5},(_,i)=>makeOrder(i));orderIndex=0;shiftScore=0;shiftEarned=0;shiftPerfect=0;shiftPoints=[];totalServedThisShift=0;
+  setScreen('game');loadOrder();sfx(620,.09,'triangle');
+}
+function loadOrder(){
+  if(orderIndex>=orders.length){finishShift();return;}
+  orderResolved=false;const o=orders[orderIndex];buildBread=null;buildLayers=[];activeTab='bread';
+  const bonusTime=save.upgrades.oven*6+save.upgrades.decor*2;
+  timeTotal=DIFFS[selectedDifficulty].time+bonusTime;timeLeft=timeTotal;
+  $('customerName').textContent=o.name;$('customerAvatar').textContent=o.avatar;$('customerMood').textContent=o.mood;$('ticketNo').textContent='#'+o.number;
+  const br=findIng(o.bread);$('recipeBreadEmoji').textContent=br.emoji;$('recipeBreadName').textContent=br.name;
+  $('recipeList').innerHTML=o.layers.map((id,i)=>{const x=findIng(id);return `<div class="recipe-item"><span class="food-emoji">${x.emoji}</span><span>${x.name}</span><span class="num">СЛОЙ ${i+1}</span></div>`;}).join('');
+  $('recipeNote').textContent=`${o.layers.length} слоя · ингредиенты нужны в указанном порядке. Сначала выбери хлеб.`;
+  $('progressText').textContent=`СМЕНА · ЗАКАЗ ${orderIndex+1} ИЗ ${orders.length}`;$('progressPct').textContent=`${Math.round(orderIndex/orders.length*100)}%`;$('shiftProgress').style.width=`${orderIndex/orders.length*100}%`;
+  $('gameCoins').textContent=save.coins.toLocaleString('ru-RU');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));
+  renderIngredientGrid();renderBuild();
+  $('resultModal').classList.remove('show');
+  $('submitBtn').disabled=false;$('submitBtn').style.opacity='1';
+  $('buildHint').textContent='Выбери хлеб, чтобы начать';
+  updateTimerUI();startTimer();
+}
+function startTimer(){stopTimer();const last=performance.now();let prev=last;timerHandle=setInterval(()=>{if(orderResolved)return;const now=performance.now();const delta=(now-prev)/1000;prev=now;timeLeft=Math.max(0,timeLeft-delta);updateTimerUI();if(timeLeft<=0){stopTimer();resolveOrder(true);}},100);}
+function stopTimer(){if(timerHandle){clearInterval(timerHandle);timerHandle=null;}}
+function updateTimerUI(){const pct=Math.max(0,timeLeft/timeTotal*100);$('timerFill').style.width=pct+'%';const sec=Math.ceil(timeLeft);$('timerValue').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;$('timerValue').style.color=pct<25?'#d85e45':'#28251f';}
+function renderIngredientGrid(){
+  const items=ING[activeTab];$('ingredientGrid').innerHTML=items.map(x=>{
+    const disabled=activeTab==='bread'&&buildBread!==null&&buildBread===x.id;
+    return `<button class="ingredient" data-id="${x.id}" ${disabled?'disabled':''} title="Добавить: ${x.name}"><span class="plus">＋</span><canvas class="sprite" data-sprite="${x.id}" width=70 height=38></canvas><span class="name">${x.name}</span></button>`;
+  }).join('');
+  $('ingredientGrid').querySelectorAll('.ingredient').forEach(b=>b.addEventListener('click',()=>addIngredient(b.dataset.id)));
+  $('ingredientGrid').querySelectorAll('canvas[data-sprite]').forEach(c=>{const ctx=c.getContext('2d');const id=c.dataset.sprite;if(ING.bread.some(x=>x.id===id))drawBread(ctx,35,5,60,29,id,false);else drawLayer(ctx,id,35,19,60);});
+}
+function renderBuild(){
+  $('buildCount').textContent=`${buildBread?'1 основа':'Без основы'} · ${buildLayers.length} слоёв`;
+  $('buildHint').textContent=!buildBread?'Выбери хлеб, чтобы начать':`${buildLayers.length} из ${orders[orderIndex].layers.length} слоёв добавлено`;
+  $('undoBtn').disabled=!buildBread&&!buildLayers.length;$('undoBtn').style.opacity=(!buildBread&&!buildLayers.length)?.4:1;
+  $('clearBtn').disabled=!buildBread&&!buildLayers.length;$('clearBtn').style.opacity=(!buildBread&&!buildLayers.length)?.4:1;
+  drawSandwich();
+}
+function addIngredient(id){
+  if(orderResolved)return;
+  const item=findIng(id);if(!item)return;
+  if(ING.bread.some(x=>x.id===id)){
+    if(buildBread===id)return;
+    if(buildBread!==null){toast('Основа уже выбрана. Сначала убери сборку.');return;}
+    buildBread=id; sfx(420,.045);renderIngredientGrid();renderBuild();return;
+  }
+  if(!buildBread){toast('Сначала выбери хлеб 🍞');sfx(180,.05,'square');return;}
+  if(buildLayers.length>=7){toast('Сэндвич уже достаточно высокий!');return;}
+  buildLayers.push(id);sfx(480+buildLayers.length*30,.05,'triangle');renderBuild();
+}
+function undoLayer(){if(orderResolved)return;if(buildLayers.length){buildLayers.pop();sfx(300,.045);renderBuild();}else if(buildBread){buildBread=null;renderIngredientGrid();renderBuild();}}
+function clearBuild(){if(orderResolved)return;buildBread=null;buildLayers=[];renderIngredientGrid();renderBuild();toast('Рабочая станция очищена');}
+function lcsLength(a,b){const dp=Array(b.length+1).fill(0);for(let i=1;i<=a.length;i++){let prev=0;for(let j=1;j<=b.length;j++){const temp=dp[j];dp[j]=a[i-1]===b[j-1]?prev+1:Math.max(dp[j],dp[j-1]);prev=temp;}}return dp[b.length];}
+function resolveOrder(expired=false){
+  if(orderResolved)return;orderResolved=true;stopTimer();
+  const o=orders[orderIndex];const breadCorrect=buildBread===o.bread;const lcs=lcsLength(buildLayers,o.layers);const target=o.layers.length;
+  const matches=Math.min(target,lcs);const accuracy=Math.round(((breadCorrect?1:0)+matches)/(target+1)*100);
+  const perfect=breadCorrect&&buildLayers.length===target&&buildLayers.every((id,i)=>id===o.layers[i]);
+  let score=Math.round(accuracy*.92+Math.max(0,timeLeft/timeTotal)*45+(perfect?28:0)+save.upgrades.knife*7);
+  if(expired)score=Math.min(score,Math.round(accuracy*.7));
+  if(!buildBread)score=Math.min(score,Math.round(accuracy*.5));
+  score=Math.max(0,score);
+  const earned=Math.max(1,Math.round((3+score/24+(perfect?3:0))*DIFFS[selectedDifficulty].bonus*(1+save.upgrades.service*.12)));
+  save.coins+=earned;save.served+=1;totalServedThisShift++;shiftScore+=score;shiftEarned+=earned;shiftPoints.push(score);if(perfect)shiftPerfect++;
+  persist();updateHeader();$('gameCoins').textContent=save.coins.toLocaleString('ru-RU');
+  const modal=$('resultModal');
+  if(perfect){$('resultIcon').textContent='✨';$('resultTitle').textContent='Идеально!';$('resultText').textContent='Все слои на месте, и гость получил именно то, что заказывал. Так держать!';}
+  else if(expired){$('resultIcon').textContent='⏰';$('resultTitle').textContent='Время вышло';$('resultText').textContent='Заказ всё равно отправлен. В следующий раз попробуй собрать его чуть быстрее.';}
+  else if(accuracy>=70){$('resultIcon').textContent='🥪';$('resultTitle').textContent='Очень аппетитно!';$('resultText').textContent='Почти всё на месте. Ещё немного точности — и будет шедевр.';}
+  else{$('resultIcon').textContent='🧑‍🍳';$('resultTitle').textContent='Есть над чем поработать';$('resultText').textContent='Не каждый эксперимент становится хитом. Следующий заказ — новый шанс!';}
+  $('resultEyebrow').textContent=expired?'ЗАКАЗ ЗАКРЫТ':'ЗАКАЗ ОЦЕНЁН';$('resultAccuracy').textContent=accuracy+'%';$('resultPoints').textContent=score;$('resultEarned').textContent='+'+earned;
+  $('nextOrderBtn').textContent=orderIndex===orders.length-1?'Завершить смену →':'Следующий заказ →';
+  modal.classList.add('show');sfx(perfect?760:360,.12,perfect?'triangle':'sine');
+}
+function nextOrder(){orderIndex++;if(orderIndex>=orders.length)finishShift();else loadOrder();}
+function finishShift(){
+  stopTimer();const decorBonus=save.upgrades.decor*25;const bonus=Math.round((shiftPerfect*8+decorBonus)*DIFFS[selectedDifficulty].bonus);save.coins+=bonus;shiftEarned+=bonus;shiftScore+=decorBonus;
+  save.day+=1;save.lastScore=shiftScore;save.best=Math.max(save.best,shiftScore);persist();updateHeader();
+  $('endScore').textContent=shiftScore.toLocaleString('ru-RU');$('endMoney').textContent='+'+shiftEarned;$('endPerfect').textContent=shiftPerfect+'/5';
+  $('endIcon').textContent=shiftPerfect===5?'🏆':shiftPerfect>=3?'✨':'🥪';$('endTitle').textContent=shiftPerfect===5?'Безупречная смена!':shiftPerfect>=3?'Отличная работа!':'Хороший старт!';
+  $('endMessage').textContent=`Ты обслужил ${totalServedThisShift} гостей и заработал ${shiftScore.toLocaleString('ru-RU')} очков. ${bonus?`Включая бонус кафе: +${bonus} монет.`:''}`;
+  setScreen('end');sfx(850,.16,'triangle');
+}
+function renderShop(){
+  updateHeader();$('shopGrid').innerHTML=UPGRADES.map(u=>{
+    const level=save.upgrades[u.id];const price=u.base*(level+1);const max=level>=u.max;
+    return `<article class="upgrade-card"><div class="upgrade-icon">${u.icon}</div><div class="upgrade-info"><div style="display:flex;justify-content:space-between;gap:7px;align-items:center"><h3>${u.name}</h3><span class="muted" style="font-size:10px;font-weight:900">${level}/${u.max}</span></div><p>${u.desc}</p><div class="upgrade-foot"><div><div class="levels">${Array.from({length:u.max},(_,i)=>`<span class="level-dot ${i<level?'on':''}"></span>`).join('')}</div><div class="price" style="margin-top:6px">${max?'МАКСИМУМ':u.effect(level+1)}</div></div><button class="btn ${max?'btn-quiet':'btn-secondary'} btn-small" data-upgrade="${u.id}" ${max?'disabled':''}>${max?'Улучшено':`✦ ${price}`}</button></div></div></article>`;
+  }).join('');
+  $('shopGrid').querySelectorAll('[data-upgrade]').forEach(b=>b.addEventListener('click',()=>buyUpgrade(b.dataset.upgrade)));
+  const d=save.upgrades.decor;$('decorText').textContent=d===0?'Добавь немного уюта — гости это замечают. Улучшение интерьера приносит бонус к итоговой оценке смены.':`Интерьер ${d}-го уровня: в кафе стало уютнее, а каждая смена приносит +${d*25} бонусных очков.`;
+  $('roomPreview').style.filter=d>1?'saturate(1.25) brightness(1.05)':'none';$('roomPreview').style.boxShadow=d>0?'inset 0 0 0 3px rgba(244,214,155,.45)':'none';
+}
+function buyUpgrade(id){const u=UPGRADES.find(x=>x.id===id);if(!u)return;const level=save.upgrades[id];if(level>=u.max)return;const price=u.base*(level+1);if(save.coins<price){toast('Пока не хватает монет ✦');sfx(180,.06,'square');return;}save.coins-=price;save.upgrades[id]++;persist();renderShop();toast(`${u.name}: уровень ${level+1}!`);sfx(680,.09,'triangle');}
+
+// Draw an illustrated sandwich on a canvas — no external sprite files required.
+function rounded(ctx,x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke();}}
+function drawBread(ctx,x,y,w,h,type,top=false){
+  const colors={white:['#efc985','#d6a35c'],grain:['#c99559','#96663e'],rye:['#a96f43','#74472d'],brioche:['#f5cb70','#d99c44']};const c=colors[type]||colors.white;
+  ctx.save();ctx.shadowColor='rgba(77,52,29,.18)';ctx.shadowBlur=10;ctx.shadowOffsetY=5;
+  ctx.beginPath();ctx.moveTo(x-w/2+10,y+h*.52);ctx.quadraticCurveTo(x-w/2,y+h*.1,x-w*.26,y+h*.08);ctx.quadraticCurveTo(x,y-h*.09,x+w*.26,y+h*.08);ctx.quadraticCurveTo(x+w/2,y+h*.1,x+w/2-10,y+h*.52);ctx.quadraticCurveTo(x+w/2-15,y+h,x,y+h);ctx.quadraticCurveTo(x-w/2+15,y+h,x-w/2+10,y+h*.52);ctx.closePath();ctx.fillStyle=c[0];ctx.fill();ctx.shadowColor='transparent';ctx.strokeStyle=c[1];ctx.lineWidth=6;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(x,y+h*.55,w*.39,h*.22,0,0,Math.PI*2);ctx.strokeStyle='rgba(255,245,216,.5)';ctx.lineWidth=3;ctx.stroke();
+  if(type==='grain'||type==='rye'){for(let i=0;i<17;i++){let sx=x+(Math.sin(i*12.7)*.34)*w,sy=y+h*.2+(i%4)*h*.13;ctx.fillStyle=type==='grain'?'#765037':'#563824';ctx.beginPath();ctx.ellipse(sx,sy,3,1.4,.4,0,Math.PI*2);ctx.fill();}}
+  else {for(let i=0;i<12;i++){let sx=x+(Math.sin(i*9.1)*.34)*w,sy=y+h*.2+(i%4)*h*.13;ctx.fillStyle='#fff0c8';ctx.beginPath();ctx.ellipse(sx,sy,2.1,1.1,-.4,0,Math.PI*2);ctx.fill();}}
+  ctx.restore();
+}
+function drawLayer(ctx,id,x,y,w){
+  const info=findIng(id);if(!info)return;const palette={
+    lettuce:'#78a95c',tomato:'#d95342',cucumber:'#73a45e',onion:'#aa6d91',pickle:'#5e914b',avocado:'#87a85b',jalapeno:'#4c8f49',
+    cheddar:'#e8ad3d',swiss:'#eed27a',mozzarella:'#f5ecd4',turkey:'#d69a67',ham:'#d88983',chicken:'#dca35f',bacon:'#9c5541',egg:'#f0d47a',tuna:'#c1a68b',
+    mayo:'#f1e7c9',mustard:'#dcae35',pesto:'#6c9852',bbq:'#9b5035',spicy:'#ce533e'
+  };const c=palette[id]||info.color;
+  ctx.save();ctx.shadowColor='rgba(57,49,32,.12)';ctx.shadowBlur=3;ctx.shadowOffsetY=2;
+  if(id==='lettuce'){
+    ctx.beginPath();ctx.moveTo(x-w/2,y);for(let i=0;i<=12;i++){const xx=x-w/2+i*w/12;ctx.lineTo(xx,y+Math.sin(i*1.7)*5+(i%2)*2);}ctx.lineTo(x+w/2,y+7);ctx.lineTo(x-w/2,y+7);ctx.closePath();ctx.fillStyle=c;ctx.fill();
+  }else if(['tomato','cucumber','pickle','jalapeno','egg','avocado'].includes(id)){
+    const n=id==='tomato'?3:id==='cucumber'?5:id==='jalapeno'?4: id==='avocado'?3:2;
+    for(let i=0;i<n;i++){const xx=x-w*.34+i*(w*.68/Math.max(1,n-1));const rr=id==='avocado'?11:id==='tomato'?12:id==='egg'?13:id==='jalapeno'?8:9;
+      ctx.beginPath();ctx.ellipse(xx,y+2,rr*1.25,rr*.55,0,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle=id==='cucumber'?'#d3e5b4':id==='avocado'?'#d6df9e':id==='tomato'?'#f7b19a':'rgba(255,255,255,.6)';ctx.lineWidth=3;ctx.stroke();
+      if(id==='cucumber'||id==='jalapeno'){ctx.beginPath();ctx.ellipse(xx,y+2,rr*.45,rr*.27,0,0,Math.PI*2);ctx.fillStyle='#dbe5b6';ctx.fill();}
+      if(id==='tomato'){ctx.beginPath();ctx.arc(xx,y+2,2.2,0,Math.PI*2);ctx.fillStyle='#f6d69d';ctx.fill();}
+    }
+  }else if(id==='onion'){
+    for(let i=0;i<4;i++){const xx=x-w*.3+i*w*.2;ctx.beginPath();ctx.ellipse(xx,y+1,14,5,0,0,Math.PI*2);ctx.strokeStyle=c;ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#e7c0d8';ctx.lineWidth=1.5;ctx.stroke();}
+  }else if(['cheddar','swiss','mozzarella'].includes(id)){
+    ctx.beginPath();ctx.moveTo(x-w*.48,y-5);ctx.lineTo(x+w*.48,y-5);ctx.lineTo(x+w*.43,y+8);ctx.lineTo(x-w*.43,y+8);ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='rgba(139,91,36,.2)';ctx.lineWidth=1.5;ctx.stroke();if(id==='swiss'){for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(x-w*.3+i*w*.15,y,2.8,0,Math.PI*2);ctx.fillStyle='#d9b85f';ctx.fill();}}
+  }else if(['mayo','mustard','pesto','bbq','spicy'].includes(id)){
+    ctx.beginPath();ctx.moveTo(x-w*.47,y);for(let i=0;i<10;i++){ctx.lineTo(x-w*.47+i*w/9,y+(i%2?4:-3));}ctx.strokeStyle=c;ctx.lineWidth=6;ctx.lineCap='round';ctx.stroke();
+  }else{
+    ctx.beginPath();ctx.moveTo(x-w*.46,y+5);ctx.quadraticCurveTo(x-w*.35,y-8,x-w*.14,y-4);ctx.quadraticCurveTo(x,y-10,x+w*.12,y-3);ctx.quadraticCurveTo(x+w*.38,y-9,x+w*.47,y+4);ctx.lineTo(x+w*.4,y+11);ctx.lineTo(x-w*.4,y+11);ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='rgba(93,56,35,.18)';ctx.lineWidth=2;ctx.stroke();
+    if(id==='bacon'){ctx.strokeStyle='#edb07b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-w*.3,y-1);ctx.lineTo(x-w*.12,y+5);ctx.lineTo(x+w*.1,y-2);ctx.lineTo(x+w*.31,y+4);ctx.stroke();}
+  }
+  ctx.restore();
+}
+function drawSandwich(){
+  const canvas=$('sandwichCanvas');if(!canvas)return;const ctx=canvas.getContext('2d');const W=canvas.width,H=canvas.height;ctx.clearRect(0,0,W,H);
+  // A soft counter and little decorative crumbs.
+  ctx.save();ctx.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<24;i++){const x=(i*173+43)%W,y=(i*97+21)%H;ctx.beginPath();ctx.arc(x,y,2+(i%3),0,Math.PI*2);ctx.fill();}ctx.restore();
+  const cx=W*.5,baseY=H*.75,breadType=buildBread||'white';
+  // Board shadow and wooden board.
+  ctx.save();ctx.shadowColor='rgba(56,76,45,.2)';ctx.shadowBlur=16;ctx.shadowOffsetY=9;rounded(ctx,W*.2,H*.78,W*.6,H*.13,24,'#c89b68','#a8794b');ctx.restore();
+  ctx.fillStyle='rgba(255,245,219,.26)';ctx.fillRect(W*.25,H*.81,W*.5,3);
+  if(!buildBread&&!buildLayers.length){
+    drawBread(ctx,cx,H*.54,W*.39,95,'white',true);
+    ctx.fillStyle='rgba(69,88,58,.72)';ctx.font='bold 22px Trebuchet MS';ctx.textAlign='center';ctx.fillText('ТВОЯ РАБОЧАЯ СТАНЦИЯ',cx,H*.28);
+    ctx.font='16px Trebuchet MS';ctx.fillStyle='rgba(69,88,58,.55)';ctx.fillText('Выбери хлеб и начни собирать',cx,H*.36);return;
+  }
+  const layers=buildLayers;const hPer=20;let topY=baseY-layers.length*hPer-24;
+  // Draw fillings bottom-up.
+  layers.forEach((id,i)=>{const y=baseY-20-i*hPer;drawLayer(ctx,id,cx,y,W*.36);});
+  drawBread(ctx,cx,baseY,W*.4,48,breadType,false);
+  if(buildBread){drawBread(ctx,cx,topY,W*.39,44,breadType,true);}
+  else{ctx.fillStyle='rgba(70,85,58,.6)';ctx.font='bold 16px Trebuchet MS';ctx.textAlign='center';ctx.fillText('ВЫБЕРИ ХЛЕБ',cx,H*.22);}
+  // Small side garnish.
+  ctx.save();ctx.fillStyle='#64864e';ctx.beginPath();ctx.ellipse(W*.76,H*.69,27,9,-.35,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(W*.78,H*.66,21,7,.35,0,Math.PI*2);ctx.fillStyle='#85a65f';ctx.fill();ctx.restore();
+}
+function drawHero(){
+  const c=$('heroCanvas'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
+  const x=300,y=202;ctx.save();ctx.translate(x,y);ctx.rotate(-.08);
+  ctx.fillStyle='rgba(30,48,30,.25)';ctx.beginPath();ctx.ellipse(0,125,190,28,0,0,Math.PI*2);ctx.fill();
+  // layered, illustrated hero sandwich
+  drawBread(ctx,0,53,330,75,'grain',false);
+  drawLayer(ctx,'lettuce',0,40,315);drawLayer(ctx,'tomato',0,22,300);drawLayer(ctx,'cheddar',0,5,310);drawLayer(ctx,'chicken',0,-13,310);drawLayer(ctx,'onion',0,-31,285);drawLayer(ctx,'pickle',0,-49,295);drawBread(ctx,0,-94,330,78,'brioche',true);
+  ctx.restore();
+  // tiny flying sparkle marks
+  ctx.strokeStyle='#f7d88e';ctx.lineWidth=5;ctx.lineCap='round';[[95,100],[500,80],[480,280],[125,275]].forEach(([a,b],i)=>{ctx.beginPath();ctx.moveTo(a-5,b);ctx.lineTo(a+5,b);ctx.moveTo(a,b-5);ctx.lineTo(a,b+5);ctx.stroke();});
+}
+
+// UI events
+$('startShiftBtn').addEventListener('click',startShift);
+$('openShopBtn').addEventListener('click',()=>setScreen('shop'));
+$('shopBackBtn').addEventListener('click',()=>setScreen('home'));
+$('quitShiftBtn').addEventListener('click',()=>{if(confirm('Выйти из смены? Текущий заказ и прогресс этой смены не сохранятся.'))setScreen('home');});
+$('submitBtn').addEventListener('click',()=>resolveOrder(false));
+$('undoBtn').addEventListener('click',undoLayer);$('clearBtn').addEventListener('click',clearBuild);
+$('nextOrderBtn').addEventListener('click',nextOrder);
+$('againBtn').addEventListener('click',startShift);$('endShopBtn').addEventListener('click',()=>setScreen('shop'));
+$('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'♫':'♩';$('soundBtn').title=soundOn?'Звук включён':'Звук выключен';if(soundOn)sfx(600,.08);});
+document.querySelectorAll('.diff').forEach(b=>b.addEventListener('click',()=>{selectedDifficulty=b.dataset.diff;renderHome();sfx(440,.04);}));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{activeTab=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));renderIngredientGrid();sfx(400,.035);}));
+// Canvas scaling for crisp illustration on high-DPI screens.
+function fitCanvases(){
+  const canvas=$('sandwichCanvas');const rect=canvas.getBoundingClientRect();if(rect.width){const ratio=Math.min(2,window.devicePixelRatio||1);const w=Math.round(rect.width*ratio),h=Math.round(rect.height*ratio);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;drawSandwich();}}
+}
+window.addEventListener('resize',fitCanvases);
+drawHero();fitCanvases();renderHome();
+})();
+</script>
+</body>
+</html>

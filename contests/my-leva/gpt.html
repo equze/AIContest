@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лева — мой маленький питомец</title>
+<style>
+:root{--ink:#252c3b;--muted:#7d8798;--line:#e9edf3;--paper:#fff;--bg:#f4f6fb;--blue:#4668e8;--blue2:#6f88f5;--pink:#f08da9;--green:#55b995;--gold:#e9b957;--shadow:0 18px 50px rgba(37,49,82,.10)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(circle at 15% 0%,#fff 0,#f6f7fc 42%,#edf1fa 100%)}
+button{font:inherit;border:0;cursor:pointer;color:inherit}button:focus-visible{outline:3px solid #9aabff;outline-offset:3px}
+.app{width:min(1440px,100%);margin:0 auto;padding:24px 28px 30px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:16px}
+.brand{display:flex;align-items:center;gap:13px}.brand-mark{width:48px;height:48px;border-radius:17px;background:linear-gradient(145deg,#526fe8,#9a8af5);display:grid;place-items:center;color:#fff;font-size:23px;box-shadow:0 8px 20px #657be84a}.brand h1{font-size:21px;letter-spacing:-.7px;margin:0;font-weight:850}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px;letter-spacing:.1px}
+.top-right{display:flex;align-items:center;gap:10px}.coin{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;font-weight:800;font-size:13px;box-shadow:0 4px 14px #25314d09}.coin span{font-size:17px}.sound-btn,.help-btn{width:40px;height:40px;border-radius:13px;background:#fff;border:1px solid var(--line);font-size:17px;transition:.2s}.sound-btn:hover,.help-btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px #25314d12}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:20px;align-items:stretch}
+.game-card,.side-card{background:rgba(255,255,255,.92);border:1px solid #e8ecf3;border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+.scene-head{padding:19px 22px 14px;display:flex;justify-content:space-between;align-items:center;gap:14px}.scene-title{display:flex;align-items:center;gap:10px}.scene-title h2{margin:0;font-size:19px;letter-spacing:-.5px}.scene-title p{margin:3px 0 0;color:var(--muted);font-size:12px}.room-tag{background:#f1f3ff;color:#5266cc;padding:7px 11px;border-radius:10px;font-size:11px;font-weight:800;letter-spacing:.3px}
+.stage-wrap{position:relative;margin:0 14px;border-radius:19px;overflow:hidden;background:#dfe9f6;box-shadow:inset 0 0 0 1px #fff9}.stage{display:block;width:100%;height:auto;aspect-ratio:1100/680;touch-action:none;cursor:grab}.stage.dragging{cursor:grabbing}.scene-hint{position:absolute;left:15px;bottom:14px;background:#ffffffd9;backdrop-filter:blur(8px);border:1px solid #ffffffb8;border-radius:12px;padding:8px 11px;color:#667187;font-size:11px;box-shadow:0 5px 16px #26334b17;pointer-events:none}.bubble{position:absolute;top:15px;left:50%;transform:translateX(-50%);background:#fff;border-radius:14px;padding:9px 14px;box-shadow:0 8px 22px #31405b20;font-size:13px;font-weight:750;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}.bubble.show{opacity:1;top:22px}
+.room-nav{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:15px 14px 13px}.room-btn{min-width:0;background:#f7f8fc;border:1px solid #edf0f5;border-radius:14px;padding:10px 5px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;transition:.2s;color:#778196}.room-btn .ico{font-size:20px;line-height:1}.room-btn .txt{font-size:10px;font-weight:750;white-space:nowrap}.room-btn:hover{background:#f0f3ff;transform:translateY(-2px)}.room-btn.active{background:#edf1ff;color:#4d66dc;border-color:#dbe2ff;box-shadow:inset 0 0 0 1px #e3e8ff}
+.action-row{display:flex;align-items:center;gap:10px;padding:0 15px 17px}.action-label{font-size:11px;color:#9aa3b1;font-weight:800;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}.actions{display:flex;gap:8px;flex-wrap:wrap}.action-btn{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #e9edf3;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:750;transition:.2s;box-shadow:0 2px 6px #26334b06}.action-btn .ico{font-size:16px}.action-btn:hover{border-color:#d2dafd;background:#f8f9ff;transform:translateY(-2px)}.action-btn.primary{background:#506be5;border-color:#506be5;color:white;box-shadow:0 6px 14px #506be52b}.action-btn.primary:hover{background:#435fdc}
+.side-card{padding:20px 19px;display:flex;flex-direction:column;gap:18px}.pet-profile{display:flex;align-items:center;gap:13px}.avatar-mini{width:58px;height:58px;border-radius:19px;background:linear-gradient(145deg,#e9edff,#f9e9ef);display:grid;place-items:center;font-size:30px;flex-shrink:0}.pet-name-line{display:flex;align-items:center;gap:7px}.pet-name-line h2{font-size:18px;margin:0;letter-spacing:-.5px}.edit-name{background:#f2f4fa;border-radius:8px;width:25px;height:25px;font-size:12px;color:#758097}.pet-profile p{margin:4px 0 0;color:var(--muted);font-size:11px}.section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.section-title h3{margin:0;font-size:13px;font-weight:850;letter-spacing:.1px}.section-title span{font-size:10px;color:#a0a8b5}
+.stats{display:flex;flex-direction:column;gap:13px}.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.stat-name{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:750;color:#596477}.stat-name b{font-size:14px}.stat-value{font-size:10px;color:#939dad;font-weight:750;font-variant-numeric:tabular-nums}.track{height:8px;border-radius:20px;background:#eff1f6;overflow:hidden}.fill{height:100%;border-radius:20px;transition:width .5s ease}.fill.food{background:linear-gradient(90deg,#f3b35f,#f4ce79)}.fill.water{background:linear-gradient(90deg,#6ba6ee,#8ac5fa)}.fill.clean{background:linear-gradient(90deg,#55bd9d,#85d7b8)}.fill.energy{background:linear-gradient(90deg,#8d83e9,#b0a7fb)}.fill.mood{background:linear-gradient(90deg,#ec88aa,#f6abc3)}.care-note{font-size:10px;line-height:1.55;color:#9aa3b1;background:#f8f9fc;padding:10px 11px;border-radius:11px}
+.divider{height:1px;background:var(--line);margin:0 -1px}.quick-title{font-size:13px;font-weight:850;margin:0 0 10px}.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.quick-btn{padding:11px 10px;text-align:left;background:#f8f9fc;border:1px solid #edf0f5;border-radius:13px;display:flex;align-items:center;gap:9px;transition:.2s}.quick-btn:hover{background:#f0f3ff;border-color:#dce3ff;transform:translateY(-2px)}.quick-btn .qico{font-size:19px}.quick-btn strong{font-size:11px;display:block}.quick-btn small{font-size:9px;color:#99a2b1;display:block;margin-top:3px}
+.tip{margin-top:auto;border-radius:15px;padding:13px;background:linear-gradient(130deg,#f1f2ff,#fbf0f6);display:flex;gap:10px;align-items:flex-start}.tip .bulb{font-size:19px}.tip strong{font-size:11px;display:block;margin-bottom:3px}.tip p{font-size:10px;line-height:1.45;color:#81899b;margin:0}
+.toast{position:fixed;left:50%;bottom:25px;z-index:20;transform:translate(-50%,20px);padding:12px 17px;border-radius:13px;background:#252e42;color:#fff;box-shadow:0 12px 30px #15203935;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-backdrop{position:fixed;inset:0;background:#1a22345e;backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}.modal-backdrop.open{display:flex}.modal{width:min(430px,100%);background:#fff;border-radius:23px;padding:22px;box-shadow:0 25px 80px #10192f3b;animation:pop .25s ease}.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.modal h2{font-size:18px;margin:0}.close{width:31px;height:31px;background:#f3f5f9;border-radius:10px;font-size:17px}.modal-sub{color:#8e98a8;font-size:11px;margin:6px 0 16px}.outfits{display:grid;grid-template-columns:1fr 1fr;gap:9px}.outfit{padding:11px;background:#f8f9fc;border:1px solid #edf0f5;border-radius:13px;text-align:left;display:flex;align-items:center;gap:10px;font-size:11px;font-weight:750}.outfit .swatch{width:31px;height:31px;border-radius:10px;box-shadow:inset 0 0 0 1px #0000000c}.outfit.selected{border-color:#7488ed;background:#f2f4ff}.rename-input{width:100%;padding:13px;border:1px solid #e4e9f1;border-radius:12px;font:inherit;outline:none}.rename-input:focus{border-color:#8092ee;box-shadow:0 0 0 3px #8092ee20}.save-btn{width:100%;margin-top:12px;padding:12px;background:#506be5;border-radius:12px;color:#fff;font-size:12px;font-weight:800}
+@keyframes pop{from{transform:translateY(8px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr) 280px}.app{padding:18px}.room-btn .txt{font-size:9px}}
+@media(max-width:760px){.app{padding:13px}.layout{grid-template-columns:1fr}.side-card{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pet-profile,.tip,.divider{grid-column:1/-1}.stats{grid-column:1}.quick-area{grid-column:2}.tip{margin-top:0}.scene-head{padding:15px 16px 12px}.room-nav{grid-template-columns:repeat(3,1fr)}.room-btn{padding:9px 4px}.room-btn .txt{font-size:10px}.action-row{align-items:flex-start;flex-direction:column}.action-label{padding-top:2px}.actions{width:100%}.action-btn{flex:1;justify-content:center}}
+@media(max-width:430px){.brand h1{font-size:18px}.brand-mark{width:42px;height:42px}.top-right{gap:6px}.coin{padding:8px 10px}.help-btn,.sound-btn{width:36px;height:36px}.side-card{grid-template-columns:1fr}.quick-area,.stats{grid-column:1}.tip{grid-column:1}.scene-title h2{font-size:17px}.scene-hint{font-size:9px;padding:6px 8px}.action-btn{padding:8px;font-size:11px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">♥</div><div><h1>Мир Левы</h1><p>Маленький питомец, большое настроение</p></div></div>
+    <div class="top-right"><div class="coin"><span>✦</span><b id="coins">120</b><small>звёзд</small></div><button class="sound-btn" id="soundBtn" title="Звук">♫</button><button class="help-btn" id="helpBtn" title="Подсказка">?</button></div>
+  </header>
+  <main class="layout">
+    <section class="game-card">
+      <div class="scene-head"><div class="scene-title"><div><h2 id="roomHeading">Уютная гостиная</h2><p id="roomSubtitle">Здесь можно отдыхать и общаться</p></div></div><div class="room-tag" id="roomTag">ДОМАШНИЙ УЮТ</div></div>
+      <div class="stage-wrap"><canvas id="stage" class="stage" width="1100" height="680" aria-label="Комната с Левой"></canvas><div class="bubble" id="bubble">Привет!</div><div class="scene-hint">✋ Потяни Леву за собой или погладь его</div></div>
+      <nav class="room-nav" id="roomNav" aria-label="Комнаты"></nav>
+      <div class="action-row"><div class="action-label">Действия</div><div class="actions" id="actions"></div></div>
+    </section>
+    <aside class="side-card">
+      <div class="pet-profile"><div class="avatar-mini">🧑🏻</div><div style="min-width:0"><div class="pet-name-line"><h2 id="petName">Лева</h2><button class="edit-name" id="renameBtn" title="Изменить имя">✎</button></div><p>Твой домашний любимец · уровень 1</p></div></div>
+      <div><div class="section-title"><h3>Состояние Левы</h3><span>обновляется само</span></div><div class="stats" id="stats"></div></div>
+      <div class="divider"></div>
+      <div class="quick-area"><h3 class="quick-title">Быстрый уход</h3><div class="quick-grid">
+        <button class="quick-btn" data-action="pet"><span class="qico">🤲</span><span><strong>Погладить</strong><small>Подарить тепло</small></span></button>
+        <button class="quick-btn" data-action="feed"><span class="qico">🥪</span><span><strong>Перекус</strong><small>Вкусняшка для Левы</small></span></button>
+        <button class="quick-btn" data-action="shower"><span class="qico">🚿</span><span><strong>Душ</strong><small>Освежиться</small></span></button>
+        <button class="quick-btn" data-action="sleep"><span class="qico">🛏️</span><span><strong>Отдых</strong><small>Набраться сил</small></span></button>
+      </div></div>
+      <div class="tip"><div class="bulb">💡</div><div><strong>Маленький совет</strong><p id="tipText">Лева любит внимание. Погладь его по голове — он обязательно отреагирует!</p></div></div>
+    </aside>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal" id="modal"></div></div>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const canvas=$('#stage'),ctx=canvas.getContext('2d');
+const W=1100,H=680;
+const rooms=[
+ {id:'living',name:'Гостиная',title:'Уютная гостиная',sub:'Здесь можно отдыхать и общаться',tag:'ДОМАШНИЙ УЮТ',icon:'🛋️'},
+ {id:'kitchen',name:'Кухня',title:'Вкусная кухня',sub:'Время перекусить и попить воды',tag:'ВРЕМЯ ПЕРЕКУСА',icon:'🍎'},
+ {id:'bath',name:'Ванная',title:'Чистая ванная',sub:'Пора освежиться и привести себя в порядок',tag:'ВРЕМЯ СВЕЖЕСТИ',icon:'🫧'},
+ {id:'bed',name:'Спальня',title:'Спокойная спальня',sub:'Тут Лева отдыхает и набирается сил',tag:'ТИХИЙ ЧАС',icon:'🌙'},
+ {id:'wardrobe',name:'Гардероб',title:'Гардеробная Левы',sub:'Подбери ему уютный наряд',tag:'ВРЕМЯ СТИЛЯ',icon:'👕'},
+ {id:'gym',name:'Спортзал',title:'Домашний спортзал',sub:'Немного движения — и настроение вверх',tag:'В ДВИЖЕНИИ',icon:'🏸'}
+];
+const outfits=[
+ {id:'navy',name:'Любимая синяя кофта',color:'#223b68',accent:'#48638e'},
+ {id:'black',name:'Чёрный худи',color:'#303542',accent:'#535b6b'},
+ {id:'pink',name:'Розовый свитшот',color:'#d77b9d',accent:'#f2a9c1'},
+ {id:'mint',name:'Мятная кофта',color:'#71ae9f',accent:'#9dd4c4'},
+ {id:'cream',name:'Тёплый свитер',color:'#c6aa81',accent:'#e5d1ac'},
+ {id:'star',name:'Кофта со звёздочкой',color:'#494c9c',accent:'#777ce0'}
+];
+const defaults={name:'Лева',room:'living',coins:120,food:70,water:76,clean:83,energy:78,mood:88,outfit:'navy',stars:0,petX:550,petY:0,last:Date.now(),sound:false};
+let state={...defaults};
+try{const saved=JSON.parse(localStorage.getItem('leva-pet-save'));if(saved&&typeof saved==='object')state={...state,...saved};}catch(e){}
+state.name=String(state.name||'Лева').slice(0,18);
+let pet={x:550,y:0,drag:false,blink:0,blinkAt:3.2,expression:0,bob:0,exercise:0};
+let particles=[],toastTimer=0,bubbleTimer=0,soundOn=!!state.sound, lastFrame=0;
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const room=()=>rooms.find(r=>r.id===state.room)||rooms[0];
+const save=()=>{state.last=Date.now();state.sound=soundOn;state.petX=pet.x;try{localStorage.setItem('leva-pet-save',JSON.stringify(state));}catch(e){}};
+const msg=(text)=>{const el=$('#toast');el.textContent=text;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2100)};
+function bubble(text){const el=$('#bubble');el.textContent=text;el.classList.add('show');clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>el.classList.remove('show'),1750)}
+function beep(freq=520,dur=.08){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;const a=new AC(),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.055,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+dur);o.onended=()=>a.close();}catch(e){}}
+function makeStats(){const data=[['food','🍽️','Сытость','food'],['water','💧','Жажда','water'],['clean','🫧','Чистота','clean'],['energy','⚡','Энергия','energy'],['mood','💗','Настроение','mood']];$('#stats').innerHTML=data.map(([key,ico,label,cls])=>`<div class="stat"><div class="stat-top"><div class="stat-name"><b>${ico}</b>${label}</div><div class="stat-value" id="val-${key}">${Math.round(state[key])}%</div></div><div class="track"><div class="fill ${cls}" id="fill-${key}" style="width:${clamp(state[key])}%"></div></div></div>`).join('');updateStats();}
+function updateStats(){for(const k of ['food','water','clean','energy','mood']){const el=$('#fill-'+k),v=$('#val-'+k);if(el)el.style.width=clamp(state[k])+'%';if(v)v.textContent=Math.round(state[k])+'%';}$('#coins').textContent=state.coins;$('#petName').textContent=state.name;}
+function buildNav(){const nav=$('#roomNav');nav.innerHTML=rooms.map(r=>`<button class="room-btn ${r.id===state.room?'active':''}" data-room="${r.id}" aria-label="${r.name}"><span class="ico">${r.icon}</span><span class="txt">${r.name}</span></button>`).join('');nav.querySelectorAll('button').forEach(b=>{b.addEventListener('click',()=>setRoom(b.dataset.room));b.addEventListener('pointerup',e=>{if(pet.drag)setRoom(b.dataset.room);});});}
+function setRoom(id){if(!rooms.some(r=>r.id===id))return;state.room=id;pet.x=550;pet.y=0;buildNav();renderRoomText();buildActions();bubble(({living:'Ура, любимая гостиная!',kitchen:'На кухне так вкусно пахнет!',bath:'Брр… вода уже тёплая?',bed:'Кажется, пора отдохнуть…',wardrobe:'Какой стиль выберем?',gym:'Покажу, на что способен!'}[id]));save();beep(440,.06);}
+function renderRoomText(){const r=room();$('#roomHeading').textContent=r.title;$('#roomSubtitle').textContent=r.sub;$('#roomTag').textContent=r.tag;}
+const actionsByRoom={
+ living:[['pet','🤲','Погладить','primary'],['play','🧸','Поиграть',''],['talk','💬','Поболтать','']],
+ kitchen:[['feed','🥪','Дать перекус','primary'],['water','🥛','Налить воды',''],['snack','🍓','Дать ягодку','']],
+ bath:[['shower','🚿','Принять душ','primary'],['toilet','🚽','Перерыв',''],['wash','🧼','Умыться','']],
+ bed:[['sleep','🛏️','Поспать','primary'],['story','📖','Почитать',''],['music','🎵','Включить музыку','']],
+ wardrobe:[['outfit','👕','Сменить одежду','primary'],['pose','📸','Показать образ','']],
+ gym:[['exercise','🏸','Тренировка','primary'],['stretch','🧘','Растяжка',''],['dance','💃','Потанцевать','']]
+};
+function buildActions(){const list=actionsByRoom[state.room]||[];$('#actions').innerHTML=list.map(([id,ico,label,cl])=>`<button class="action-btn ${cl}" data-action="${id}"><span class="ico">${ico}</span>${label}</button>`).join('');$('#actions').querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.action)));}
+function reward(n=3){state.coins+=n;state.stars+=n;updateStats();}
+function actionResult(text,face=1){pet.expression=face;pet.bob=.6;clearTimeout(pet.faceTimer);pet.faceTimer=setTimeout(()=>pet.expression=0,1700);msg(text);bubble(text);beep(600,.09);}
+function act(id){switch(id){
+ case'pet':state.mood=clamp(state.mood+8);reward(2);actionResult('Лева довольно улыбается. Ему приятно!');makeParticles(pet.x,300,'♥');break;
+ case'feed':state.food=clamp(state.food+24);state.mood=clamp(state.mood+5);state.water=clamp(state.water-2);reward(3);actionResult('Ням-ням! Лева с удовольствием перекусил.');makeParticles(570,440,'✦');break;
+ case'snack':state.food=clamp(state.food+12);state.mood=clamp(state.mood+9);reward(2);actionResult('Ягодка пришлась Леве по вкусу!');makeParticles(550,360,'🍓');break;
+ case'water':state.water=clamp(state.water+30);reward(2);actionResult('Свежая водичка — самое то!');makeParticles(550,370,'💧');break;
+ case'shower':state.clean=clamp(state.clean+38);state.mood=clamp(state.mood+5);state.energy=clamp(state.energy-4);reward(3);actionResult('Чистый и довольный Лева!');makeParticles(540,260,'✧');break;
+ case'wash':state.clean=clamp(state.clean+19);state.mood=clamp(state.mood+3);reward(2);actionResult('Умылся — теперь свеженький!');break;
+ case'toilet':state.mood=clamp(state.mood+6);state.clean=clamp(state.clean-1);reward(2);actionResult('Вот теперь Леве гораздо комфортнее.');break;
+ case'sleep':state.energy=clamp(state.energy+35);state.mood=clamp(state.mood+5);state.food=clamp(state.food-4);reward(3);actionResult('Лева сладко вздремнул. Сил стало больше!');break;
+ case'story':state.mood=clamp(state.mood+10);state.energy=clamp(state.energy-2);reward(2);actionResult('Лева внимательно слушает историю.');makeParticles(550,260,'📖');break;
+ case'music':state.mood=clamp(state.mood+12);reward(2);actionResult('Лева тихонько пританцовывает под музыку.');break;
+ case'play':state.mood=clamp(state.mood+13);state.energy=clamp(state.energy-7);reward(4);actionResult('Вот это веселье! Ещё разок?');makeParticles(550,330,'★');break;
+ case'talk':state.mood=clamp(state.mood+7);reward(2);actionResult('Лева слушает тебя и что-то бормочет в ответ.');break;
+ case'exercise':if(state.energy<12){actionResult('Лева устал. Дай ему немного отдохнуть.',-1);return;}state.energy=clamp(state.energy-13);state.mood=clamp(state.mood+11);state.clean=clamp(state.clean-5);reward(5);pet.exercise=1.7;actionResult('Отличная тренировка! Лева гордится собой.',1);makeParticles(550,300,'⚡');break;
+ case'stretch':if(state.energy<6){actionResult('Сначала немного отдохнуть?',-1);return;}state.energy=clamp(state.energy-5);state.mood=clamp(state.mood+8);reward(3);actionResult('Хорошая растяжка. Лева бодр и доволен!');break;
+ case'dance':state.energy=clamp(state.energy-8);state.mood=clamp(state.mood+15);reward(4);pet.exercise=1.1;actionResult('Лева устроил танцевальную вечеринку!');makeParticles(550,300,'♫');break;
+ case'outfit':openOutfits();return;
+ case'pose':state.mood=clamp(state.mood+3);reward(1);actionResult('Лева позирует для воображаемого фото.');break;
+ }
+ updateStats();save();}
+function openOutfits(){const modal=$('#modal');modal.innerHTML=`<div class="modal-head"><h2>Гардероб Левы</h2><button class="close" id="closeModal">×</button></div><p class="modal-sub">Выбери кофту, в которой Леве будет уютно.</p><div class="outfits">${outfits.map(o=>`<button class="outfit ${o.id===state.outfit?'selected':''}" data-outfit="${o.id}"><span class="swatch" style="background:linear-gradient(145deg,${o.color},${o.accent})"></span>${o.name}</button>`).join('')}</div>`;openModal();$('#closeModal').onclick=closeModal;modal.querySelectorAll('[data-outfit]').forEach(b=>b.onclick=()=>{state.outfit=b.dataset.outfit;closeModal();actionResult('Новый образ! Лева выглядит отлично.');reward(1);save();});}
+function openRename(){const modal=$('#modal');modal.innerHTML=`<div class="modal-head"><h2>Как будем его звать?</h2><button class="close" id="closeModal">×</button></div><p class="modal-sub">Имя можно поменять в любой момент.</p><input class="rename-input" id="nameInput" maxlength="18" value="${escapeHtml(state.name)}" placeholder="Имя питомца"><button class="save-btn" id="saveName">Сохранить имя</button>`;openModal();$('#closeModal').onclick=closeModal;$('#saveName').onclick=()=>{const v=$('#nameInput').value.trim();if(!v){msg('Введи имя для Левы');return;}state.name=v.slice(0,18);updateStats();closeModal();bubble('Теперь я '+state.name+'!');msg('Имя сохранено');save();};$('#nameInput').focus();$('#nameInput').select();}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function openModal(){$('#modalBackdrop').classList.add('open');}function closeModal(){$('#modalBackdrop').classList.remove('open');}
+$('#modalBackdrop').addEventListener('click',e=>{if(e.target===$('#modalBackdrop'))closeModal();});$('#renameBtn').onclick=openRename;
+document.querySelectorAll('.quick-btn').forEach(b=>b.addEventListener('click',()=>{let id=b.dataset.action;if(id==='pet'&&state.room!=='living')setRoom('living');if(id==='feed'&&state.room!=='kitchen')setRoom('kitchen');if(id==='shower'&&state.room!=='bath')setRoom('bath');if(id==='sleep'&&state.room!=='bed')setRoom('bed');act(id);}));
+$('#soundBtn').onclick=()=>{soundOn=!soundOn;$('#soundBtn').textContent=soundOn?'♫':'♩';$('#soundBtn').style.color=soundOn?'#506be5':'';state.sound=soundOn;save();if(soundOn)beep();};
+$('#helpBtn').onclick=()=>msg('Перетаскивай Леву на значок комнаты или нажимай комнаты снизу. Гладь его прямо в сцене!');
+
+// Canvas drawing helpers
+function rr(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
+function ellipse(c,x,y,rx,ry,fill,stroke,lw=1){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();}}
+function line(c,x1,y1,x2,y2,color,width=2){c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke();}
+function gradient(x,y,r,colors){const g=ctx.createRadialGradient(x-r*.3,y-r*.5,2,x,y,r);colors.forEach(([p,c])=>g.addColorStop(p,c));return g;}
+function drawBackground(t){const c=ctx,r=state.room;c.clearRect(0,0,W,H);
+ let wall='#e9e9f0',floor='#cdbda9';if(r==='kitchen'){wall='#e9e5d9';floor='#c8c0ae'}if(r==='bath'){wall='#d9e8ed';floor='#b6d0d6'}if(r==='bed'){wall='#d9d9ed';floor='#b9b1c9'}if(r==='wardrobe'){wall='#e9e0ed';floor='#cbbbd0'}if(r==='gym'){wall='#e2e8e5';floor='#b8c5bd'}
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,wall);g.addColorStop(.79,wall);g.addColorStop(.8,floor);g.addColorStop(1,floor);c.fillStyle=g;c.fillRect(0,0,W,H);
+ // soft top light
+ const glow=c.createRadialGradient(550,160,20,550,180,680);glow.addColorStop(0,'#ffffff50');glow.addColorStop(1,'#ffffff00');c.fillStyle=glow;c.fillRect(0,0,W,520);
+ // floor boards
+ c.strokeStyle='#ffffff38';c.lineWidth=2;for(let y=548;y<680;y+=35){line(c,0,y,W,y,'#ffffff30',2);}for(let x=80;x<W;x+=180)line(c,x,548,x-25,680,'#8e806d18',2);
+ if(r==='living')drawLiving(t);if(r==='kitchen')drawKitchen(t);if(r==='bath')drawBath(t);if(r==='bed')drawBed(t);if(r==='wardrobe')drawWardrobe(t);if(r==='gym')drawGym(t);
+ // vignette
+ const v=c.createRadialGradient(550,340,280,550,340,790);v.addColorStop(0,'#00000000');v.addColorStop(1,'#34405b1b');c.fillStyle=v;c.fillRect(0,0,W,H);
+}
+function drawWindow(x,y,w,h,sky1='#a8d1e6',sky2='#e6eef7'){const c=ctx;rr(c,x-8,y-8,w+16,h+16,13,'#fff8','#ffffffaa');const g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,sky1);g.addColorStop(1,sky2);rr(c,x,y,w,h,7,g);ellipse(c,x+w*.75,y+h*.25,24,24,'#ffdfa0');c.fillStyle='#92b39a';c.beginPath();c.moveTo(x,y+h*.76);c.quadraticCurveTo(x+w*.28,y+h*.53,x+w*.48,y+h*.78);c.quadraticCurveTo(x+w*.72,y+h*.5,x+w,y+h*.75);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.fill();line(c,x+w/2,y,x+w/2,y+h,'#ffffffb5',6);line(c,x,y+h*.6,x+w,y+h*.6,'#ffffffb5',6);}
+function drawPlant(x,y,s=1){const c=ctx;rr(c,x-22*s,y-53*s,44*s,54*s,8*s,'#bd8d69');ellipse(c,x,y-50*s,24*s,8*s,'#d7ad85');for(let i=0;i<5;i++){const a=(-Math.PI/2)+(i-2)*.48;const ex=x+Math.cos(a)*35*s,ey=y-90*s+Math.abs(i-2)*7*s;line(c,x,y-50*s,ex,ey,'#648c72',5*s);ellipse(c,ex,ey,9*s,20*s,'#78a982');}}
+function drawLiving(t){const c=ctx;drawWindow(105,75,240,185);rr(c,60,315,310,16,6,'#c6a9a0');rr(c,85,275,250,58,14,'#b7a1a1');rr(c,75,330,270,120,23,'#8e829b');rr(c,95,348,230,92,18,'#a99bad');rr(c,90,356,80,74,14,'#c2afbd');rr(c,250,356,75,74,14,'#c2afbd');rr(c,445,395,210,20,8,'#b18466');rr(c,465,410,14,65,6,'#956f58');rr(c,620,410,14,65,6,'#956f58');rr(c,475,370,150,30,9,'#d7b99b');drawPlant(930,520,1.1);rr(c,795,180,205,120,12,'#e6d9cd');rr(c,810,194,175,92,8,'#f8f5ed');rr(c,820,204,155,72,5,'#c8dce2');line(c,897,205,897,275,'#ffffff',5);line(c,820,242,975,242,'#ffffff',5);ellipse(c,560,606,280,42,'#e5c4c6a8');}
+function drawKitchen(t){const c=ctx;rr(c,45,95,1010,250,8,'#ded4c4');for(let i=0;i<5;i++){rr(c,65+i*195,115,178,190,8,i%2?'#b9a58f':'#c8b49f','#fff6');rr(c,78+i*195,130,152,145,5,i%2?'#c9b9a6':'#d7c5b0');line(c,205+i*195,200,215+i*195,200,'#8c7865',4);}rr(c,50,315,1000,25,5,'#887665');rr(c,80,340,940,140,8,'#bc9d80');rr(c,190,338,12,100,4,'#a98567');rr(c,925,338,12,100,4,'#a98567');rr(c,710,165,170,165,10,'#e7e8e6','#c9cbc9');rr(c,730,180,130,115,5,'#c9e0e9');ellipse(c,790,190,11,11,'#ffffff');rr(c,400,430,310,20,7,'#8e6b51');rr(c,430,448,14,65,4,'#8e6b51');rr(c,670,448,14,65,4,'#8e6b51');rr(c,492,397,125,32,12,'#f6eadb');ellipse(c,555,395,42,12,'#e5bba0');ellipse(c,535,388,10,9,'#e67c76');ellipse(c,570,388,10,9,'#e6c46f');}
+function drawBath(t){const c=ctx;for(let y=35;y<535;y+=82)for(let x=25;x<1080;x+=110){rr(c,x,y,104,75,5,'#eaf4f5','#c6dce1');}rr(c,72,110,190,330,13,'#c3dce2');rr(c,92,130,150,290,8,'#d4e9ed');line(c,92,250,242,250,'#ffffff',6);line(c,92,330,242,330,'#ffffff',6);rr(c,755,360,260,125,38,'#f8ffff','#b6cfd4');rr(c,777,373,216,90,31,'#d5e8ec');line(c,885,130,885,205,'#809da4',7);line(c,885,205,960,205,'#809da4',7);for(let i=0;i<7;i++){const x=820+i*28;line(c,x,220,x-10,258,'#9ccbd6aa',3);}rr(c,330,290,180,40,9,'#a9c9cd');rr(c,365,268,110,22,7,'#ecffff');ellipse(c,420,268,39,9,'#d1e7eb');drawPlant(100,560,.75);}
+function drawBed(t){const c=ctx;drawWindow(150,65,230,180,'#869cc0','#d3cce4');ellipse(c,330,110,20,20,'#fff1c1');for(let i=0;i<8;i++){const sx=190+i*26,sy=110+(i%3)*23;ellipse(c,sx,sy,2,2,'#fff');}rr(c,660,270,355,210,18,'#9b8cb2');rr(c,642,250,390,220,22,'#81769a');rr(c,675,282,320,165,15,'#c8b9d4');rr(c,690,290,125,70,12,'#f0eaf4');rr(c,835,290,125,70,12,'#f0eaf4');rr(c,655,440,370,36,10,'#7f718f');rr(c,700,460,20,60,4,'#786981');rr(c,960,460,20,60,4,'#786981');rr(c,100,390,150,100,10,'#987e81');rr(c,115,360,120,42,10,'#c9b4b1');ellipse(c,177,357,40,8,'#e6d5c9');}
+function drawWardrobe(t){const c=ctx;rr(c,90,65,350,435,16,'#c9b8cf');rr(c,110,85,310,395,10,'#ede6f0');for(let i=0;i<4;i++){const x=140+i*65;line(c,x,135,x,420,'#d7c9da',3);const colors=['#54739b','#d58eab','#7fb3a1','#c4a77b'];rr(c,x-22,170,45,115,8,colors[i]);line(c,x,155,x,173,'#8a8391',4);ellipse(c,x,150,12,7,'#b1a3b7');}rr(c,700,100,250,340,12,'#b9a2c2');rr(c,720,120,210,300,8,'#dfd0e4');rr(c,750,150,150,55,7,'#f2eaf4');rr(c,750,225,150,55,7,'#f2eaf4');rr(c,750,300,150,55,7,'#f2eaf4');drawPlant(1000,570,.8);}
+function drawGym(t){const c=ctx;rr(c,100,85,900,20,8,'#c5d1ca');rr(c,165,120,170,175,12,'#f8fbf8','#ccd8d1');ellipse(c,250,205,60,60,'#dceae1');line(c,210,205,290,205,'#9eb7a7',5);line(c,250,165,250,245,'#9eb7a7',5);rr(c,690,360,280,28,12,'#c4ab90');rr(c,730,385,20,110,5,'#947c65');rr(c,910,385,20,110,5,'#947c65');rr(c,390,520,330,18,9,'#8e9b91');rr(c,410,540,290,14,8,'#aebcb1');line(c,115,420,240,420,'#879c91',8);ellipse(c,110,420,17,25,'#68796e');ellipse(c,245,420,17,25,'#68796e');ellipse(c,820,170,75,42,'#ffffff70');}
+function drawAvatar(t){const c=ctx;const x=pet.x,y=pet.y||0;const idle=Math.sin(t*2.15)*3;const bob=(pet.bob?Math.sin(t*18)*pet.bob*7:0)+(pet.exercise?Math.sin(t*12)*7:0);const base=520+idle+bob+y;const outfit=outfits.find(o=>o.id===state.outfit)||outfits[0];
+ c.save();c.translate(x,base);const sc=pet.drag?1.02:1;c.scale(sc,sc);
+ // floor shadow
+ ellipse(c,0,18,120,20,'#29364a20');
+ // legs and shoes
+ line(c,-42,-50,-47,0,'#d7b18f',25);line(c,43,-50,48,0,'#d7b18f',25);rr(c,-79,-8,64,26,12,'#353947');rr(c,18,-8,64,26,12,'#353947');ellipse(c,-49,0,37,12,'#252b37');ellipse(c,50,0,37,12,'#252b37');
+ // neck
+ rr(c,-24,-229,48,48,15,'#d7a984');
+ // arms, relaxed
+ c.save();c.translate(-82,-191);c.rotate(Math.sin(t*1.7)*.035);line(c,0,0,-23,76,outfit.color,34);ellipse(c,-25,84,17,16,'#d7a984');c.restore();
+ c.save();c.translate(82,-191);c.rotate(-Math.sin(t*1.7)*.035);line(c,0,0,25,76,outfit.color,34);ellipse(c,28,84,17,16,'#d7a984');c.restore();
+ // sweatshirt body, deliberately soft round silhouette
+ const bodyGrad=c.createLinearGradient(-95,-240,95,-30);bodyGrad.addColorStop(0,outfit.accent);bodyGrad.addColorStop(.45,outfit.color);bodyGrad.addColorStop(1,outfit.color);
+ c.beginPath();c.moveTo(-67,-225);c.quadraticCurveTo(-98,-214,-103,-170);c.lineTo(-98,-77);c.quadraticCurveTo(-91,-34,-48,-36);c.quadraticCurveTo(0,-24,48,-36);c.quadraticCurveTo(91,-34,98,-77);c.lineTo(103,-170);c.quadraticCurveTo(98,-214,67,-225);c.quadraticCurveTo(0,-247,-67,-225);c.closePath();c.fillStyle=bodyGrad;c.fill();c.strokeStyle='#16253d24';c.lineWidth=3;c.stroke();
+ // hood / collar
+ c.beginPath();c.moveTo(-32,-228);c.quadraticCurveTo(0,-199,32,-228);c.lineTo(19,-205);c.quadraticCurveTo(0,-193,-19,-205);c.closePath();c.fillStyle=outfit.accent;c.fill();
+ // front pocket
+ rr(c,-47,-109,94,42,13,'#ffffff13','#ffffff20');line(c,-35,-101,-35,-80,'#ffffff30',2);line(c,35,-101,35,-80,'#ffffff30',2);
+ if(state.outfit==='star'){c.fillStyle='#ffe18c';c.font='28px sans-serif';c.fillText('★',30,-155);}
+ // sweatshirt seams
+ line(c,-73,-164,-67,-79,'#ffffff18',3);line(c,73,-164,67,-79,'#ffffff18',3);line(c,-28,-42,-20,-42,'#ffffff25',2);
+ // head shape
+ const skin=gradient(0,-292,100,[[0,'#edc39f'],[.7,'#dcae89'],[1,'#bd896b']]);ellipse(c,0,-291,78,83,skin,'#9f745d',2);
+ // ears
+ ellipse(c,-76,-290,17,23,'#d8a984');ellipse(c,76,-290,17,23,'#d8a984');ellipse(c,-76,-290,8,12,'#c98e74');ellipse(c,76,-290,8,12,'#c98e74');
+ // short haircut
+ c.beginPath();c.moveTo(-75,-306);c.quadraticCurveTo(-82,-366,-38,-374);c.quadraticCurveTo(0,-386,42,-370);c.quadraticCurveTo(80,-349,75,-306);c.quadraticCurveTo(45,-328,0,-326);c.quadraticCurveTo(-42,-324,-75,-306);c.closePath();const hair=c.createLinearGradient(0,-380,0,-310);hair.addColorStop(0,'#292a30');hair.addColorStop(1,'#49464a');c.fillStyle=hair;c.fill();
+ // tiny textured hair dots
+ for(let i=0;i<25;i++){const hx=-52+(i%7)*17,hy=-353+Math.floor(i/7)*8+(i%2)*2;ellipse(c,hx,hy,2,1.5,'#77707855');}
+ // eyebrows
+ line(c,-42,-309,-14,-314,'#51413a',5);line(c,14,-314,42,-309,'#51413a',5);
+ // eyes
+ const closed=pet.blink>0&&pet.blink<.14;for(const ex of [-29,29]){if(closed){line(c,ex-8,-291,ex+8,-291,'#51413d',3);}else{ellipse(c,ex,-292,8,11,'#fff');ellipse(c,ex+1,-291,4.4,7,'#3b3737');ellipse(c,ex+2,-294,1.8,2,'#fff');}}
+ // nose
+ c.beginPath();c.moveTo(0,-288);c.quadraticCurveTo(-9,-267,0,-264);c.quadraticCurveTo(10,-264,9,-270);c.strokeStyle='#b98168';c.lineWidth=3;c.stroke();
+ // freckles / small skin details, stylised
+ const spots=[[-49,-274],[-42,-260],[-37,-249],[47,-270],[39,-257],[50,-247],[-16,-250],[20,-246],[-57,-293],[57,-295]];spots.forEach(([sx,sy],i)=>{ellipse(c,sx,sy,3+(i%3===0?1:0),3,'#b96e66aa');});
+ // moustache
+ c.beginPath();c.moveTo(-4,-257);c.quadraticCurveTo(-17,-270,-31,-259);c.quadraticCurveTo(-43,-249,-30,-245);c.quadraticCurveTo(-15,-242,-3,-251);c.quadraticCurveTo(0,-247,3,-251);c.quadraticCurveTo(15,-242,30,-245);c.quadraticCurveTo(43,-249,31,-259);c.quadraticCurveTo(17,-270,4,-257);c.closePath();c.fillStyle='#403438';c.fill();
+ // mouth expressions
+ c.beginPath();if(pet.expression<0){c.moveTo(-12,-229);c.quadraticCurveTo(0,-239,12,-229);}else if(pet.expression===2){c.moveTo(-15,-230);c.quadraticCurveTo(0,-211,15,-230);}else{c.moveTo(-12,-228);c.quadraticCurveTo(0,-219,12,-228);}c.strokeStyle='#915d50';c.lineWidth=2.5;c.stroke();
+ // soft cheek tint
+ ellipse(c,-48,-263,12,7,'#e99c9770');ellipse(c,48,-263,12,7,'#e99c9770');
+ // little hoodie strings
+ line(c,-13,-205,-15,-177,'#c8c9d2',3);line(c,13,-205,15,-177,'#c8c9d2',3);ellipse(c,-15,-175,3,4,'#c8c9d2');ellipse(c,15,-175,3,4,'#c8c9d2');
+ // tiny hand detail
+ c.restore();
+}
+function makeParticles(x,y,symbol){for(let i=0;i<8;i++)particles.push({x:x+(Math.random()-.5)*70,y:y+(Math.random()-.5)*35,vx:(Math.random()-.5)*1.3,vy:-.8-Math.random()*1.7,life:.8+Math.random()*.7,symbol});}
+function drawParticles(dt){particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx*60*dt;p.y+=p.vy*60*dt;p.life-=dt;ctx.globalAlpha=Math.max(0,p.life);ctx.font='22px sans-serif';ctx.fillText(p.symbol,p.x,p.y);}ctx.globalAlpha=1;}
+function frame(ts){const t=ts/1000,dt=Math.min(.04,(ts-lastFrame)/1000||.016);lastFrame=ts;pet.blink+=dt;if(pet.blink>pet.blinkAt){pet.blink=0;pet.blinkAt=2.4+Math.random()*3;}if(pet.bob>0)pet.bob=Math.max(0,pet.bob-dt*1.5);if(pet.exercise>0)pet.exercise=Math.max(0,pet.exercise-dt);drawBackground(t);drawAvatar(t);drawParticles(dt);requestAnimationFrame(frame);}
+
+// Pointer: touch/pet and drag Leva onto the room buttons to travel.
+function canvasPoint(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
+canvas.addEventListener('pointerdown',e=>{const p=canvasPoint(e);if(p.x>pet.x-135&&p.x<pet.x+135&&p.y>185&&p.y<640){pet.drag=true;canvas.classList.add('dragging');canvas.setPointerCapture(e.pointerId);pet.dragStart={x:p.x,y:p.y};e.preventDefault();}});
+canvas.addEventListener('pointermove',e=>{if(!pet.drag)return;const p=canvasPoint(e);pet.x=clamp(p.x,130,970);pet.y=clamp((p.y-520)*.25,-65,30);});
+canvas.addEventListener('pointerup',e=>{if(!pet.drag)return;pet.drag=false;canvas.classList.remove('dragging');pet.y=0;const el=document.elementFromPoint(e.clientX,e.clientY);const roomBtn=el&&el.closest('[data-room]');if(roomBtn){setRoom(roomBtn.dataset.room);}else{state.mood=clamp(state.mood+4);pet.expression=2;pet.bob=.4;makeParticles(pet.x,300,'♥');bubble('Хи-хи! Щекотно!');beep(680,.07);updateStats();reward(1);save();}});
+canvas.addEventListener('pointercancel',()=>{pet.drag=false;pet.y=0;canvas.classList.remove('dragging');});
+
+// Gentle needs drift. No weight or body-size mechanic: care changes comfort, energy and mood.
+let drift=0;setInterval(()=>{state.food=clamp(state.food-.55);state.water=clamp(state.water-.7);state.clean=clamp(state.clean-.28);state.energy=clamp(state.energy-.32);state.mood=clamp(state.mood-(state.food<20||state.energy<15?1:.18));updateStats();save();drift++;if(drift%6===0){const tips=['Лева любит внимание. Погладь его по голове — он обязательно отреагирует!','Не забывай наливать Леве свежую воду.','После активных игр полезно немного отдохнуть.','Загляни в гардероб — там есть разные кофты!'];$('#tipText').textContent=tips[Math.floor(Math.random()*tips.length)];}},12000);
+
+makeStats();buildNav();renderRoomText();buildActions();$('#soundBtn').style.color=soundOn?'#506be5':'';$('#soundBtn').textContent=soundOn?'♫':'♩';pet.x=clamp(Number(state.petX)||550,130,970);requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

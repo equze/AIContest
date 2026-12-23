@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>67 — Спецэффекты</title>
+<style>
+  :root {
+    --bg: #03040a;
+    --fg: #e8eefc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                 "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ---------- progress bar ---------- */
+  .progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    width: 0;
+    background: linear-gradient(90deg, #6ad3ff, #b06cff, #ff5ea8);
+    z-index: 100;
+    box-shadow: 0 0 14px rgba(120, 180, 255, 0.7);
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    height: 100vh;
+    display: grid;
+    place-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 40%, rgba(80, 140, 255, 0.16), transparent 55%),
+      radial-gradient(circle at 18% 78%, rgba(255, 60, 180, 0.10), transparent 50%),
+      radial-gradient(circle at 82% 68%, rgba(0, 220, 255, 0.10), transparent 50%);
+    pointer-events: none;
+  }
+
+  .hero h1 {
+    font-family: "Arial Black", "Arial Bold", Impact, sans-serif;
+    font-size: clamp(110px, 26vw, 380px);
+    line-height: 0.82;
+    letter-spacing: -0.045em;
+    background: linear-gradient(180deg,
+      #ffffff 0%, #a9d8ff 32%, #4a7cff 62%, #b06cff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 60px rgba(90, 150, 255, 0.55));
+    animation: heroPulse 6s ease-in-out infinite;
+    position: relative;
+    z-index: 1;
+  }
+
+  @keyframes heroPulse {
+    0%, 100% {
+      filter: drop-shadow(0 0 50px rgba(90, 150, 255, 0.40));
+      transform: scale(1);
+    }
+    50% {
+      filter: drop-shadow(0 0 120px rgba(150, 190, 255, 0.80));
+      transform: scale(1.025);
+    }
+  }
+
+  .hero p {
+    position: absolute;
+    bottom: 15vh;
+    font-size: clamp(11px, 1.25vw, 15px);
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: rgba(190, 215, 255, 0.5);
+    z-index: 1;
+    text-align: center;
+    padding: 0 20px;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 6vh;
+    left: 50%;
+    width: 1px;
+    height: 56px;
+    background: linear-gradient(180deg, transparent, rgba(150, 200, 255, 0.85));
+    animation: hint 2.2s ease-in-out infinite;
+  }
+
+  @keyframes hint {
+    0%, 100% { opacity: 0.15; transform: translateY(0); }
+    50%      { opacity: 1;    transform: translateY(12px); }
+  }
+
+  /* ---------- effect sections ---------- */
+  .fx {
+    position: relative;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    background: #03040a;
+    contain: layout paint;
+  }
+
+  .fx canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .fx .label {
+    position: absolute;
+    left: 5vw;
+    bottom: 8vh;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+                transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .fx.in .label {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .fx .idx {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.45em;
+    color: rgba(120, 200, 255, 0.62);
+    margin-bottom: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fx h2 {
+    font-size: clamp(16px, 2.1vw, 28px);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
+    text-shadow: 0 2px 40px rgba(0, 0, 0, 0.95),
+                 0 0 60px rgba(0, 0, 0, 0.6);
+  }
+
+  .fx .label p {
+    margin-top: 8px;
+    font-size: clamp(11px, 1.1vw, 14px);
+    color: rgba(180, 205, 240, 0.52);
+    letter-spacing: 0.02em;
+    max-width: 380px;
+    line-height: 1.5;
+    text-shadow: 0 2px 20px rgba(0, 0, 0, 0.9);
+  }
+
+  .fx .corner {
+    position: absolute;
+    top: 4vh;
+    right: 5vw;
+    z-index: 3;
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    color: rgba(120, 170, 230, 0.28);
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- footer ---------- */
+  .outro {
+    height: 70vh;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .outro::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%,
+      rgba(90, 140, 255, 0.12), transparent 60%);
+  }
+
+  .outro div { position: relative; z-index: 1; }
+
+  .outro h2 {
+    font-size: clamp(28px, 5vw, 64px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(180deg, #ffffff, #6aa8ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 40px rgba(90, 150, 255, 0.45));
+  }
+
+  .outro p {
+    margin-top: 16px;
+    font-size: clamp(11px, 1.2vw, 14px);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(160, 190, 235, 0.42);
+  }
+
+  @media (max-width: 640px) {
+    .fx .label { left: 6vw; bottom: 6vh; }
+    .fx .label p { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <h1>67</h1>
+  <p>Десять способов увидеть одно число</p>
+  <div class="scroll-hint"></div>
+</section>
+
+<!-- ================= 01 ================= -->
+<section class="fx" data-fx="particles">
+  <canvas></canvas>
+  <div class="corner">FX / 01</div>
+  <div class="label">
+    <span class="idx">01</span>
+    <h2>Схождение</h2>
+    <p>Тысячи частиц света выстраиваются в форму числа.</p>
+  </div>
+</section>
+
+<!-- ================= 02 ================= -->
+<section class="fx" data-fx="neon">
+  <canvas></canvas>
+  <div class="corner">FX / 02</div>
+  <div class="label">
+    <span class="idx">02</span>
+    <h2>Неон</h2>
+    <p>Газоразрядная трубка мерцает и гудит на холоде.</p>
+  </div>
+</section>
+
+<!-- ================= 03 ================= -->
+<section class="fx" data-fx="chrome">
+  <canvas></canvas>
+  <div class="corner">FX / 03</div>
+  <div class="label">
+    <span class="idx">03</span>
+    <h2>Хром</h2>
+    <p>Жидкий металл течёт и бликует, как ртуть.</p>
+  </div>
+</section>
+
+<!-- ================= 04 ================= -->
+<section class="fx" data-fx="fire">
+  <canvas></canvas>
+  <div class="corner">FX / 04</div>
+  <div class="label">
+    <span class="idx">04</span>
+    <h2>Пламя</h2>
+    <p>Огонь рождается изнутри и уходит вверх.</p>
+  </div>
+</section>
+
+<!-- ================= 05 ================= -->
+<section class="fx" data-fx="glitch">
+  <canvas></canvas>
+  <div class="corner">FX / 05</div>
+  <div class="label">
+    <span class="idx">05</span>
+    <h2>Глитч</h2>
+    <p>Цифровой сбой рвёт изображение на полосы.</p>
+  </div>
+</section>
+
+<!-- ================= 06 ================= -->
+<section class="fx" data-fx="shatter">
+  <canvas></canvas>
+  <div class="corner">FX / 06</div>
+  <div class="label">
+    <span class="idx">06</span>
+    <h2>Осколки</h2>
+    <p>Разбитое стекло собирается в целое.</p>
+  </div>
+</section>
+
+<!-- ================= 07 ================= -->
+<section class="fx" data-fx="lightning">
+  <canvas></canvas>
+  <div class="corner">FX / 07</div>
+  <div class="label">
+    <span class="idx">07</span>
+    <h2>Молния</h2>
+    <p>Электрический разряд бьёт по контуру.</p>
+  </div>
+</section>
+
+<!-- ================= 08 ================= -->
+<section class="fx" data-fx="stars">
+  <canvas></canvas>
+  <div class="corner">FX / 08</div>
+  <div class="label">
+    <span class="idx">08</span>
+    <h2>Созвездие</h2>
+    <p>Звёздная карта, связанная тонкими линиями.</p>
+  </div>
+</section>
+
+<!-- ================= 09 ================= -->
+<section class="fx" data-fx="sand">
+  <canvas></canvas>
+  <div class="corner">FX / 09</div>
+  <div class="label">
+    <span class="idx">09</span>
+    <h2>Песок</h2>
+    <p>Золотые крупинки осыпаются с контура.</p>
+  </div>
+</section>
+
+<!-- ================= 10 ================= -->
+<section class="fx" data-fx="holo">
+  <canvas></canvas>
+  <div class="corner">FX / 10</div>
+  <div class="label">
+    <span class="idx">10</span>
+    <h2>Голограмма</h2>
+    <p>Проекция дрожит, сканирует и сбоит.</p>
+  </div>
+</section>
+
+<!-- ================= OUTRO ================= -->
+<section class="outro">
+  <div>
+    <h2>67</h2>
+    <p>Конец</p>
+  </div>
+</section>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     CONSTANTS
+     ========================================================= */
+
+  const FONT = '"Arial Black", "Arial Bold", "Helvetica Neue", Arial, sans-serif';
+  const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+  const TAU = Math.PI * 2;
+
+  /* =========================================================
+     HELPERS
+     ========================================================= */
+
+  function fitText(ctx, text, maxW, maxH) {
+    ctx.save();
+    ctx.font = '900 100px ' + FONT;
+    const m = ctx.measureText(text);
+    const w0 = m.width || 1;
+    const h0 = (m.actualBoundingBoxAscent || 72) +
+               (m.actualBoundingBoxDescent || 0);
+    ctx.restore();
+    return Math.min(maxW / w0 * 100, maxH / h0 * 100);
+  }
+
+  function textY(ctx, text, size, cy) {
+    ctx.save();
+    ctx.font = '900 ' + size + 'px ' + FONT;
+    const m = ctx.measureText(text);
+    ctx.restore();
+    const asc = m.actualBoundingBoxAscent || size * 0.72;
+    const desc = m.actualBoundingBoxDescent || 0;
+    return cy + (asc - desc) / 2;
+  }
+
+  function makeTextCanvas(text, w, h, size) {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.ceil(w));
+    c.height = Math.max(1, Math.ceil(h));
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff';
+    x.textAlign = 'center';
+    x.textBaseline = 'alphabetic';
+    x.font = '900 ' + size + 'px ' + FONT;
+    const y = textY(x, text, size, h / 2);
+    x.fillText(text, w / 2, y);
+    const img = x.getImageData(0, 0, c.width, c.height);
+    return {
+      canvas: c,
+      ctx: x,
+      data: img.data,
+      width: c.width,
+      height: c.height,
+      y: y
+    };
+  }
+
+  function sampleText(text, w, h, size, step) {
+    const t = makeTextCanvas(text, w, h, size);
+    const pts = [];
+    const d = t.data, W = t.width, H = t.height;
+    for (let y = 0; y < H; y += step) {
+      for (let x = 0; x < W; x += step) {
+        if (d[(y * W + x) * 4 + 3] > 120) pts.push({ x: x, y: y });
+      }
+    }
+    return { pts: pts, text: t };
+  }
+
+  function tint(srcCanvas, color) {
+    const c = document.createElement('canvas');
+    c.width = srcCanvas.width;
+    c.height = srcCanvas.height;
+    const x = c.getContext('2d');
+    x.drawImage(srcCanvas, 0, 0);
+    x.globalCompositeOperation = 'source-in';
+    x.fillStyle = color;
+    x.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  /* =========================================================
+     SHARED UTIL: neon flicker
+     ========================================================= */
+
+  function neonFlick(t, seed) {
+    let v = 0.82 + 0.18 * Math.sin(t * 17 + seed);
+    v *= 0.9 + 0.1 * Math.sin(t * 3.1 + seed * 2);
+    const a = Math.sin(t * 1.9 + seed);
+    const b = Math.sin(t * 4.7 + seed * 1.7);
+    if (a > 0.75 && b > 0.2) v *= 0.35;
+    return Math.max(0.15, v);
+  }
+
+  /* =========================================================
+     CHROME PALETTE
+     ========================================================= */
+
+  const CHROME_STOPS = [
+    [255, 255, 255], [205, 238, 255], [95, 148, 198], [16, 30, 52],
+    [5, 12, 24], [42, 84, 128], [188, 230, 255], [255, 255, 255],
+    [145, 195, 235], [32, 58, 94], [5, 12, 24], [64, 114, 156],
+    [226, 247, 255], [190, 225, 250], [70, 116, 160], [10, 20, 36]
+  ];
+
+  function chromeAt(t, phase) {
+    const n = CHROME_STOPS.length;
+    let u = (((t + phase) % 1) + 1) % 1 * n;
+    const i0 = Math.floor(u) % n;
+    const i1 = (i0 + 1) % n;
+    const f = u - Math.floor(u);
+    const a = CHROME_STOPS[i0], b = CHROME_STOPS[i1];
+    return 'rgb(' +
+      Math.round(a[0] + (b[0] - a[0]) * f) + ',' +
+      Math.round(a[1] + (b[1] - a[1]) * f) + ',' +
+      Math.round(a[2] + (b[2] - a[2]) * f) + ')';
+  }
+
+  /* =========================================================
+     EFFECTS
+     ========================================================= */
+
+  const effects = {
+
+    /* -------------------------------------------------------
+       01 — PARTICLE CONVERGENCE
+       ------------------------------------------------------- */
+    particles: {
+      make: function (w, h, ctx) {
+        const size = fitText(ctx, '67', w * 0.64, h * 0.60);
+        const res = sampleText('67', w, h, size, 5);
+        const cy = h / 2;
+        const ps = res.pts.map(function (p) {
+          const dx = p.x - w / 2;
+          const dy = p.y - cy;
+          const d = Math.min(1, Math.hypot(dx, dy) / (Math.min(w, h) * 0.6));
+          return {
+            tx: p.x, ty: p.y,
+            x: w / 2 + dx * (2 + Math.random() * 3),
+            y: cy + dy * (2 + Math.random() * 3),
+            vx: 0, vy: 0,
+            hue: 178 + d * 115 + Math.random() * 15,
+            r: 1.0 + Math.random() * 1.6,
+            ph: Math.random() * TAU,
+            sp: 0.6 + Math.random() * 1.2
+          };
+        });
+        return { ps: ps };
+      },
+      draw: function (ctx, w, h, s, dt, time) {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(4,6,14,0.22)';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.globalCompositeOperation = 'lighter';
+        const k = 0.022, damp = 0.90;
+
+        for (let i = 0; i < s.ps.length; i++) {
+          const p = s.ps[i];
+          p.vx += (p.tx - p.x) * k;
+          p.vy += (p.ty - p.y) * k;
+          p.vx *= damp;
+          p.vy *= damp;
+          p.vx += Math.sin(time * 2.2 + p.ph) * 0.07;
+          p.vy += Math.cos(time * 1.9 + p.ph) * 0.07;
+          p.x += p.vx;
+          p.y += p.vy;
+
+          const glow = 0.5 + 0.5 * Math.sin(time * 3 * p.sp + p.ph);
+          ctx.fillStyle = 'hsla(' + p.hue + ',100%,' +
+            (58 + glow * 20) + '%,' + (0.35 + glow * 0.55) + ')';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, TAU);
+          ctx.fill();
+        }
+
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    },
+
+    /* -------------------------------------------------------
+       02 — NEON SIGN
+       ------------------------------------------------------- */
+    neon: {
+      make: function (w, h, ctx) {
+        const size = fitText(ctx, '67', w * 0.60, h * 0.60);
+
+        ctx.save();
+        ctx.font = '900 ' + size + 'px ' + FONT;
+        const m6 = ctx.measureText('6').width;
+        const m7 = ctx.measureText('7').width;
+        ctx.restore();
+
+        const total = m6 + m7;
+        const x6 = w / 2 - total / 2 + m6 / 2;
+        const x7 = w / 2 + total / 2 - m7 / 2;
+        const cy = textY(ctx, '67', size, h / 2);
+
+        // pre-rendered blurred glow (half resolution)
+        const gw = Math.max(1, Math.ceil(w / 2));
+        const gh = Math.max(1, Math.ceil(h / 2));
+        const gc = document.createElement('canvas');
+        gc.width = gw;
+        gc.height = gh;
+        const gx = gc.getContext('2d');
+        gx.textAlign = 'center';
+        gx.textBaseline = 'alphabetic';
+        gx.font = '900 ' + (size / 2) + 'px ' + FONT;
+        gx.filter = 'blur(16px)';
+        gx.fillStyle = '#ff2a9d';
+        gx.fillText('6', x6 / 2, cy / 2);
+        gx.fillStyle = '#20d8ff';
+        gx.fillText('7', x7 / 2, cy / 2);
+        gx.filter = 'none';
+
+        return {
+          size: size, cy: cy, x6: x6, x7: x7, glow: gc
+        };
+      },
+
+      draw: function (ctx, w, h, s, dt, time) {
+        // wall
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#05060b';
+        ctx.fillRect(0, 0, w, h);
+
+        const rg = ctx.createRadialGradient(
+          w / 2, h / 2, 0, w / 2, h / 2, Math.max(w, h) * 0.75
+        );
+        rg.addColorStop(0, 'rgba(70,25,70,0.30)');
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, w, h);
+
+        const f6 = neonFlick(time, 1.3);
+        const f7 = neonFlick(time, 5.7);
+
+        // soft ambient glow
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.55;
+        ctx.drawImage(s.glow, 0, 0, w, h);
+        ctx.globalAlpha = 1;
+
+        // neon tubes
+        neonGlyph(ctx, '6', s.x6, s.cy, s.size, '#ff2a9d', f6, time);
+        neonGlyph(ctx, '7', s.x7, s.cy, s.size, '#20d8ff', f7, time + 2);
+
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    },
+
+    /* -------------------------------------------------------
+       03 — LIQUID CHROME
+       ------------------------------------------------------- */
+    chrome: {
+      make: function (w, h, ctx) {
+        const size = fitText(ctx, '67', w * 0.62, h * 0.62);
+        const cy = textY(ctx, '67', size, h / 2);
+
+        const off = document.createElement('canvas');
+        off.width = Math.max(1, Math.ceil(w));
+        off.height = Math.max(1, Math.ceil(h));
+        const octx = off.getContext('2d');
+
+        return {
+          size: size, cy: cy, off: off, octx: octx, w: w, h: h
+        };
+      },
+
+      draw: function (ctx, w, h, s, dt, time) {
+        const octx = s.octx;
+        octx.clearRect(0, 0, w, h);
+        octx.textAlign = 'center';
+        octx.textBaseline = 'alphabetic';
+        octx.font = '900 ' + s.size + 'px ' + FONT;
+
+        const top = s.cy - s.size * 0.40;
+        const bot = s.cy + s.size * 0.38;
+        const phase = time * 0.14;
+
+        const grd = octx.createLinearGradient(0, top, 0, bot);
+        for (let i = 0; i <= 28; i++) {
+          grd.addColorStop(i / 28, chromeAt(i / 28, phase));
+        }
+        octx.fillStyle = grd;
+        octx.fillText('67', w / 2, s.cy);
+
+        // specular sweep (clipped to the glyphs)
+        octx.globalCompositeOperation = 'source-atop';
+        const sweepY = top + ((Math.sin(time * 0.9) + 1) / 2) * (bot - top);
+        const sg = octx.createLinearGradient(0, sweepY - 90, 0, sweepY + 90);
+        sg.addColorStop(0, 'rgba(255,255,255,0)');
+        sg.addColorStop(0.5, 'rgba(255,255,255,0.55)');
+        sg.addColorStop(1, 'rgba(255,255,255,0)');
+        octx.fillStyle = sg;
+        octx.fillRect(0, sweepY - 90, w, 180);
+        octx.globalCompositeOperation = 'source-over';
+
+        // background
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#04060c';
+        ctx.fillRect(0, 0, w, h);
+
+        // liquid wave distortion via horizontal slices
+        const sliceH = 7;
+        for (let y = 0; y < h; y += sliceH) {
+          const wob =
+            Math.sin(y * 0.021 + time * 2.1) * 5.0 +
+            Math.sin(y * 0.049 - time * 1.4) * 2.5;
+          const dx = wob * (0.35 + 0.65 * Math.abs(Math.sin(time * 0.5)));
+          ctx.drawImage(s.off, 0, y, w, sliceH, dx, y, w, sliceH);
+        }
+      }
+    },
+
+    /* -------------------------------------------------------
+       04 — FIRE
+       ------------------------------------------------------- */
+    fire: {
+      make: function (w, h, ctx) {
+        const size = fitText(ctx, '67', w * 0.62, h * 0.62);
+        const res = sampleText('67', w, h, size, 6);
+        const cy = textY(ctx, '67', size, h / 2);
+
+        // pre-rendered warm glow
+        const gc = document.createElement('canvas');
+        gc.width = Math.max(1, Math.ceil(w / 2));
+        gc.height = Math.max(1, Math.ceil(h / 2));
+        const gx = gc.getContext('2d');
+        gx.textAlign = 'center';
+        gx.textBaseline = 'alphabetic';
+        gx.font = '900 ' + (size / 2) + 'px ' + FONT;
+        gx.filter = 'blur(14px)';
+        gx.fillStyle = '#ff5a00';
+        gx.fillText('67', w / 4, cy / 2);
+        gx.filter = 'none';
+
+        return {
+          pts: res.pts, size: size, cy: cy,
+          ps: [], acc: 0, glow: gc
+        };
+      },
+
+      draw: function (ctx, w, h, s, dt, time) {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(6,2,0,0.22)';
+        ctx.fillRect(0, 0, w, h);
+
+        // spawn
+        s.acc += dt * 850;
+        let guard = 0;
+        while (s.acc >= 1 && s.ps.length < 3200 && guard < 600) {
+          s.acc -= 1;
+          guard++;
+          const p = s.pts[(Math.random() * s.pts.length) | 0];
+          s.ps.push({
+            x: p.x + rand(-3, 3),
+            y: p.y + rand(-3, 3),
+            vx: rand(-25, 25),
+            vy: rand(-150, -55),
+            life: 0,
+            max: rand(0.65, 1.7),
+            r: rand(1.1, 3.1)
+          });
+        }
+
+        // warm base glow
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.35;
+        ctx.drawImage(s.glow, 0, 0, w, h);
+        ctx.globalAlpha = 1;
+
+        // particles
+        for (let i = s.ps.length - 1; i >= 0; i--) {
+          const p = s.ps[i];
+          p.life += dt;
+          if (p.life >= p.max) { s.ps.splice(i, 1); continue; }
+
+          const t = p.life / p.max;
+
+          p.vy -= 70 * dt;
+          p.vx += Math.sin(p.y * 0.031 + time * 2.7 + p.x * 0.01) * 55 * dt;
+          p.vx *= (1 - 0.9 * dt);
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+
+          const alpha = (1 - t) * 0.9;
+          const hue = 56 - t * 56;
+          const light = 68 - t * 26;
+
+          ctx.fillStyle = 'hsla(' + hue + ',100%,' + light + '%,' + alpha + ')';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * (1 - t * 0.55), 0, TAU);
+          ctx.fill();
+        }
+
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    },
+
+    /* -------------------------------------------------------
+       05 — GLITCH / RGB SPLIT
+       ------------------------------------------------------- */
+    glitch: {
+      make: function (w, h, ctx) {
+        const size = fitText(ctx, '67', w * 0.62, h * 0.62);
+        const cy = textY(ctx, '67', size, h / 2);
+        const t = makeTextCanvas('67', w, h, size);
+
+        const red = tint(t.canvas, '#ff2a4d');
+        const cyan = tint(t.canvas, '#22e6ff');
+
+        // scanline pattern
+        const sc = document.createElement('canvas');
+        sc.width = 1;
+        sc.height = 4;
+        const sx = sc.getContext('2d');
+        sx.fillStyle = 'rgba(0,0,0,0.42)';
+        sx.fillRect(0, 0, 1, 2);
+        const pattern = ctx.createPattern(sc, 'repeat');
+
+        return {
+          size: size, cy: cy,
+          red: red, cyan: cyan,
+          pattern: pattern,
+          burst: 1, next: 0.8
+        };
+      },
+
+      draw: function (ctx, w, h, s, dt, time) {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#05070d';
+        ctx.fillRect(0, 0, w, h);
+
+        // glitch bursts
+        s.next -= dt;
+        if (s.next <= 0) {
+          s.burst = 1;
+          s.next = rand(0.9, 2.6);
+        }
+        s.burst *= Math.pow(0.06, dt);
+        const gi = s.burst;
+
+        const bandH = 14;
+        const bands = Math.ceil(h / bandH);
+
+        ctx.globalCompositeOperation = 'lighter';
+
+        for (let i = 0; i < bands; i++) {
+          const y = i * bandH;
+          let dx = Math.sin(time * 9 + i * 0.71) * gi * 9;
+          if (Math.random() < 0.10 + gi * 0.45) {
+            dx += rand(-1, 1) * (8 + gi * 95);
+          }
+          const shift = 2.5 + gi * 9;
+          ctx.drawImage(s.red, 0, y, w, bandH, dx - shift, y, w, bandH);
+          ctx.drawImage(s.cyan, 0, y, w, bandH, dx + shift, y, w, bandH);
+        }
+
+        ctx.globalCompositeOperation = 'source-over';
+
+        // scanlines
+        ctx.fillStyle = s.pattern;
+        ctx.fillRect(0, 0, w, h);
+
+        // sweeping bright bar
+        const barY = ((time * 260) % (h + 200)) - 100;
+        const bg = ctx.createLinearGradient(0, barY - 60, 0, barY + 60);
+        bg.addColorStop(0, 'rgba(255,255,255,0)');
+        bg.addColorStop(0.5, 'rgba(190,240,255,0.10)');
+        bg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, barY - 60, w, 120);
+      }
+    },
+
+    /* -------------------------------------------------------
+       06 — SHATTERED GLASS
+       ------------------------------------------------------- */
+    shatter: {
+      make: function (w, h, ctx) {
+        const size = fitText(ctx, '67', w * 0.62, h * 0.62);
+        const cy = textY(ctx, '67', size, h / 2);
+        const t = makeTextCanvas('67', w, h, size);
+        const data = t.data, W = t.width, H = t.height;
+
+        function mask(x, y) {
+          const xi = x | 0, yi = y | 0;
+          if (xi < 0 || yi < 0 || xi >= W || yi >= H) return false;
+          return data[(yi * W + xi) * 4 + 3] > 120;
+        }
+
+        const step = 30;
+        const cols = Math.ceil(w / step) + 2;
+        const rows = Math.ceil(h / step) + 2;
+
+        const grid = [];
+        for (let j = 0; j <= rows; j++) {
+          grid[j] = [];
+          for (let i = 0; i <= cols; i++) {
+            grid[j][i] = {
+              x: i * step - step + rand(-step * 0.35, step * 0.35),
+              y: j * step - step + rand(-step * 0.35, step * 0.35)
+            };
+          }
+        }
+
+        const shards = [];
+
+        function addTri(a, b, c) {
+          const cx = (a.x + b.x + c.x) / 3;
+          const cyy = (a.y + b.y + c.y) / 3;
+          if (!mask(cx, cyy)) return;
+          const ang = Math.random() * TAU;
+          const dist = rand(320, 1000);
+          shards.push({
+            pts: [
+              { x: a.x - cx, y: a.y - cyy },
+              { x: b.x - cx, y: b.y - cyy },
+              { x: c.x - cx, y: c.y - cyy }
+            ],
+            tx: cx, ty: cyy,
+            x: cx + Math.cos(ang) * dist,
+            y: cyy + Math.sin(ang) * dist,
+            rot: rand(0, TAU),
+            vx: 0, vy: 0, vr: 0,
+            hue: 188 + Math.random() * 62,
+            delay: Math.random() * 0.55
+          });
+        }
+
+        for (let j = 0; j < rows; j++) {
+          for (let i = 0; i < cols; i++) {
+            const a = grid[j][i];
+            const b = grid[j][i + 1];
+            const c = grid[j + 1][i + 1];
+            const d = grid[j + 1][i];
+            addTri(a, b, c);
+            addTri(a, c, d);
+          }
+        }
+
+        return { shards: shards, t: 0 };
+      },
+
+      draw: function (ctx, w, h, s, dt, time) {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#03050a';
+        ctx.fillRect(0, 0, w, h);
+
+        s.t += dt;
+
+        ctx.globalCompositeOperation = 'lighter';
+
+        for (let i = 0; i < s.shards.length; i++) {
+          const sh = s.shards[i];
+          if (s.t < sh.delay) continue;
+
+          const k = 0.014, damp = 0.90;
+          sh.vx += (sh.tx - sh.x) * k;
+          sh.vy += (sh.ty - sh.y) * k;
+          sh.vx *= damp;
+          sh.vy *= damp;
+          sh.x += sh.vx;
+          sh.y += sh.vy;
+
+          sh.vr += -sh.rot * 0.02;
+          sh.vr *= 0.9;
+          sh.rot += sh.vr;
+
+          const shimmer = 0.75 + 0.25 * Math.sin(time * 2.4 + i * 0.7);
+
+          ctx.save();
+          ctx.translate(sh.x, sh.y);
+          ctx.rotate(sh.rot);
+          ctx.beginPath();
+          ctx.moveTo(sh.pts[0].x, sh.pts[0].y);
+          ctx.lineTo(sh.pts[1].x, sh.pts[1].y);
+          ctx.lineTo(sh.pts[2].x, sh.pts[2].y);
+          ctx.closePath();
+
+          ctx.fillStyle = 'hsla(' + sh.hue + ',100%,78%,0.085)';
+          ctx.fill();
+          ctx.strokeStyle = 'hsla(' + sh.hue + ',100%,86%,' +
+            (0.34 * shimmer) + ')';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    },
+
+    /* -------------------------------------------------------
+       07 — LIGHTNING
+       ------------------------------------------------------- */
+    lightning: {
+      make: function (w, h, ctx) {
+        const size = fitText(ctx, '67', w * 0.62, h * 0.62);
+        const res = sampleText('67', w, h, size, 8);
+        const cy = textY(ctx, '67', size, h / 2);
+
+        const gc = document.createElement('canvas');
+        gc.width = Math.max(1, Math.ceil(w / 2));
+        gc.height = Math.max(1, Math.ceil(h / 2));
+        const gx = gc.getContext('2d');
+        gx.textAlign = 'center';
+        gx.textBaseline = 'alphabetic';
+        gx.font = '900 ' + (size / 2) + 'px ' + FONT;
+        gx.filter = 'blur(12px)';
+        gx.fillStyle = '#3bd8ff';
+        gx.fillText('67', w / 4, cy / 2);
+        gx.filter = 'none';
+
+        return {
+          size: size, cy: cy, pts: res.pts,
+          glow: gc, bolts: []
+        };
+      },
+
+      draw: function (ctx, w, h, s, dt, time) {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(3,5,14,0.36)';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.globalCompositeOperation = 'lighter';
+
+        // glow
+        ctx.globalAlpha = 0.45 + 0.18 * Math.sin(time * 21);
+        ctx.drawImage(s.glow, 0, 0, w, h);
+        ctx.globalAlpha = 1;
+
+        // text core
+        ctx.save();
+        ctx.font = '900 ' + s.size + 'px ' + FONT;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = 'rgba(150, 235, 255, 0.55)';
+        ctx.fillText('67', w / 2, s.cy);
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.fillText('67', w / 2, s.cy);
+        ctx.restore();
+
+        // bolts
+        for (let i = s.bolts.length - 1; i >= 0; i--) {
+          s.bolts[i].life -= dt;
+          if (s.bolts[i].life <= 0) s.bolts.splice(i, 1);
+        }
+
+        while (s.bolts.length < 9) {
+          const p = s.pts[(Math.random() * s.pts.length) | 0];
+          s.bolts.push({
+            pts: makeBolt(p.x, p.y,
+              Math.random() * TAU, rand(45, 190)),
+            life: rand(0.05, 0.16),
+            max: 0.16
+          });
+        }
+
+        for (let i = 0; i < s.bolts.length; i++) {
+          const b = s.bolts[i];
+          const a = Math.max(0, b.life / b.max);
+
+          ctx.beginPath();
+          ctx.moveTo(b.pts[0].x, b.pts[0].y);
+          for (let j = 1; j < b.pts.length; j++) {
+            ctx.lineTo(b.pts[j].x, b.pts[j].y);
+          }
+          ctx.strokeStyle = 'rgba(120, 225, 255,' + (a * 0.55) + ')';
+          ctx.lineWidth = 4;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(255,255,255,' + a + ')';
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+        }
+
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    },
+
+    /* -------------------------------------------------------
+       08 — CONSTELLATION
+       ------------------------------------------------------- */
+    stars: {
+      make: function (w, h, ctx) {
+        const size = fitText(ctx, '67', w * 0.62, h * 0.62);
+        const res = sampleText('67', w, h, size, 20);
+
+        const nodes = res.pts.map(function (p) {
+          return {
+            x: p.x, y: p.y,
+            r: 1 + Math.random() * 1.8,
+            ph: Math.random() * TAU,
+            sp: 0.5 + Math.random() * 1.4
+          };
+        });
+
+        const links = [];
+        const maxD = 34;
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const dx = nodes[i].x - nodes[j].x;
+            const dy = nodes[i].y - nodes[j].y;
+            if (dx * dx + dy * dy < maxD * maxD) {
+              links.push([i, j]);
+            }
+          }
+        }
+
+        const bg = [];
+        for (let i = 0; i < 240; i++) {
+          bg.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 1.15,
+            ph: Math.random() * TAU,
+            sp: 0.3 + Math.random() * 1.1
+          });
+        }
+
+        return { nodes: nodes, links: links, bg: bg };
+      },
+
+      draw: function (ctx, w, h, s, dt, time) {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#02030a';
+        ctx.fillRect(0, 0, w, h);
+
+        // background stars
+        for (let i = 0; i < s.bg.length; i++) {
+          const b = s.bg[i];
+          const a = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(time * b.sp * 2 + b.ph));
+          ctx.fillStyle = 'rgba(175,205,255,' + (a * 0.45) + ')';
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, TAU);
+          ctx.fill();
+        }
+
+        // constellation lines
+        ctx.strokeStyle = 'rgba(85,150,255,0.20)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let i = 0; i < s.links.length; i++) {
+          const a = s.nodes[s.links[i][0]];
+          const b = s.nodes[s.links[i][1]];
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+        }
+        ctx.stroke();
+
+        // glowing nodes
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < s.nodes.length; i++) {
+          const n = s.nodes[i];
+          const a = 0.5 + 0.5 * Math.sin(time * 2 * n.sp + n.ph);
+
+          ctx.fillStyle = 'rgba(70,150,255,' + (0.10 + a * 0.12) + ')';
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r * 5.5, 0, TAU);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(200,232,255,' + (0.45 + a * 0.55) + ')';
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, TAU);
+          ctx.fill();
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    },
+
+    /* -------------------------------------------------------
+       09 — SAND
+       ------------------------------------------------------- */
+    sand: {
+      make: function (w, h, ctx) {
+        const size = fitText(ctx, '67', w * 0.62, h * 0.62);
+        const res = sampleText('67', w, h, size, 6);
+        const cy = textY(ctx, '67', size, h / 2);
+
+        const grains = res.pts.map(function (p) {
+          return {
+            hx: p.x, hy: p.y,
+            x: p.x, y: p.y,
+            vx: 0, vy: 0,
+            fall: false,
+            life: 0,
+            r: 1.2 + Math.random() * 1.4,
+            ph: Math.random() * TAU
+          };
+        });
+
+        return { grains: grains, h: h };
+      },
+
+      draw: function (ctx, w, h, s, dt, time) {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(6,4,2,0.26)';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.globalCompositeOperation = 'lighter';
+
+        // idle grains (batched)
+        ctx.fillStyle = 'rgba(255, 196, 84, 0.55)';
+        for (let i = 0; i < s.grains.length; i++) {
+          const g = s.grains[i];
+          if (g.fall) continue;
+
+          g.x = g.hx + Math.sin(time * 3.1 + g.ph) * 0.7;
+          g.y = g.hy + Math.cos(time * 2.4 + g.ph) * 0.7;
+
+          // detachment probability — higher near the bottom
+          if (Math.random() < 0.00085 * (0.35 + g.hy / h)) {
+            g.fall = true;
+            g.vx = rand(-45, 15);
+            g.vy = rand(0, 30);
+            g.life = 0;
+            continue;
+          }
+
+          ctx.fillRect(g.x, g.y, g.r, g.r);
+        }
+
+        // falling grains
+        for (let i = 0; i < s.grains.length; i++) {
+          const g = s.grains[i];
+          if (!g.fall) continue;
+
+          g.life += dt;
+          g.vy += 420 * dt;
+          g.vx += Math.sin(time * 2.1 + g.ph) * 55 * dt;
+          g.x += g.vx * dt;
+          g.y += g.vy * dt;
+
+          if (g.y > h + 24 || g.life > 3.2) {
+            g.fall = false;
+            g.x = g.hx;
+            g.y = g.hy;
+            g.vx = 0;
+            g.vy = 0;
+            continue;
+          }
+
+          const a = Math.max(0, 1 - g.life * 0.62);
+          ctx.fillStyle = 'rgba(255, 128, 36,' + (a * 0.65) + ')';
+          ctx.fillRect(g.x, g.y, g.r, g.r);
+        }
+
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    },
+
+    /* -------------------------------------------------------
+       10 — HOLOGRAM
+       ------------------------------------------------------- */
+    holo: {
+      make: function (w, h, ctx) {
+        const size = fitText(ctx, '67', w * 0.60, h * 0.58);
+        const cy = textY(ctx, '67', size, h / 2);
+
+        const off = document.createElement('canvas');
+        off.width = Math.max(1, Math.round(w * DPR));
+        off.height = Math.max(1, Math.round(h * DPR));
+        const o = off.getContext('2d');
+        o.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        const sc = document.createElement('canvas');
+        sc.width = 1;
+        sc.height = 4;
+        const sx = sc.getContext('2d');
+        sx.fillStyle = 'rgba(0,0,0,0.52)';
+        sx.fillRect(0, 0, 1, 2);
+        const pattern = o.createPattern(sc, 'repeat');
+
+        return {
+          size: size, cy: cy, off: off, o: o, pattern: pattern
+        };
+      },
+
+      draw: function (ctx, w, h, s, dt, time) {
+        const o = s.o;
+        o.setTransform(DPR, 0, 0, DPR, 0, 0);
+        o.clearRect(0, 0, w, h);
+
+        const flick = 0.78 + 0.22 * Math.sin(time * 34) * Math.sin(time * 8.1 + 1.7);
+
+        o.save();
+        o.textAlign = 'center';
+        o.textBaseline = 'alphabetic';
+        o.font = '900 ' + s.size + 'px ' + FONT;
+
+        // wide cyan glow
+        o.shadowColor = '#00e0ff';
+        o.shadowBlur = 28;
+        o.fillStyle = 'rgba(0,185,230,0.26)';
+        o.fillText('67', w / 2, s.cy);
+        o.fillText('67', w / 2, s.cy);
+
+        // main body
+        o.shadowBlur = 9;
+        o.fillStyle = 'rgba(140,250,255,' + (0.85 * flick) + ')';
+        o.fillText('67', w / 2, s.cy);
+
+        // hot core
+        o.shadowBlur = 0;
+        o.fillStyle = 'rgba(255,255,255,' + (0.32 * flick) + ')';
+        o.fillText('67', w / 2, s.cy);
+        o.restore();
+
+        // scanlines + sweep clipped to the glyphs
+        o.globalCompositeOperation = 'source-atop';
+        o.fillStyle = s.pattern;
+        o.fillRect(0, 0, w, h);
+
+        const sy = ((time * 130) % (h + 260)) - 130;
+        const grd = o.createLinearGradient(0, sy - 85, 0, sy + 85);
+        grd.addColorStop(0, 'rgba(180,255,255,0)');
+        grd.addColorStop(0.5, 'rgba(180,255,255,0.55)');
+        grd.addColorStop(1, 'rgba(180,255,255,0)');
+        o.fillStyle = grd;
+        o.fillRect(0, sy - 85, w, 170);
+        o.globalCompositeOperation = 'source-over';
+
+        // composite to main
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#02060a';
+        ctx.fillRect(0, 0, w, h);
+
+        // subtle background grid
+        ctx.strokeStyle = 'rgba(0,160,200,0.05)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x < w; x += 60) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+        }
+        for (let y = 0; y < h; y += 60) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+        }
+        ctx.stroke();
+
+        const shake = Math.sin(time * 47) * 0.7;
+        ctx.drawImage(s.off, shake, 0, w, h);
+
+        // glitch strips
+        if (Math.random() < 0.16) {
+          const n = 1 + (Math.random() * 3 | 0);
+          ctx.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < n; i++) {
+            const gy = Math.random() * h;
+            const bh = 3 + Math.random() * 26;
+            const dx = rand(-35, 35);
+            ctx.drawImage(
+              s.off,
+              0, gy * DPR, w * DPR, bh * DPR,
+              dx, gy, w, bh
+            );
+          }
+          ctx.globalCompositeOperation = 'source-over';
+        }
+      }
+    }
+  };
+
+  /* =========================================================
+     BOLT GENERATOR (for lightning)
+     ========================================================= */
+
+  function makeBolt(x, y, angle, length) {
+    const pts = [{ x: x, y: y }];
+    let cx = x, cy = y;
+    let a = angle;
+    const segs = 8 + (Math.random() * 7 | 0);
+    const d = length / segs;
+    for (let i = 0; i < segs; i++) {
+      a += rand(-0.55, 0.55);
+      cx += Math.cos(a) * d;
+      cy += Math.sin(a) * d;
+      pts.push({ x: cx, y: cy });
+    }
+    return pts;
+  }
+
+  /* =========================================================
+     NEON GLYPH RENDERER
+     ========================================================= */
+
+  function neonGlyph(ctx, ch, x, y, size, color, bright, time) {
+    const jitterX = Math.sin(time * 61) * 0.5;
+    const jitterY = Math.cos(time * 53) * 0.4;
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '900 ' + size + 'px ' + FONT;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = bright;
+
+    // outer halo
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 44;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = size * 0.055;
+    ctx.strokeText(ch, x + jitterX, y + jitterY);
+
+    // mid tube
+    ctx.shadowBlur = 18;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = size * 0.042;
+    ctx.strokeText(ch, x + jitterX, y + jitterY);
+
+    // hot white core
+    ctx.shadowColor = '#ffffff';
+    ctx.shadowBlur = 7;
+    ctx.strokeStyle = 'rgba(255,255,255,0.96)';
+    ctx.lineWidth = size * 0.016;
+    ctx.strokeText(ch, x + jitterX, y + jitterY);
+
+    ctx.restore();
+  }
+
+  /* =========================================================
+     SCENE MANAGEMENT
+     ========================================================= */
+
+  class Scene {
+    constructor(section) {
+      this.section = section;
+      this.canvas = section.querySelector('canvas');
+      this.ctx = this.canvas.getContext('2d', { alpha: false });
+      this.name = section.dataset.fx;
+      this.def = effects[this.name];
+      this.visible = false;
+      this.time = 0;
+      this.last = 0;
+      this.w = 0;
+      this.h = 0;
+      this.state = null;
+      this.resize();
+    }
+
+    resize() {
+      const rect = this.canvas.getBoundingClientRect();
+      const w = Math.max(1, rect.width);
+      const h = Math.max(1, rect.height);
+
+      this.w = w;
+      this.h = h;
+      this.canvas.width = Math.round(w * DPR);
+      this.canvas.height = Math.round(h * DPR);
+
+      this.ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      this.ctx.textAlign = 'center';
+      this.ctx.textBaseline = 'alphabetic';
+
+      this.state = this.def.make(w, h, this.ctx);
+    }
+
+    tick(now) {
+      if (!this.visible || !this.state) return;
+
+      let dt = (now - this.last) / 1000;
+      if (!isFinite(dt) || dt < 0) dt = 0;
+      dt = Math.min(dt, 0.05);
+      this.last = now;
+      this.time += dt;
+
+      this.def.draw(this.ctx, this.w, this.h, this.state, dt, this.time);
+    }
+  }
+
+  /* =========================================================
+     INIT
+     ========================================================= */
+
+  const sections = Array.prototype.slice.call(
+    document.querySelectorAll('.fx')
+  );
+
+  const scenes = sections.map(function (sec) {
+    const sc = new Scene(sec);
+    sec.__scene = sc;
+    return sc;
+  });
+
+  // visibility observer
+  const io = new IntersectionObserver(function (entries) {
+    for (let i = 0; i < entries.length; i++) {
+      const e = entries[i];
+      const sc = e.target.__scene;
+      if (!sc) continue;
+
+      sc.visible = e.isIntersecting;
+
+      if (e.isIntersecting) {
+        sc.last = performance.now();
+        e.target.classList.add('in');
+      } else {
+        e.target.classList.remove('in');
+      }
+    }
+  }, { threshold: 0.01, rootMargin: '20% 0px' });
+
+  sections.forEach(function (sec) { io.observe(sec); });
+
+  // resize handling (debounced)
+  let resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      for (let i = 0; i < scenes.length; i++) {
+        scenes[i].resize();
+      }
+    }, 220);
+  });
+
+  // main loop
+  function loop(now) {
+    for (let i = 0; i < scenes.length; i++) {
+      scenes[i].tick(now);
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /* =========================================================
+     SCROLL PROGRESS
+     ========================================================= */
+
+  const bar = document.getElementById('progress');
+
+  function updateProgress() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const p = max > 0 ? window.scrollY / max : 0;
+    bar.style.width = (p * 100) + '%';
+  }
+
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+
+})();
+</script>
+</body>
+</html>

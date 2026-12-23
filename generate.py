@@ -169,7 +169,7 @@ def build_index() -> dict[str, Any]:
              and p.name not in supporting_assets and p.relative_to(folder).as_posix() not in supporting_assets),
             key=lambda p: (0, model_order[p.name]) if p.name in model_order else (1, p.name.casefold()),
         )
-        models: list[dict[str, Any]] = []
+        models: list[dict[str, Any]] = []   
         found_names: set[str] = set()
 
         for submission in submission_files:

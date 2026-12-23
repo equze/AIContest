@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Мой Лева</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; overflow: hidden;
+    background: #0f0f1a;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    user-select: none; -webkit-user-select: none;
+    touch-action: none;
+  }
+  canvas { display: block; position: fixed; inset: 0; z-index: 0; }
+
+  #hud {
+    position: fixed; inset: 0; pointer-events: none; z-index: 10;
+  }
+
+  #stats {
+    position: absolute; top: 14px; left: 14px;
+    display: flex; flex-direction: column; gap: 7px;
+    background: rgba(15, 18, 30, 0.72);
+    padding: 12px 16px;
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.09);
+    pointer-events: auto;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.4);
+  }
+  .stat {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 12.5px; color: #cfd4e0; font-weight: 500;
+  }
+  .stat .lbl { width: 74px; letter-spacing: 0.2px; }
+  .bar {
+    width: 118px; height: 9px;
+    background: rgba(255,255,255,0.09);
+    border-radius: 6px; overflow: hidden;
+    position: relative;
+  }
+  .bar > i {
+    display: block; height: 100%; border-radius: 6px;
+    transition: width 0.35s cubic-bezier(.3,.9,.4,1), background 0.3s;
+    box-shadow: 0 0 8px rgba(255,255,255,0.15) inset;
+  }
+  #weightTag {
+    margin-top: 2px; font-size: 11.5px; color: #8f97ab;
+    letter-spacing: 0.3px;
+  }
+  #weightTag b { color: #e6ebf5; font-weight: 600; }
+
+  #nameplate {
+    position: absolute; top: 14px; right: 14px;
+    background: rgba(15, 18, 30, 0.72);
+    border: 1px solid rgba(255,255,255,0.09);
+    color: #e6ebf5;
+    padding: 10px 18px;
+    border-radius: 16px;
+    font-size: 15px; font-weight: 700;
+    cursor: pointer;
+    pointer-events: auto;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: background 0.2s, transform 0.12s;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.4);
+    letter-spacing: 0.3px;
+  }
+  #nameplate:hover { background: rgba(40, 55, 90, 0.85); }
+  #nameplate:active { transform: scale(0.95); }
+
+  #controls {
+    position: absolute; bottom: 14px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 8px;
+    flex-wrap: wrap; justify-content: center;
+    padding: 10px;
+    background: rgba(15, 18, 30, 0.6);
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.07);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    pointer-events: auto;
+    max-width: calc(100vw - 24px);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+  }
+  button {
+    background: linear-gradient(180deg, rgba(58, 82, 130, 0.95), rgba(34, 50, 82, 0.95));
+    border: 1px solid rgba(255,255,255,0.13);
+    color: #e6ebf5;
+    padding: 10px 15px;
+    border-radius: 13px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: transform 0.1s, filter 0.18s, box-shadow 0.18s;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    letter-spacing: 0.2px;
+  }
+  button:hover { filter: brightness(1.25); }
+  button:active { transform: scale(0.94); filter: brightness(0.9); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  @media (max-width: 720px) {
+    #stats { padding: 9px 11px; gap: 5px; }
+    .stat { font-size: 11px; }
+    .stat .lbl { width: 60px; }
+    .bar { width: 84px; height: 7px; }
+    button { padding: 8px 11px; font-size: 12px; }
+    #nameplate { font-size: 13px; padding: 8px 14px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div id="stats">
+    <div class="stat"><span class="lbl">Сытость</span><div class="bar"><i id="barHunger"></i></div></div>
+    <div class="stat"><span class="lbl">Настроение</span><div class="bar"><i id="barMood"></i></div></div>
+    <div class="stat"><span class="lbl">Чистота</span><div class="bar"><i id="barHygiene"></i></div></div>
+    <div class="stat"><span class="lbl">Энергия</span><div class="bar"><i id="barEnergy"></i></div></div>
+    <div id="weightTag">Вес: <b id="weightVal">—</b> кг</div>
+  </div>
+
+  <div id="nameplate" title="Нажми, чтобы переименовать">Лева</div>
+
+  <div id="controls">
+    <button data-act="feed">🍔 Покормить</button>
+    <button data-act="exercise">🏃 Спорт</button>
+    <button data-act="shower">🚿 Душ</button>
+    <button data-act="toilet">🚽 Туалет</button>
+    <button data-act="pet">🤚 Погладить</button>
+    <button data-act="dress">👕 Одежда</button>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================
+//  БАЗА
+// ============================================================
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+let FLOOR = 0;
+
+function resize() {
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  FLOOR = H * 0.70;
+  state.x = clamp(state.x, 70, W - 70);
+  state.y = clamp(state.y, 160, H - 110);
+}
+window.addEventListener('resize', resize);
+
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function rr(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function shade(hex, pct) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  if (pct > 0) {
+    r = Math.round(r + (255 - r) * pct);
+    g = Math.round(g + (255 - g) * pct);
+    b = Math.round(b + (255 - b) * pct);
+  } else {
+    r = Math.round(r * (1 + pct));
+    g = Math.round(g * (1 + pct));
+    b = Math.round(b * (1 + pct));
+  }
+  return `rgb(${r},${g},${b})`;
+}
+
+// ============================================================
+//  СОСТОЯНИЕ
+// ============================================================
+const SKIN = '#f2c8a0';
+const SKIN_DK = '#d9a878';
+const HAIR = '#2b1d12';
+
+const OUTFITS = [
+  { name: 'Классика',  hoodie: '#1e3a5f', acc: null },
+  { name: 'Спортсмен', hoodie: '#8a1f2f', acc: 'cap' },
+  { name: 'Стиляга',   hoodie: '#2f6b4f', acc: 'glasses' },
+  { name: 'Хипстер',   hoodie: '#6a3a8a', acc: 'beanie' },
+];
+
+const state = {
+  name: 'Лева',
+  fatness: 0.55,
+  dispFat: 0.55,
+  hunger: 65,
+  mood: 72,
+  hygiene: 78,
+  energy: 88,
+  x: 0,
+  y: 0,
+  targetX: null,
+  targetY: null,
+  tilt: 0,
+  tiltTarget: 0,
+  prevX: 0,
+  dragging: false,
+  dragOffX: 0,
+  dragOffY: 0,
+  dragStartX: 0,
+  dragStartY: 0,
+  dragStartT: 0,
+  dragMoved: false,
+  react: { type: null, t: 0, dur: 0 },
+  outfit: 0,
+  lookX: 0,
+  lookY: 0,
+  blinkAmt: 0,
+  blinkTimer: 2,
+  blinking: false,
+  blinkT: 0,
+  bubble: { text: '', t: 0, max: 2.5 },
+  petCooldown: 0,
+  activity: 0,
+};
+
+state.x = 0;
+state.y = 0;
+
+// Размеры
+function bodyDims(fat) {
+  return {
+    bodyH: 110 + fat * 22,
+    bodyW: 102 + fat * 88,
+  };
+}
+const LEG_H = 34;
+const HEAD_R = 36;
+
+function levaHeadY(fat) {
+  const { bodyH } = bodyDims(fat);
+  return -LEG_H - bodyH - HEAD_R * 0.55;
+}
+
+// ============================================================
+//  ЗОНЫ
+// ============================================================
+const ZONES = [
+  { id: 'feed',     xf: 0.09, r: 95,  label: 'Холодильник' },
+  { id: 'dress',    xf: 0.38, r: 95,  label: 'Шкаф' },
+  { id: 'exercise', xf: 0.65, r: 105, label: 'Дорожка' },
+  { id: 'shower',   xf: 0.88, r: 95,  label: 'Душ' },
+];
+
+function findZone(x) {
+  let best = null, bestD = 1e9;
+  for (const z of ZONES) {
+    const zx = z.xf * W;
+    const d = Math.abs(x - zx);
+    if (d < z.r && d < bestD) { bestD = d; best = z; }
+  }
+  return best;
+}
+
+// ============================================================
+//  ЧАСТИЦЫ
+// ============================================================
+const particles = [];
+function spawn(x, y, o) {
+  particles.push({
+    x, y,
+    vx: o.vx ?? 0,
+    vy: o.vy ?? 0,
+    life: o.life ?? 1,
+    maxLife: o.life ?? 1,
+    color: o.color ?? '#fff',
+    size: o.size ?? 3,
+    gravity: o.gravity ?? 180,
+    type: o.type ?? 'dot',
+    rot: Math.random() * Math.PI * 2,
+    vr: (Math.random() - 0.5) * 6,
+    drag: o.drag ?? 0.98,
+  });
+}
+
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.life -= dt;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += p.gravity * dt;
+    p.vx *= p.drag;
+    p.vy *= p.drag;
+    p.rot += p.vr * dt;
+  }
+}
+
+function drawParticles() {
+  for (const p of particles) {
+    const a = clamp(p.life / p.maxLife, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle = p.color;
+    if (p.type === 'heart') {
+      const s = p.size;
+      ctx.beginPath();
+      ctx.moveTo(0, s);
+      ctx.bezierCurveTo(-s * 1.3, -s * 0.25, -s * 0.65, -s * 1.3, 0, -s * 0.5);
+      ctx.bezierCurveTo(s * 0.65, -s * 1.3, s * 1.3, -s * 0.25, 0, s);
+      ctx.fill();
+    } else if (p.type === 'drop') {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.size * 0.55, p.size, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.type === 'star') {
+      const s = p.size;
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const ang = -Math.PI / 2 + i * Math.PI * 2 / 5;
+        ctx.lineTo(Math.cos(ang) * s, Math.sin(ang) * s);
+        const ang2 = ang + Math.PI / 5;
+        ctx.lineTo(Math.cos(ang2) * s * 0.45, Math.sin(ang2) * s * 0.45);
+      }
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+// ============================================================
+//  ДЕЙСТВИЯ
+// ============================================================
+function say(text, dur = 2.4) {
+  state.bubble.text = text;
+  state.bubble.t = dur;
+  state.bubble.max = dur;
+}
+
+function react(type, dur) {
+  state.react.type = type;
+  state.react.t = 0;
+  state.react.dur = dur;
+}
+
+function headPos() {
+  const fat = state.dispFat;
+  return { x: state.x, y: state.y + levaHeadY(fat) };
+}
+
+function action(type) {
+  if (state.dragging) return;
+  const hp = headPos();
+
+  switch (type) {
+    case 'feed': {
+      state.hunger = Math.min(100, state.hunger + 26);
+      state.fatness = Math.min(1, state.fatness + 0.065);
+      state.mood = Math.min(100, state.mood + 9);
+      react('eat', 2.3);
+      say(pick(['Ням-ням!', 'Вкусно!', 'Давай ещё!', 'М-м-м...']));
+      for (let i = 0; i < 14; i++) {
+        spawn(hp.x + rnd(-25, 25), hp.y + 45 + rnd(-10, 10), {
+          vx: rnd(-60, 60), vy: rnd(-140, -50),
+          life: rnd(0.6, 1.1), size: rnd(2, 5),
+          color: pick(['#ffb347', '#ff8c42', '#ffe066', '#c96a3a']),
+          gravity: 320,
+        });
+      }
+      break;
+    }
+    case 'exercise': {
+      if (state.energy < 14) {
+        say('Устал... нет сил!', 2);
+        break;
+      }
+      state.fatness = Math.max(0, state.fatness - 0.065);
+      state.energy = Math.max(0, state.energy - 13);
+      state.hunger = Math.max(0, state.hunger - 9);
+      state.mood = Math.min(100, state.mood + 7);
+      state.hygiene = Math.max(0, state.hygiene - 12);
+      react('exercise', 2.6);
+      say(pick(['Качаемся!', 'Худею!', 'Ещё подход!', 'Фух...']));
+      for (let i = 0; i < 10; i++) {
+        spawn(state.x + rnd(-40, 40), state.y + rnd(-60, 0), {
+          vx: rnd(-90, 90), vy: rnd(-100, -20),
+          life: rnd(0.4, 0.8), size: rnd(2, 4),
+          color: pick(['#8fd6ff', '#c9e9ff', '#ffffff']),
+          gravity: 260,
+        });
+      }
+      break;
+    }
+    case 'shower': {
+      state.hygiene = 100;
+      state.mood = Math.min(100, state.mood + 12);
+      react('shower', 2.8);
+      say(pick(['Как свежо!', 'Буль-буль!', 'Чистюля!']));
+      for (let i = 0; i < 26; i++) {
+        spawn(hp.x + rnd(-45, 45), hp.y - 30 + rnd(-40, 20), {
+          vx: rnd(-25, 25), vy: rnd(80, 180),
+          life: rnd(0.7, 1.4), size: rnd(2, 4),
+          color: pick(['#7fd4ff', '#b8e8ff', '#ffffff']),
+          gravity: 260,
+          type: 'drop',
+        });
+      }
+      break;
+    }
+    case 'toilet': {
+      state.mood = Math.min(100, state.mood + 16);
+      state.hygiene = Math.min(100, state.hygiene + 8);
+      state.hunger = Math.max(0, state.hunger - 6);
+      react('toilet', 2.0);
+      say(pick(['Уф, полегчало!', 'Так-то лучше!', 'Ах!']));
+      for (let i = 0; i < 8; i++) {
+        spawn(hp.x + rnd(-30, 30), hp.y - 10, {
+          vx: rnd(-40, 40), vy: rnd(-70, -20),
+          life: rnd(0.8, 1.4), size: rnd(4, 8),
+          color: pick(['#b6ffb0', '#8fe88a', '#ffffff']),
+          gravity: 40,
+          type: 'star',
+        });
+      }
+      break;
+    }
+    case 'pet': {
+      state.mood = Math.min(100, state.mood + 14);
+      react('pet', 1.7);
+      say(pick(['Мурр...', 'Приятно!', 'Ещё погладь!', 'Хи-хи!']));
+      for (let i = 0; i < 7; i++) {
+        spawn(hp.x + rnd(-35, 35), hp.y - 20 + rnd(-20, 20), {
+          vx: rnd(-35, 35), vy: rnd(-90, -50),
+          life: rnd(0.9, 1.5), size: rnd(6, 11),
+          color: pick(['#ff6b9d', '#ff9ec4', '#ff4d7a']),
+          gravity: -20,
+          type: 'heart',
+        });
+      }
+      break;
+    }
+    case 'dress': {
+      state.outfit = (state.outfit + 1) % OUTFITS.length;
+      state.mood = Math.min(100, state.mood + 5);
+      react('dress', 1.0);
+      say('Обновка: ' + OUTFITS[state.outfit].name + '!');
+      for (let i = 0; i < 12; i++) {
+        spawn(state.x + rnd(-60, 60), state.y - rnd(40, 200), {
+          vx: rnd(-30, 30), vy: rnd(-60, -10),
+          life: rnd(0.7, 1.3), size: rnd(4, 8),
+          color: pick(['#ffe066', '#fff', '#8fd6ff']),
+          gravity: 30,
+          type: 'star',
+        });
+      }
+      break;
+    }
+  }
+}
+
+// ============================================================
+//  ОБНОВЛЕНИЕ
+// ============================================================
+let lastT = performance.now();
+
+function update(dt, t) {
+  // Естественные потребности
+  state.hunger = Math.max(0, state.hunger - 0.38 * dt);
+  state.hygiene = Math.max(0, state.hygiene - 0.20 * dt);
+  state.energy = Math.min(100, state.energy + 3.2 * dt);
+
+  // Настроение зависит от сытости и чистоты
+  const targetMood = 48 + (state.hunger - 50) * 0.32 + (state.hygiene - 50) * 0.22;
+  state.mood += (clamp(targetMood, 0, 100) - state.mood) * Math.min(1, 0.6 * dt);
+  state.mood = clamp(state.mood, 0, 100);
+
+  // Плавное изменение жирности
+  state.dispFat += (state.fatness - state.dispFat) * Math.min(1, 4.5 * dt);
+
+  // Моргание
+  state.blinkTimer -= dt;
+  if (state.blinkTimer <= 0 && !state.blinking) {
+    state.blinkTimer = rnd(2.2, 5.5);
+    state.blinking = true;
+    state.blinkT = 0;
+  }
+  if (state.blinking) {
+    state.blinkT += dt;
+    if (state.blinkT < 0.07) state.blinkAmt = state.blinkT / 0.07;
+    else if (state.blinkT < 0.14) state.blinkAmt = 1 - (state.blinkT - 0.07) / 0.07;
+    else { state.blinking = false; state.blinkAmt = 0; }
+  }
+
+  // Реакция
+  if (state.react.type) {
+    state.react.t += dt;
+    if (state.react.t >= state.react.dur) {
+      state.react.type = null;
+      state.react.t = 0;
+    }
+  }
+
+  // Пузырь
+  if (state.bubble.t > 0) state.bubble.t -= dt;
+
+  // Частицы
+  updateParticles(dt);
+
+  // Плавное перемещение к цели
+  if (state.targetX !== null && !state.dragging) {
+    const k = Math.min(1, 8 * dt);
+    state.x += (state.targetX - state.x) * k;
+    state.y += (state.targetY - state.y) * k;
+    if (Math.hypot(state.targetX - state.x, state.targetY - state.y) < 1.5) {
+      state.targetX = null;
+      state.targetY = null;
+    }
+  }
+
+  // Наклон
+  if (state.dragging) {
+    const dx = state.x - state.prevX;
+    state.tiltTarget = clamp(dx * 0.35, -0.28, 0.28);
+    state.prevX = state.x;
+  } else {
+    state.tiltTarget = 0;
+  }
+  state.tilt += (state.tiltTarget - state.tilt) * Math.min(1, 10 * dt);
+
+  // Границы
+  state.x = clamp(state.x, 60, W - 60);
+  state.y = clamp(state.y, 170, H - 105);
+
+  // Кулдаун
+  if (state.petCooldown > 0) state.petCooldown -= dt;
+}
+
+// ============================================================
+//  ОТРИСОВКА КОМНАТЫ
+// ============================================================
+function drawRoom(t) {
+  // Стена
+  const wallG = ctx.createLinearGradient(0, 0, 0, FLOOR);
+  wallG.addColorStop(0, '#363a52');
+  wallG.addColorStop(0.55, '#2e3248');
+  wallG.addColorStop(1, '#262a3c');
+  ctx.fillStyle = wallG;
+  ctx.fillRect(0, 0, W, FLOOR);
+
+  // Обои — вертикальные полосы
+  ctx.save();
+  ctx.globalAlpha = 0.045;
+  ctx.fillStyle = '#ffffff';
+  for (let x = 0; x < W; x += 46) {
+    ctx.fillRect(x, 0, 22, FLOOR);
+  }
+  ctx.restore();
+
+  // Плинтус
+  ctx.fillStyle = '#191d2c';
+  ctx.fillRect(0, FLOOR - 10, W, 10);
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  ctx.fillRect(0, FLOOR - 10, W, 2);
+
+  // Пол
+  const floorG = ctx.createLinearGradient(0, FLOOR, 0, H);
+  floorG.addColorStop(0, '#4a3a2a');
+  floorG.addColorStop(0.5, '#3a2c1e');
+  floorG.addColorStop(1, '#241a10');
+  ctx.fillStyle = floorG;
+  ctx.fillRect(0, FLOOR, W, H - FLOOR);
+
+  // Доски
+  ctx.save();
+  ctx.globalAlpha = 0.10;
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 10; i++) {
+    const y = FLOOR + (H - FLOOR) * (i / 10) * (i / 10);
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Мягкий свет сверху
+  const light = ctx.createRadialGradient(W * 0.5, FLOOR * 0.15, 10, W * 0.5, FLOOR * 0.15, W * 0.8);
+  light.addColorStop(0, 'rgba(255, 220, 160, 0.10)');
+  light.addColorStop(1, 'rgba(255, 220, 160, 0)');
+  ctx.fillStyle = light;
+  ctx.fillRect(0, 0, W, FLOOR);
+}
+
+function zoneGlow(cx, width, active) {
+  if (!active) return;
+  const g = ctx.createRadialGradient(cx, FLOOR + 20, 5, cx, FLOOR + 20, width);
+  g.addColorStop(0, 'rgba(120, 220, 255, 0.35)');
+  g.addColorStop(1, 'rgba(120, 220, 255, 0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(cx, FLOOR + 20, width, width * 0.32, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawFurniture(t) {
+  const active = state.dragging;
+
+  // --- ХОЛОДИЛЬНИК ---
+  {
+    const cx = 0.09 * W;
+    zoneGlow(cx, 95, active && findZone(cx)?.id === 'feed');
+    const w = 104, h = 196;
+    const x = cx - w / 2, y = FLOOR - h;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+    const g = ctx.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, '#eef1f8');
+    g.addColorStop(0.6, '#d2d8e6');
+    g.addColorStop(1, '#aab3c7');
+    ctx.fillStyle = g;
+    rr(x, y, w, h, 12);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y + h * 0.38);
+    ctx.lineTo(x + w, y + h * 0.38);
+    ctx.stroke();
+
+    ctx.fillStyle = '#8a94ab';
+    rr(x + w - 15, y + h * 0.43, 6, 30, 3); ctx.fill();
+    rr(x + w - 15, y + h * 0.10, 6, 30, 3); ctx.fill();
+
+    // Магнитик
+    ctx.fillStyle = '#ff6b6b';
+    ctx.beginPath();
+    ctx.arc(x + w * 0.35, y + h * 0.18, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath();
+    ctx.arc(x + w * 0.55, y + h * 0.14, 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // --- ШКАФ ---
+  {
+    const cx = 0.38 * W;
+    zoneGlow(cx, 95, active && findZone(cx)?.id === 'dress');
+    const w = 132, h = 204;
+    const x = cx - w / 2, y = FLOOR - h;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+    const g = ctx.createLinearGradient(x, y, x + w, y + h);
+    g.addColorStop(0, '#7d5836');
+    g.addColorStop(1, '#4e3520');
+    ctx.fillStyle = g;
+    rr(x, y, w, h, 10);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx, y + 12);
+    ctx.lineTo(cx, y + h - 12);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 2;
+    rr(x + 8, y + 8, w - 16, h - 16, 7);
+    ctx.stroke();
+
+    ctx.fillStyle = '#e0c07a';
+    ctx.beginPath(); ctx.arc(cx - 12, y + h * 0.5, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + 12, y + h * 0.5, 5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // --- БЕГОВАЯ ДОРОЖКА ---
+  {
+    const cx = 0.65 * W;
+    zoneGlow(cx, 105, active && findZone(cx)?.id === 'exercise');
+    const w = 196;
+    const x = cx - w / 2;
+    const y = FLOOR - 34;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 5;
+
+    ctx.fillStyle = '#23232c';
+    rr(x, y, w, 28, 13); ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = '#3a3a46';
+    rr(x + 7, y + 4, w - 14, 10, 5); ctx.fill();
+
+    // Бегущая лента (анимация)
+    ctx.save();
+    ctx.beginPath();
+    rr(x + 7, y + 4, w - 14, 10, 5);
+    ctx.clip();
+    ctx.fillStyle = 'rgba(255,255,255,0.10)';
+    const off = (t * 90) % 40;
+    for (let i = -1; i < w / 40 + 2; i++) {
+      ctx.fillRect(x + i * 40 + off, y + 4, 16, 10);
+    }
+    ctx.restore();
+
+    // Стойка
+    ctx.fillStyle = '#33333f';
+    rr(x + w - 34, y - 92, 15, 100, 7); ctx.fill();
+
+    // Консоль
+    ctx.fillStyle = '#474755';
+    rr(x + w - 76, y - 104, 80, 36, 9); ctx.fill();
+
+    // Экран
+    ctx.fillStyle = '#79e8b4';
+    rr(x + w - 68, y - 97, 64, 22, 5); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText((state.fatness * 100 | 0) + ' кг', x + w - 36, y - 85);
+  }
+
+  // --- ДУШ ---
+  {
+    const cx = 0.88 * W;
+    zoneGlow(cx, 95, active && findZone(cx)?.id === 'shower');
+    const w = 112, h = 208;
+    const x = cx - w / 2, y = FLOOR - h;
+
+    ctx.fillStyle = 'rgba(130, 200, 235, 0.16)';
+    rr(x, y, w, h, 12); ctx.fill();
+
+    ctx.strokeStyle = 'rgba(175, 225, 245, 0.55)';
+    ctx.lineWidth = 3;
+    rr(x, y, w, h, 12); ctx.stroke();
+
+    // Блик на стекле
+    ctx.save();
+    ctx.globalAlpha = 0.16;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.moveTo(x + 14, y + 10);
+    ctx.lineTo(x + 44, y + 10);
+    ctx.lineTo(x + 20, y + h - 10);
+    ctx.lineTo(x - 6, y + h - 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Труба
+    ctx.strokeStyle = '#93a9c0';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx, y);
+    ctx.lineTo(cx, y + 22);
+    ctx.stroke();
+
+    // Лейка
+    ctx.fillStyle = '#a7bdd4';
+    ctx.beginPath();
+    ctx.ellipse(cx, y + 28, 24, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#7f95ab';
+    ctx.beginPath();
+    ctx.ellipse(cx, y + 31, 18, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// ============================================================
+//  ОТРИСОВКА ЛЕВЫ
+// ============================================================
+function drawLeva(t) {
+  const fat = state.dispFat;
+  const { bodyH, bodyW } = bodyDims(fat);
+  const outfit = OUTFITS[state.outfit];
+  const hoodie = outfit.hoodie;
+  const hoodieDark = shade(hoodie, -0.35);
+  const hoodieLight = shade(hoodie, 0.28);
+
+  const torsoCY = -LEG_H - bodyH / 2;
+  const headY = levaHeadY(fat);
+  const headRX = HEAD_R * (1 + fat * 0.12);
+
+  // Дыхание
+  const breath = 1 + Math.sin(t * 1.9) * 0.014;
+  // Покачивание
+  const sway = Math.sin(t * 1.2) * 0.008;
+  // Прыжок при спорте
+  let bounceY = 0;
+  if (state.react.type === 'exercise') {
+    bounceY = -Math.abs(Math.sin(state.react.t * 9.5)) * 16;
+  }
+
+  ctx.save();
+  ctx.translate(state.x, state.y);
+
+  // ---- ТЕНЬ ----
+  ctx.save();
+  ctx.globalAlpha = state.dragging ? 0.16 : 0.30;
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.ellipse(0, 2, bodyW * 0.55, 15, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.translate(0, bounceY);
+  ctx.rotate(state.tilt + sway);
+
+  // ---- НОГИ ----
+  const legW = 20 + fat * 10;
+  for (const side of [-1, 1]) {
+    const lx = side * bodyW * 0.22;
+    ctx.fillStyle = '#232f42';
+    rr(lx - legW / 2, -LEG_H, legW, LEG_H + 6, legW / 2);
+    ctx.fill();
+  }
+  // Обувь
+  for (const side of [-1, 1]) {
+    const lx = side * bodyW * 0.22;
+    ctx.fillStyle = '#16161c';
+    ctx.beginPath();
+    ctx.ellipse(lx, 1, legW * 0.78, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.10)';
+    ctx.beginPath();
+    ctx.ellipse(lx - 2, -2, legW * 0.45, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // ---- ТОРС ----
+  const torsoG = ctx.createLinearGradient(0, torsoCY - bodyH / 2, 0, torsoCY + bodyH / 2);
+  torsoG.addColorStop(0, hoodieLight);
+  torsoG.addColorStop(0.45, hoodie);
+  torsoG.addColorStop(1, hoodieDark);
+  ctx.fillStyle = torsoG;
+  ctx.beginPath();
+  ctx.ellipse(0, torsoCY, bodyW / 2, (bodyH / 2) * breath, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Блик на животе
+  ctx.save();
+  ctx.globalAlpha = 0.10;
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.ellipse(-bodyW * 0.13, torsoCY - bodyH * 0.14, bodyW * 0.26, bodyH * 0.24, -0.35, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Тень снизу
+  ctx.save();
+  ctx.globalAlpha = 0.18;
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.ellipse(0, torsoCY + bodyH * 0.30, bodyW * 0.38, bodyH * 0.14, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Карман-кенгуру
+  ctx.strokeStyle = 'rgba(0,0,0,0.32)';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-bodyW * 0.25, torsoCY + bodyH * 0.06);
+  ctx.quadraticCurveTo(0, torsoCY + bodyH * 0.26, bodyW * 0.25, torsoCY + bodyH * 0.06);
+  ctx.stroke();
+
+  // Шнурки капюшона
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+  ctx.lineWidth = 2.5;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(side * bodyW * 0.10, torsoCY - bodyH * 0.36);
+    ctx.lineTo(side * bodyW * 0.13, torsoCY - bodyH * 0.16);
+    ctx.stroke();
+  }
+
+  // ---- РУКИ ----
+  const armLW = 20 + fat * 8;
+  ctx.strokeStyle = hoodie;
+  ctx.lineWidth = armLW;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  const shoulderY = torsoCY - bodyH * 0.16;
+
+  if (state.dragging) {
+    // Руки вверх — «ой, подняли!»
+    for (const side of [-1, 1]) {
+      const sx = side * bodyW * 0.38;
+      ctx.beginPath();
+      ctx.moveTo(sx, shoulderY);
+      ctx.quadraticCurveTo(sx + side * 34, shoulderY - 26, sx + side * 30, shoulderY - 52);
+      ctx.stroke();
+    }
+  } else if (state.react.type === 'pet') {
+    // Ручки прижаты
+    for (const side of [-1, 1]) {
+      const sx = side * bodyW * 0.40;
+      ctx.beginPath();
+      ctx.moveTo(sx, shoulderY);
+      ctx.quadraticCurveTo(sx + side * 14, shoulderY + 30, sx + side * 20, shoulderY + 46);
+      ctx.stroke();
+    }
+  } else {
+    // Обычные руки
+    for (const side of [-1, 1]) {
+      const sx = side * bodyW * 0.40;
+      const swing = Math.sin(t * 1.9 + (side > 0 ? 0 : Math.PI)) * 3;
+      ctx.beginPath();
+      ctx.moveTo(sx, shoulderY);
+      ctx.quadraticCurveTo(sx + side * 24, shoulderY + 30 + swing, sx + side * 15, shoulderY + 56 + swing);
+      ctx.stroke();
+    }
+  }
+
+  // Кисти
+  ctx.fillStyle = SKIN;
+  if (state.dragging) {
+    for (const side of [-1, 1]) {
+      const hx = side * bodyW * 0.38 + side * 30;
+      const hy = shoulderY - 54;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 11 + fat * 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (state.react.type === 'pet') {
+    for (const side of [-1, 1]) {
+      const hx = side * bodyW * 0.40 + side * 20;
+      const hy = shoulderY + 48;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 11 + fat * 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    for (const side of [-1, 1]) {
+      const sx = side * bodyW * 0.40;
+      const swing = Math.sin(t * 1.9 + (side > 0 ? 0 : Math.PI)) * 3;
+      const hx = sx + side * 15;
+      const hy = shoulderY + 58 + swing;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 11 + fat * 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // ---- ГОЛОВА ----
+  ctx.fillStyle = SKIN;
+  ctx.beginPath();
+  ctx.ellipse(0, headY, headRX, HEAD_R * 1.05, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Уши
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(side * headRX * 0.96, headY + 4, 7, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = SKIN_DK;
+    ctx.beginPath();
+    ctx.ellipse(side * headRX * 0.96, headY + 5, 3, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = SKIN;
+  }
+
+  // ---- ВОЛОСЫ (очень короткие) ----
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(0, headY, headRX, HEAD_R * 1.05, 0, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = HAIR;
+  ctx.beginPath();
+  ctx.ellipse(0, headY - HEAD_R * 0.82, headRX * 1.06, HEAD_R * 0.40, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // лёгкая щетинка
+  ctx.globalAlpha = 0.35;
+  ctx.beginPath();
+  ctx.ellipse(0, headY - HEAD_R * 0.72, headRX * 1.0, HEAD_R * 0.30, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // ---- ЛИЦО ----
+  const eyeY = headY - HEAD_R * 0.02;
+  const eyeX = headRX * 0.37;
+
+  // Брови
+  const browTilt = (50 - state.mood) / 50 * 4;
+  ctx.strokeStyle = HAIR;
+  ctx.lineWidth = 3.5;
+  ctx.lineCap = 'round';
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(side * eyeX - 9, eyeY - 15 + browTilt * side * 0.4);
+    ctx.lineTo(side * eyeX + 9, eyeY - 15 - browTilt * side * 0.4);
+    ctx.stroke();
+  }
+
+  // Глаза
+  if (state.react.type === 'pet') {
+    // Счастливые ^ ^
+    ctx.strokeStyle = '#3b2a1a';
+    ctx.lineWidth = 3.5;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.arc(side * eyeX, eyeY + 3, HEAD_R * 0.19, Math.PI * 1.12, Math.PI * 1.88);
+      ctx.stroke();
+    }
+  } else {
+    const eyeOpen = 1 - state.blinkAmt;
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.translate(side * eyeX, eyeY);
+      // Белок
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, HEAD_R * 0.20, HEAD_R * 0.23 * eyeOpen, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Зрачок
+      if (eyeOpen > 0.15) {
+        ctx.fillStyle = '#3b2a1a';
+        ctx.beginPath();
+        ctx.arc(state.lookX * 3.2, state.lookY * 2.4, HEAD_R * 0.105, 0, Math.PI * 2);
+        ctx.fill();
+        // Блик
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.beginPath();
+        ctx.arc(state.lookX * 3.2 - 2.5, state.lookY * 2.4 - 2.5, HEAD_R * 0.04, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Векó
+      if (eyeOpen < 0.5) {
+        ctx.fillStyle = SKIN;
+        ctx.beginPath();
+        ctx.ellipse(0, -HEAD_R * 0.23 * eyeOpen, HEAD_R * 0.21, HEAD_R * 0.23 * (1 - eyeOpen) + 1, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  // Нос
+  ctx.fillStyle = SKIN_DK;
+  ctx.beginPath();
+  ctx.ellipse(0, headY + HEAD_R * 0.24, HEAD_R * 0.11, HEAD_R * 0.14, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.beginPath();
+  ctx.ellipse(-2, headY + HEAD_R * 0.20, HEAD_R * 0.045, HEAD_R * 0.06, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Усы
+  const my = headY + HEAD_R * 0.40;
+  ctx.fillStyle = HAIR;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(0, my);
+    ctx.quadraticCurveTo(side * HEAD_R * 0.28, my - HEAD_R * 0.09, side * HEAD_R * 0.52, my + HEAD_R * 0.13);
+    ctx.quadraticCurveTo(side * HEAD_R * 0.30, my + HEAD_R * 0.11, 0, my + HEAD_R * 0.07);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Рот
+  const mouthY = headY + HEAD_R * 0.62;
+  if (state.react.type === 'eat') {
+    const chew = Math.abs(Math.sin(state.react.t * 12));
+    ctx.fillStyle = '#5a2a2a';
+    ctx.beginPath();
+    ctx.ellipse(0, mouthY, HEAD_R * 0.16, HEAD_R * 0.045 + HEAD_R * 0.13 * chew, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Язычок
+    ctx.fillStyle = '#c96a6a';
+    ctx.beginPath();
+    ctx.ellipse(0, mouthY + HEAD_R * 0.05 * chew, HEAD_R * 0.09, HEAD_R * 0.05 * chew, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    const smile = (state.mood - 50) / 50 * HEAD_R * 0.16;
+    ctx.strokeStyle = '#8a4a3a';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-HEAD_R * 0.17, mouthY);
+    ctx.quadraticCurveTo(0, mouthY + smile, HEAD_R * 0.17, mouthY);
+    ctx.stroke();
+  }
+
+  // Прыщи
+  const pimples = [
+    [-0.52, 0.18, 0.055],
+    [0.56, 0.32, 0.050],
+    [0.20, -0.34, 0.048],
+    [-0.30, 0.48, 0.045],
+    [0.44, 0.04, 0.042],
+  ];
+  for (const [px, py, pr] of pimples) {
+    ctx.fillStyle = 'rgba(210, 80, 80, 0.85)';
+    ctx.beginPath();
+    ctx.arc(px * headRX, headY + py * HEAD_R, HEAD_R * pr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 160, 160, 0.6)';
+    ctx.beginPath();
+    ctx.arc(px * headRX - 1.5, headY + py * HEAD_R - 1.5, HEAD_R * pr * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Румянец при поглаживании
+  if (state.react.type === 'pet') {
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = '#ff7a9c';
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(side * headRX * 0.62, headY + HEAD_R * 0.30, HEAD_R * 0.20, HEAD_R * 0.12, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // ---- АКСЕССУАРЫ ----
+  const acc = outfit.acc;
+  if (acc === 'cap') {
+    // Кепка
+    ctx.fillStyle = '#c0392b';
+    ctx.beginPath();
+    ctx.ellipse(0, headY - HEAD_R * 0.62, headRX * 0.98, HEAD_R * 0.55, 0, Math.PI, Math.PI * 2);
+    ctx.fill();
+    // Козырёк
+    ctx.fillStyle = '#a32e22';
+    ctx.beginPath();
+    ctx.ellipse(HEAD_R * 0.30, headY - HEAD_R * 0.60, headRX * 0.95, HEAD_R * 0.17, 0.08, 0, Math.PI * 2);
+    ctx.fill();
+    // Пуговка
+    ctx.fillStyle = '#e05a4a';
+    ctx.beginPath();
+    ctx.arc(0, headY - HEAD_R * 1.16, 4, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (acc === 'glasses') {
+    // Очки
+    ctx.strokeStyle = '#2b2b33';
+    ctx.lineWidth = 3.5;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.arc(side * eyeX, eyeY, HEAD_R * 0.30, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(-eyeX + HEAD_R * 0.30, eyeY);
+    ctx.lineTo(eyeX - HEAD_R * 0.30, eyeY);
+    ctx.stroke();
+    // Затемнённые линзы
+    ctx.save();
+    ctx.globalAlpha = 0.18;
+    ctx.fillStyle = '#8fd6ff';
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.arc(side * eyeX, eyeY, HEAD_R * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  } else if (acc === 'beanie') {
+    // Шапка
+    ctx.fillStyle = '#e67e22';
+    ctx.beginPath();
+    ctx.ellipse(0, headY - HEAD_R * 0.60, headRX * 1.02, HEAD_R * 0.72, 0, Math.PI, Math.PI * 2);
+    ctx.fill();
+    // Отворот
+    ctx.fillStyle = '#c96a17';
+    rr(-headRX * 1.02, headY - HEAD_R * 0.70, headRX * 2.04, HEAD_R * 0.30, HEAD_R * 0.14);
+    ctx.fill();
+    // Помпон
+    ctx.fillStyle = '#f5f0e6';
+    ctx.beginPath();
+    ctx.arc(0, headY - HEAD_R * 1.42, 12, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // ---- ЭФФЕКТ ДУША ----
+  if (state.react.type === 'shower') {
+    const a = clamp(1 - state.react.t / state.react.dur, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = 0.25 * a;
+    ctx.fillStyle = '#9fe4ff';
+    ctx.beginPath();
+    ctx.ellipse(0, torsoCY, bodyW * 0.65, bodyH * 0.65, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Пена
+  if (state.react.type === 'shower' && state.react.t > 0.4) {
+    const a = clamp(1 - (state.react.t - 0.4) / (state.react.dur - 0.4), 0, 1);
+    ctx.save();
+    ctx.globalAlpha = 0.85 * a;
+    ctx.fillStyle = '#ffffff';
+    const bubbles = [
+      [-bodyW * 0.22, torsoCY - bodyH * 0.15, 18],
+      [bodyW * 0.18, torsoCY + bodyH * 0.10, 22],
+      [-bodyW * 0.05, torsoCY + bodyH * 0.28, 16],
+      [bodyW * 0.28, torsoCY - bodyH * 0.22, 14],
+    ];
+    for (const [bx, by, br] of bubbles) {
+      ctx.beginPath();
+      ctx.arc(bx, by, br * (0.7 + 0.3 * Math.sin(t * 5 + bx)), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+// ============================================================
+//  ПУЗЫРЬ С ТЕКСТОМ
+// ============================================================
+function drawBubble() {
+  if (state.bubble.t <= 0) return;
+  const text = state.bubble.text;
+  if (!text) return;
+
+  const fat = state.dispFat;
+  const { bodyH } = bodyDims(fat);
+  const headTop = state.y + levaHeadY(fat) - HEAD_R * 1.05;
+  const bx = state.x;
+  const by = headTop - 26;
+
+  ctx.font = 'bold 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+  const tw = ctx.measureText(text).width;
+  const w = tw + 34;
+  const h = 42;
+
+  const alpha = clamp(state.bubble.t / 0.28, 0, 1) * clamp((state.bubble.max - state.bubble.t) / 0.2 + 0.3, 0, 1);
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.shadowColor = 'rgba(0,0,0,0.35)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 4;
+
+  ctx.fillStyle = 'rgba(255,255,255,0.96)';
+  rr(bx - w / 2, by - h, w, h, 15);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+
+  // Хвостик
+  ctx.beginPath();
+  ctx.moveTo(bx - 11, by - 3);
+  ctx.lineTo(bx + 2, by + 16);
+  ctx.lineTo(bx + 12, by - 3);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#1a1a2a';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, bx, by - h / 2 + 1);
+  ctx.restore();
+}
+
+// ============================================================
+//  HUD
+// ============================================================
+const barHunger = document.getElementById('barHunger');
+const barMood = document.getElementById('barMood');
+const barHygiene = document.getElementById('barHygiene');
+const barEnergy = document.getElementById('barEnergy');
+const weightVal = document.getElementById('weightVal');
+const nameplate = document.getElementById('nameplate');
+
+function setBar(el, val, c1, c2) {
+  el.style.width = val + '%';
+  el.style.background = `linear-gradient(90deg, ${c1}, ${c2})`;
+}
+
+function updateHUD() {
+  setBar(barHunger, state.hunger, '#ff8c42', '#ffb347');
+  setBar(barMood, state.mood, '#ff4d7a', '#ff9ec4');
+  setBar(barHygiene, state.hygiene, '#3fa9f5', '#7fd4ff');
+  setBar(barEnergy, state.energy, '#2ecc71', '#7fe0a0');
+
+  const kg = Math.round(62 + state.fatness * 92);
+  weightVal.textContent = kg;
+}
+
+// ============================================================
+//  ВЗАИМОДЕЙСТВИЕ
+// ============================================================
+function hitLeva(px, py) {
+  const fat = state.dispFat;
+  const { bodyH, bodyW } = bodyDims(fat);
+  const totalH = LEG_H + bodyH + HEAD_R * 1.55;
+  const cx = state.x;
+  const cy = state.y - totalH * 0.52;
+  const rx = bodyW * 0.62;
+  const ry = totalH * 0.56;
+  const dx = (px - cx) / rx;
+  const dy = (py - cy) / ry;
+  return dx * dx + dy * dy <= 1;
+}
+
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+canvas.addEventListener('pointerdown', e => {
+  const px = e.clientX, py = e.clientY;
+  if (hitLeva(px, py)) {
+    state.dragging = true;
+    state.dragOffX = state.x - px;
+    state.dragOffY = state.y - py;
+    state.dragStartX = px;
+    state.dragStartY = py;
+    state.dragStartT = performance.now();
+    state.dragMoved = false;
+    state.prevX = state.x;
+    state.targetX = null;
+    state.targetY = null;
+    canvas.setPointerCapture(e.pointerId);
+  }
+});
+
+canvas.addEventListener('pointermove', e => {
+  const px = e.clientX, py = e.clientY;
+
+  // Взгляд
+  const dx = px - state.x;
+  const dy = py - (state.y + levaHeadY(state.dispFat));
+  const d = Math.hypot(dx, dy);
+  if (d > 4) {
+    state.lookX = clamp(dx / 260, -1, 1);
+    state.lookY = clamp(dy / 260, -1, 1);
+  } else {
+    state.lookX = 0;
+    state.lookY = 0;
+  }
+
+  if (state.dragging) {
+    state.x = px + state.dragOffX;
+    state.y = py + state.dragOffY;
+    if (Math.hypot(px - state.dragStartX, py - state.dragStartY) > 6) {
+      state.dragMoved = true;
+    }
+  }
+});
+
+function endDrag(e) {
+  if (!state.dragging) return;
+  state.dragging = false;
+
+  const dt = performance.now() - state.dragStartT;
+  const dist = Math.hypot(e.clientX - state.dragStartX, e.clientY - state.dragStartY);
+
+  if (dist < 7 && dt < 420) {
+    // Клик — погладить
+    action('pet');
+    return;
+  }
+
+  // Проверяем зоны
+  const zone = findZone(state.x);
+  if (zone && state.y > FLOOR - 60) {
+    state.targetX = zone.xf * W;
+    state.targetY = FLOOR + 68;
+    setTimeout(() => action(zone.id), 120);
+  }
+}
+
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+// Кнопки
+document.querySelectorAll('#controls button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    action(btn.dataset.act);
+  });
+});
+
+// Переименование
+nameplate.addEventListener('click', () => {
+  const n = prompt('Как назовёшь Леву?', state.name);
+  if (n && n.trim()) {
+    state.name = n.trim().slice(0, 18);
+    nameplate.textContent = state.name;
+    say('Я ' + state.name + '!', 2.2);
+  }
+});
+
+// ============================================================
+//  ГЛАВНЫЙ ЦИКЛ
+// ============================================================
+let started = false;
+
+function loop(now) {
+  const dt = Math.min((now - lastT) / 1000, 0.05);
+  lastT = now;
+  const t = now / 1000;
+
+  update(dt, t);
+
+  ctx.clearRect(0, 0, W, H);
+  drawRoom(t);
+  drawFurniture(t);
+  drawLeva(t);
+  drawParticles();
+  drawBubble();
+  updateHUD();
+
+  requestAnimationFrame(loop);
+}
+
+// Старт
+function start() {
+  if (started) return;
+  started = true;
+
+  // Начальная позиция — в центре комнаты
+  state.x = W * 0.5;
+  state.y = FLOOR + 68;
+  state.prevX = state.x;
+  state.targetX = null;
+  state.targetY = null;
+
+  lastT = performance.now();
+  requestAnimationFrame(loop);
+
+  // Приветствие
+  setTimeout(() => {
+    say('Привет! Я ' + state.name + ' 😊', 3);
+  }, 500);
+}
+
+resize();
+start();
+
+// Периодические фразы, если Лева голодный/грязный
+setInterval(() => {
+  if (state.dragging) return;
+  if (state.react.type) return;
+
+  if (state.hunger < 22 && Math.random() < 0.55) {
+    say(pick(['Есть хочу...', 'Покорми меня!', 'Живот урчит!']), 2.2);
+  } else if (state.hygiene < 22 && Math.random() < 0.5) {
+    say(pick(['Пора помыться...', 'Я грязный(', 'Душ бы...']), 2.2);
+  } else if (state.mood > 88 && Math.random() < 0.35) {
+    say(pick(['Как хорошо!', 'Я счастлив!', 'Ты лучший!']), 2.2);
+  } else if (state.fatness > 0.85 && Math.random() < 0.3) {
+    say(pick(['Я тяжёлый...', 'Надо худеть!', 'Дай ещё булочку!']), 2.2);
+  }
+}, 9000);
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>67 — Десять эффектов</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#05060a;overflow:hidden;
+    font-family:'Segoe UI',Arial,sans-serif;color:#e8ecf5;
+    -webkit-user-select:none;user-select:none}
+  #c{position:fixed;inset:0;display:block;cursor:crosshair}
+  .ui{position:fixed;inset:0;pointer-events:none;z-index:5}
+  .brand{position:absolute;top:22px;left:26px;display:flex;align-items:center;gap:12px}
+  .brand .n{font-weight:900;font-size:26px;letter-spacing:2px;
+    background:linear-gradient(120deg,#4de3ff,#ff4dd2 60%,#ffd94d);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand .t{font-size:11px;letter-spacing:4px;color:#8fa0c0;text-transform:uppercase}
+  .counter{position:absolute;top:24px;right:26px;font-size:12px;letter-spacing:3px;color:#7f92b5}
+  .counter b{color:#fff;font-size:15px}
+  .panel{position:absolute;left:0;right:0;bottom:0;padding:18px 26px 22px;
+    display:flex;align-items:flex-end;justify-content:space-between;gap:18px;
+    background:linear-gradient(to top,rgba(4,6,12,.72),rgba(4,6,12,0))}
+  .info{min-width:0}
+  .name{font-weight:800;font-size:clamp(18px,3vw,30px);letter-spacing:1px;
+    text-shadow:0 0 24px rgba(90,180,255,.35)}
+  .desc{font-size:clamp(11px,1.4vw,14px);color:#9fb0d0;margin-top:4px;max-width:640px}
+  .nav{display:flex;align-items:center;gap:10px;pointer-events:auto}
+  .btn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(140,180,255,.35);
+    background:rgba(20,30,55,.55);color:#cfe0ff;font-size:18px;cursor:pointer;
+    backdrop-filter:blur(6px);transition:.2s}
+  .btn:hover{background:rgba(70,110,200,.5);transform:scale(1.08)}
+  .dots{display:flex;gap:7px;margin-top:10px;pointer-events:auto}
+  .dot{width:9px;height:9px;border-radius:50%;background:rgba(160,190,255,.25);
+    cursor:pointer;transition:.25s}
+  .dot.on{background:#6ee7ff;box-shadow:0 0 10px #6ee7ff}
+  .dot:hover{background:#9db8ff}
+  .hint{position:absolute;top:22px;left:50%;transform:translateX(-50%);
+    font-size:11px;letter-spacing:2px;color:#6d7fa5}
+  #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="ui">
+  <div class="brand"><span class="n">67</span><span class="t">effect&nbsp;lab</span></div>
+  <div class="hint">КЛИК ПО ЭКРАНУ — ЭФФЕКТ</div>
+  <div class="counter"><b id="num">01</b> / 10</div>
+  <div class="panel">
+    <div class="info">
+      <div class="name" id="ename"></div>
+      <div class="desc" id="edesc"></div>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="nav">
+      <button class="btn" id="prev">&#9664;</button>
+      <button class="btn" id="next">&#9654;</button>
+    </div>
+  </div>
+</div>
+<div id="flash"></div>
+<script>
+'use strict';
+// ================= база =================
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W=innerWidth,H=innerHeight,DPR=1;
+const mouse={x:-1e4,y:-1e4};
+const R=(a,b)=>a+Math.random()*(b-a);
+const RI=n=>Math.random()*n|0;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const TAU=Math.PI*2;
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=innerWidth;H=innerHeight;
+  cv.width=W*DPR|0;cv.height=H*DPR|0;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+function makeCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+function fontPx(){return Math.min(H*0.52,W*0.5);}
+const samp=document.createElement('canvas');
+function sampleText(str,fontPx,step){
+  samp.width=W;samp.height=H;
+  const s=samp.getContext('2d');
+  s.fillStyle='#fff';
+  s.font='900 '+fontPx+'px "Arial Black",Arial,sans-serif';
+  s.textAlign='center';s.textBaseline='middle';
+  s.fillText(str,W/2,H/2+fontPx*0.03);
+  const d=s.getImageData(0,0,W,H).data,pts=[];
+  for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){
+    if(d[(y*W+x)*4+3]>140)pts.push({x,y});
+  }
+  return pts;
+}
+function glyphCanvas(paint,fp){
+  const c=makeCanvas(W,H),g=c.getContext('2d');
+  g.font='900 '+fp+'px "Arial Black",Arial,sans-serif';
+  g.textAlign='center';g.textBaseline='middle';
+  paint(g);
+  g.fillText('67',W/2,H/2+fp*0.03);
+  return c;
+}
+function drawCenterText(str,fp,fill,glowColor,glow){
+  ctx.font='900 '+fp+'px "Arial Black",Arial,sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  if(glow){ctx.shadowColor=glowColor;ctx.shadowBlur=glow;}
+  ctx.fillStyle=fill;
+  ctx.fillText(str,W/2,H/2+fp*0.03);
+  ctx.shadowBlur=0;
+}
+
+// ================= 1. ЧАСТИЧНЫЙ ШТОРМ =================
+const E1={name:'ЧАСТИЧНЫЙ ШТОРМ',
+desc:'Тысячи частиц собираются в 67. Водите мышью — стая разбегается, клик — взрыв.',
+enter(){
+  const pts=sampleText('67',fontPx(),7);
+  this.ps=pts.map(p=>({x:R(0,W),y:R(0,H),tx:p.x,ty:p.y,vx:0,vy:0,c:RI(3)}));
+},
+draw(dt,t){
+  ctx.fillStyle='rgba(4,6,14,.4)';ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation='lighter';
+  for(const p of this.ps){
+    p.vx+=(p.tx-p.x)*.014;p.vy+=(p.ty-p.y)*.014;
+    const mdx=p.x-mouse.x,mdy=p.y-mouse.y,d2=mdx*mdx+mdy*mdy;
+    if(d2<19600){const d=Math.sqrt(d2)||1,f=(140-d)/140*3.2;p.vx+=mdx/d*f;p.vy+=mdy/d*f;}
+    p.vx*=.87;p.vy*=.87;p.x+=p.vx;p.y+=p.vy;
+    const C=['0,255,220','255,60,190','130,120,255'][p.c];
+    const a=Math.min(1,.3+(Math.abs(p.vx)+Math.abs(p.vy))*.08);
+    ctx.fillStyle='rgba('+C+','+a.toFixed(3)+')';
+    ctx.fillRect(p.x-1.3,p.y-1.3,2.6,2.6);
+  }
+  ctx.globalCompositeOperation='source-over';
+},
+click(x,y){
+  for(const p of this.ps){
+    const dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy)||1,f=700/d;
+    p.vx+=dx/d*f;p.vy+=dy/d*f;
+  }
+}};
+
+// ================= 2. ЦИФРОВОЙ ДОЖДЬ =================
+const E2={name:'ЦИФРОВОЙ ДОЖДЬ',
+desc:'Зелёный код стекает по экрану, а из него проступает светящийся 67.',
+enter(){
+  this.size=20;this.cols=Math.ceil(W/this.size);this.d=[];
+  for(let i=0;i<this.cols;i++)this.d.push({y:R(-H,0),s:R(80,300)});
+  this.chars='0110<>/*+-=#$%&{}[]|~^';
+},
+draw(dt,t){
+  ctx.fillStyle='rgba(0,10,6,.2)';ctx.fillRect(0,0,W,H);
+  ctx.font='bold 15px monospace';ctx.textBaseline='top';ctx.textAlign='left';
+  for(let i=0;i<this.cols;i++){
+    const o=this.d[i];o.y+=o.s*dt;
+    if(o.y>H+R(0,400)){o.y=R(-400,-10);o.s=R(80,300);}
+    const ch=this.chars[RI(this.chars.length)];
+    ctx.fillStyle='rgba(0,255,90,.5)';
+    ctx.fillText(ch,i*this.size,o.y);
+    ctx.fillStyle='rgba(190,255,210,.9)';
+    ctx.fillText(ch,i*this.size,o.y-8);
+  }
+  const f=fontPx(),pulse=.75+.25*Math.sin(t*2.4);
+  drawCenterText('67',f,'rgba(210,255,225,'+(0.75+0.2*Math.sin(t*3)).toFixed(2)+')',
+    'rgba(0,255,120,.95)',46*pulse);
+  ctx.globalAlpha=.9;
+  drawCenterText('67',f,'rgba(255,255,255,.95)');
+  ctx.globalAlpha=1;
+}};
+
+// ================= 3. ЦИФРОВОЙ ГЛИТЧ =================
+const E3={name:'ЦИФРОВОЙ ГЛИТЧ',
+desc:'Сигнал рвётся: RGB-расслоение, смещение строк и помехи эфирного вещания.',
+enter(){
+  this.f=fontPx();
+  this.base=glyphCanvas(g=>{
+    const gr=g.createLinearGradient(0,H/2-this.f/2,0,H/2+this.f/2);
+    gr.addColorStop(0,'#eaf7ff');gr.addColorStop(.45,'#a8cdff');
+    gr.addColorStop(.5,'#5a7cff');gr.addColorStop(.55,'#ffffff');gr.addColorStop(1,'#ffc9ef');
+    g.fillStyle=gr;
+  },this.f);
+  this.chan=['#ff0030','#00ff70','#0040ff'].map(col=>{
+    const c=makeCanvas(W,H),g=c.getContext('2d');
+    g.drawImage(this.base,0,0);
+    g.globalCompositeOperation='source-in';
+    g.fillStyle=col;g.fillRect(0,0,W,H);
+    return c;
+  });
+},
+draw(dt,t){
+  ctx.fillStyle='#020204';ctx.fillRect(0,0,W,H);
+  const gAmp=Math.pow(Math.max(0,Math.sin(t*0.55)),3)*.85+.12;
+  const off=gAmp*14;
+  ctx.globalCompositeOperation='lighter';
+  ctx.drawImage(this.chan[0],-off-Math.sin(t*13)*gAmp*6,Math.sin(t*7)*gAmp*5);
+  ctx.drawImage(this.chan[1],Math.sin(t*11)*gAmp*8,0);
+  ctx.drawImage(this.chan[2],off+Math.cos(t*9)*gAmp*6,Math.cos(t*5)*gAmp*5);
+  ctx.globalCompositeOperation='source-over';
+  const n=10+(gAmp*60|0);
+  for(let i=0;i<n;i++){
+    const y=R(0,H),h=R(3,55),dx=R(-100,100)*gAmp;
+    ctx.drawImage(this.base,0,y,W,h,dx,y,W,h);
+  }
+  ctx.fillStyle='rgba(0,0,0,.16)';
+  for(let y=0;y<H;y+=4)ctx.fillRect(0,y,W,2);
+  for(let i=0;i<160;i++){
+    ctx.fillStyle='rgba(255,255,255,'+R(.02,.25)+')';
+    ctx.fillRect(R(0,W),R(0,H),R(1,3),R(1,3));
+  }
+  if(Math.sin(t*23)>0.996){
+    ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(0,255,255,.06)';ctx.fillRect(0,R(0,H),W,R(6,40));
+  }
+}};
+
+// ================= 4. ЖИДКИЙ ХРОМ =================
+const E4={name:'ЖИДКИЙ ХРОМ',
+desc:'Цифры плавятся и текут, как ртуть. По металлу бежит световой блик.',
+enter(){
+  this.f=fontPx();
+  this.base=glyphCanvas(g=>{
+    const gr=g.createLinearGradient(0,H*.25,0,H*.75);
+    gr.addColorStop(0,'#f8fbff');gr.addColorStop(.3,'#c9d6e8');
+    gr.addColorStop(.47,'#5b6f8f');gr.addColorStop(.5,'#0d1420');
+    gr.addColorStop(.53,'#8fa3bf');gr.addColorStop(.75,'#e6eef8');gr.addColorStop(1,'#9fb0c8');
+    g.fillStyle=gr;
+  },this.f);
+  this.mask=glyphCanvas(g=>{g.fillStyle='#fff';},this.f);
+  this.sweep=makeCanvas(W,H);
+},
+draw(dt,t){
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#060913');bg.addColorStop(1,'#0b1224');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  const step=3;
+  for(let y=0;y<H;y+=step){
+    const dx=Math.sin(y*.035+t*2.1)*9+Math.sin(y*.011-t*.9)*6;
+    ctx.drawImage(this.base,0,y,W,step,dx,y,W,step);
+  }
+  const s=this.sweep.getContext('2d');
+  s.clearRect(0,0,W,H);
+  s.drawImage(this.mask,0,0);
+  s.globalCompositeOperation='source-in';
+  const gx=((t*0.35%1.4)-0.2)*W;
+  const gr=s.createLinearGradient(gx-160,0,gx+160,H);
+  gr.addColorStop(0,'rgba(255,255,255,0)');
+  gr.addColorStop(.5,'rgba(255,255,255,.55)');
+  gr.addColorStop(1,'rgba(255,255,255,0)');
+  s.fillStyle=gr;s.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation='screen';
+  ctx.drawImage(this.sweep,0,0);
+  ctx.globalCompositeOperation='source-over';
+}};
+
+// ================= 5. ОГНЕННЫЙ ПРОРЫВ =================
+const E5={name:'ОГНЕННЫЙ ПРОРЫВ',
+desc:'67 горит изнутри: языки пламени, искры и дрожащий жар воздуха. Клик — вспышка.',
+enter(){
+  this.f=fontPx();
+  const pts=sampleText('67',this.f,6);
+  this.src=pts;
+  this.base=glyphCanvas(g=>{
+    const gr=g.createLinearGradient(0,H*.3,0,H*.7);
+    gr.addColorStop(0,'#ffd9a0');gr.addColorStop(.4,'#ff8a1e');
+    gr.addColorStop(.75,'#c22a00');gr.addColorStop(1,'#5a0d00');
+    g.fillStyle=gr;
+  },this.f);
+  this.flare=0;this.ps=[];
+},
+draw(dt,t){
+  ctx.fillStyle='rgba(10,4,2,.3)';ctx.fillRect(0,0,W,H);
+  if(this.ps.length<2600&&this.src.length){
+    for(let i=0;i<26;i++){
+      const p=this.src[RI(this.src.length)];
+      this.ps.push({x:p.x+R(-2,2),y:p.y+R(-2,2),
+        vx:R(-14,14),vy:R(-90,-30),life:R(.5,1.4),age:0,r:R(1,3.4)});
+    }
+  }
+  ctx.globalCompositeOperation='lighter';
+  for(let i=this.ps.length-1;i>=0;i--){
+    const p=this.ps[i];p.age+=dt;
+    if(p.age>p.life){this.ps.splice(i,1);continue;}
+    const k=p.age/p.life;
+    p.vx+=Math.sin(p.y*.05+t*3)*12*dt;
+    p.x+=p.vx*dt*3;p.y+=p.vy*dt;p.vy-=40*dt;
+    const a=(1-k)*.8;
+    ctx.fillStyle='rgba(255,'+(200-k*180|0)+','+(60*(1-k)|0)+','+a.toFixed(3)+')';
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1-k*.5),0,TAU);ctx.fill();
+  }
+  const sh=3+Math.sin(t*30)*2;
+  for(let y=0;y<H;y+=3){
+    const dd=Math.abs(y-H/2);
+    if(dd<this.f*.55){
+      const dx=Math.sin(y*.09+t*7)*3.4*(1-dd/(this.f*.55));
+      ctx.drawImage(this.base,0,y,W,3,dx+sh,y,W,3);
+    }
+  }
+  const pulse=.5+.5*Math.sin(t*4);
+  ctx.globalCompositeOperation='lighter';
+  const rg=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,this.f*1.4);
+  rg.addColorStop(0,'rgba(255,120,20,'+(0.10+0.08*pulse+(this.flare||0))+')');
+  rg.addColorStop(1,'rgba(255,60,0,0)');
+  ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation='source-over';
+  if(this.flare>0)this.flare=Math.max(0,this.flare-dt*1.2);
+},
+click(){this.flare=1.6;}};
+
+// ================= 6. РАЗБИТОЕ СТЕКЛО =================
+const E6={name:'РАЗБИТОЕ СТЕКЛО',
+desc:'Хрустальная плита с 67. Клик по экрану — и она рассыпается на осколки.',
+enter(){
+  this.f=fontPx();
+  this.base=glyphCanvas(g=>{
+    const gr=g.createLinearGradient(0,H*.25,0,H*.75);
+    gr.addColorStop(0,'rgba(210,240,255,.95)');gr.addColorStop(.4,'rgba(130,200,255,.8)');
+    gr.addColorStop(.6,'rgba(90,130,230,.85)');gr.addColorStop(1,'rgba(40,70,160,.9)');
+    g.fillStyle=gr;
+  },this.f);
+  const pts=sampleText('67',this.f,10);
+  let mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
+  for(const p of pts){mnx=Math.min(mnx,p.x);mxx=Math.max(mxx,p.x);
+    mny=Math.min(mny,p.y);mxy=Math.max(mxy,p.y);}
+  this.bbox={x:mnx,y:mny,w:mxx-mnx,h:mxy-mny};
+  this.shards=[];this.broken=false;this.reT=0;this.impact=null;
+  this.buildShards();
+},
+buildShards(){
+  const cell=Math.max(16,this.bbox.w/26);
+  this.shards=[];
+  const cols=Math.ceil(this.bbox.w/cell),rows=Math.ceil(this.bbox.h/cell);
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+    const x=this.bbox.x+i*cell,y=this.bbox.y+j*cell;
+    const cxx=x+cell/2,cyy=y+cell/2;
+    if(!this.hit(cxx,cyy))continue;
+    const hw=cell/2*1.15;
+    const corners=[[-hw,-hw],[hw,-hw],[hw,hw],[-hw,hw]]
+      .map(c=>[c[0]*R(.55,1.15),c[1]*R(.55,1.15)]);
+    this.shards.push({cx:cxx,cy:cyy,corners,vx:0,vy:0,rot:0,vr:0,alpha:1,dead:false});
+  }
+},
+hit(x,y){
+  const s=samp.getContext('2d');
+  return s.getImageData(x|0,y|0,1,1).data[3]>60;
+},
+draw(dt,t){
+  ctx.fillStyle='#05070d';ctx.fillRect(0,0,W,H);
+  const g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.7);
+  g.addColorStop(0,'rgba(60,90,180,.14)');g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(!this.broken){
+    ctx.drawImage(this.base,0,0);
+    ctx.save();
+    ctx.globalCompositeOperation='screen';
+    ctx.globalAlpha=.5+.3*Math.sin(t*2);
+    const gr=ctx.createLinearGradient(W/2-this.f/2,H/2-this.f/2,W/2+this.f/2,H/2+this.f/2);
+    gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,255,.35)');
+    gr.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=gr;
+    ctx.beginPath();
+    ctx.moveTo(W/2-this.f*.05,H/2-this.f*.4);
+    ctx.lineTo(W/2+this.f*.05,H/2-this.f*.4);
+    ctx.lineTo(W/2-this.f*.02,H/2+this.f*.4);
+    ctx.lineTo(W/2-this.f*.09,H/2+this.f*.4);
+    ctx.closePath();ctx.fill();
+    ctx.restore();
+  }else{
+    let allDead=true;
+    for(const s of this.shards){
+      if(s.dead)continue;allDead=false;
+      if(this.reT<=0){
+        s.vy+=dt*900;s.x=(s.x??s.cx)+s.vx*dt;s.y=(s.y??s.cy)+s.vy*dt;
+        s.rot+=s.vr*dt;s.alpha=Math.max(0,s.alpha-dt*.22);
+        if(s.alpha<=0)s.dead=true;
+      }else{
+        this.reT-=dt;
+        const k=clamp(1-this.reT/1.4,0,1);
+        const e=1-Math.pow(1-k,3);
+        s.x=s.ox+(s.cx-s.ox)*e;
+        s.y=s.oy+(s.cy-s.oy)*e;
+        s.rot=s.r0*(1-e);s.alpha=1;
+      }
+      ctx.save();
+      ctx.globalAlpha=s.alpha;
+      ctx.translate(s.x??s.cx,s.y??s.cy);
+      ctx.rotate(s.rot);
+      ctx.beginPath();
+      ctx.moveTo(s.corners[0][0],s.corners[0][1]);
+      for(let i=1;i<4;i++)ctx.lineTo(s.corners[i][0],s.corners[i][1]);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(this.base,-(s.x??s.cx),-(s.y??s.cy));
+      ctx.restore();
+    }
+    if(allDead){this.reT=1.4;
+      for(const s of this.shards){s.reT0=this.reT;s.ox=s.x??s.cx;s.oy=s.y??s.cy;s.r0=s.rot;}
+      this.broken='re';
+    }
+    if(this.broken==='re'&&this.reT<=0){
+      this.broken=false;
+      for(const s of this.shards){s.x=s.cx;s.y=s.cy;s.vx=0;s.vy=0;s.rot=0;s.alpha=1;s.dead=false;}
+    }
+  }
+},
+click(x,y){
+  if(this.broken==='re')return;
+  if(this.broken)return;
+  this.broken=true;
+  const f=fontPx();
+  for(const s of this.shards){
+    const dx=(s.cx-x)/(f*.5),dy=(s.cy-y)/(f*.5);
+    const d=Math.hypot(dx,dy)||1;
+    const power=R(160,420)/d;
+    s.vx=dx/d*power+R(-60,60);
+    s.vy=dy/d*power*0.6-R(60,260);
+    s.vr=R(-6,6);
+    s.x=s.cx;s.y=s.cy;
+  }
+}};
+
+// ================= 7. ЭЛЕКТРИЧЕСКИЙ РАЗРЯД =================
+const E7={name:'ЭЛЕКТРИЧЕСКИЙ РАЗРЯД',
+desc:'Молнии прошивают контур 67. Разряды бьют сами и по клику мыши.',
+enter(){
+  this.pts=sampleText('67',fontPx(),14);
+  this.bolts=[];this.flash=0;
+},
+spawnBolt(x1,y1,x2,y2,strong){
+  const seg=[];
+  const steps=8;
+  for(let i=0;i<=steps;i++){
+    const k=i/steps;
+    seg.push([x1+(x2-x1)*k+(i&&i<steps?R(-38,38):0),
+              y1+(y2-y1)*k+(i&&i<steps?R(-38,38):0)]);
+  }
+  this.bolts.push({seg,life:R(.08,.22),age:0,strong:!!strong});
+},
+draw(dt,t){
+  ctx.fillStyle='rgba(3,5,14,.5)';ctx.fillRect(0,0,W,H);
+  ctx.globalAlpha=.35;
+  drawCenterText('67',fontPx(),'rgba(90,130,255,.35)');
+  ctx.globalAlpha=1;
+  for(const p of this.pts){
+    ctx.fillStyle='rgba(120,170,255,.14)';
+    ctx.fillRect(p.x-1,p.y-1,2,2);
+  }
+  const f=fontPx();
+  if(Math.random()<.35){
+    const a=this.pts[RI(this.pts.length)];
+    const b=this.pts[RI(this.pts.length)];
+    if(Math.hypot(a.x-b.x,a.y-b.y)<f*.7)this.spawnBolt(a.x,a.y,b.x,b.y,false);
+  }
+  if(Math.random()<.1){
+    const a=this.pts[RI(this.pts.length)];
+    const ang=R(0,TAU),len=R(200,500);
+    this.spawnBolt(a.x,a.y,a.x+Math.cos(ang)*len,a.y+Math.sin(ang)*len,false);
+  }
+  ctx.globalCompositeOperation='lighter';
+  for(let i=this.bolts.length-1;i>=0;i--){
+    const b=this.bolts[i];b.age+=dt;
+    if(b.age>b.life){this.bolts.splice(i,1);continue;}
+    const a=1-b.age/b.life;
+    ctx.beginPath();
+    ctx.moveTo(b.seg[0][0],b.seg[0][1]);
+    for(const p of b.seg)ctx.lineTo(p[0],p[1]);
+    ctx.lineJoin='round';
+    ctx.strokeStyle='rgba(90,140,255,'+(a*.4).toFixed(3)+')';
+    ctx.lineWidth=b.strong?10:6;ctx.stroke();
+    ctx.strokeStyle='rgba(220,235,255,'+(a*.95).toFixed(3)+')';
+    ctx.lineWidth=b.strong?2.4:1.4;ctx.stroke();
+  }
+  if(Math.random()<.02)this.flash=.25;
+  if(this.flash>0){
+    ctx.fillStyle='rgba(140,180,255,'+(this.flash*.4).toFixed(3)+')';
+    ctx.fillRect(0,0,W,H);
+    this.flash=Math.max(0,this.flash-dt*2);
+  }
+  ctx.globalCompositeOperation='source-over';
+},
+click(x,y){
+  this.flash=.5;
+  for(let i=0;i<8;i++){
+    const a=this.pts[RI(this.pts.length)];
+    this.spawnBolt(x,y,a.x,a.y,true);
+  }
+}};
+
+// ================= 8. УДАРНЫЕ ВОЛНЫ =================
+const E8={name:'УДАРНЫЕ ВОЛНЫ',
+desc:'От 67 расходятся круги энергии, искажающие пространство. Клик — новый импульс.',
+enter(){
+  this.f=fontPx();
+  this.base=glyphCanvas(g=>{
+    const gr=g.createLinearGradient(0,H*.25,0,H*.75);
+    gr.addColorStop(0,'#bffcff');gr.addColorStop(.5,'#39c2ff');
+    gr.addColorStop(1,'#7a4dff');
+    g.fillStyle=gr;
+  },this.f);
+  this.waves=[{x:W/2,y:H/2,r:0,a:16}];
+  this.timer=0;
+},
+draw(dt,t){
+  ctx.fillStyle='#030610';ctx.fillRect(0,0,W,H);
+  this.timer-=dt;
+  if(this.timer<=0){this.timer=2.6;this.waves.push({x:W/2,y:H/2,r:0,a:16});}
+  const step=4;
+  for(let y=0;y<H;y+=step){
+    let dx=0;
+    for(const w of this.waves){
+      const d=Math.abs(y-w.y);
+      const g=Math.exp(-((d-w.r)*(d-w.r))/900);
+      dx+=Math.sin((d-w.r)*.15)*w.a*g;
+    }
+    ctx.drawImage(this.base,0,y,W,step,dx,y,W,step);
+  }
+  ctx.globalCompositeOperation='lighter';
+  for(let i=this.waves.length-1;i>=0;i--){
+    const w=this.waves[i];w.r+=dt*420;w.a*=Math.pow(.55,dt);
+    if(w.r>Math.max(W,H)*1.2){this.waves.splice(i,1);continue;}
+    ctx.beginPath();
+    ctx.arc(w.x,w.y,w.r,0,TAU);
+    ctx.strokeStyle='rgba(80,200,255,'+(w.a*.05).toFixed(3)+')';
+    ctx.lineWidth=3;ctx.stroke();
+  }
+  const pulse=.4+.3*Math.sin(t*3);
+  const rg=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,this.f*.9);
+  rg.addColorStop(0,'rgba(60,190,255,'+(0.12+0.1*pulse).toFixed(3)+')');
+  rg.addColorStop(1,'rgba(60,190,255,0)');
+  ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation='source-over';
+},
+click(x,y){this.waves.push({x,y,r:0,a:26});}};
+
+// ================= 9. ЧЁРНАЯ ДЫРА =================
+const E9={name:'ЧЁРНАЯ ДЫРА',
+desc:'Материя закручивается в аккреционный диск и застывает орбитой в виде 67.',
+enter(){
+  this.ps=[];
+  for(let i=0;i<1100;i++){
+    this.ps.push({a:R(0,TAU),r:R(120,Math.max(W,H)*.7),
+      sp:R(.4,1.6),sz:R(.7,2.2),mode:0});
+  }
+  const pts=sampleText('67',fontPx()*0.8,12);
+  this.targets=pts.filter((_,i)=>i%2===0).map(p=>({x:p.x,y:p.y}));
+  this.coreR=34;this.pulse=0;this.locked=0;
+},
+draw(dt,t){
+  ctx.fillStyle='rgba(2,2,6,.45)';ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation='lighter';
+  let lockIdx=0;
+  const lockN=Math.min(this.targets.length,this.ps.length);
+  for(const p of this.ps){
+    if(p.mode===2){
+      const tg=this.targets[p.ti];
+      p.x+= (tg.x-p.x)*.08; p.y+=(tg.y-p.y)*.08;
+      const fl=.4+.4*Math.sin(t*3+p.a*9);
+      ctx.fillStyle='rgba(255,220,140,'+fl.toFixed(3)+')';
+      ctx.fillRect(p.x,p.y,2.2,2.2);
+      continue;
+    }
+    if(p.mode===0&&this.locked<lockN&&lockIdx<lockN){
+      p.mode=2;p.ti=lockIdx++;this.locked++;
+      const tg=this.targets[p.ti];
+      p.x=Math.cos(p.a)*p.r+W/2;p.y=Math.sin(p.a)*p.r+H/2;
+      continue;
+    }
+    p.a+=p.sp*dt*(90/p.r+.4);
+    p.r-=dt*46*(600/(p.r+120));
+    if(p.r<this.coreR){
+      p.r=R(Math.max(W,H)*.55,Math.max(W,H)*.8);p.a=R(0,TAU);p.mode=0;
+    }
+    const x=Math.cos(p.a)*p.r+W/2,y=Math.sin(p.a)*p.r+H/2;
+    const heat=clamp(1-p.r/500,0,1);
+    const cr=200+heat*55,cg=120+heat*100,cb=255-heat*140;
+    ctx.strokeStyle='rgba('+(cr|0)+','+(cg|0)+','+(cb|0)+','+(0.25+heat*.5).toFixed(3)+')';
+    ctx.lineWidth=p.sz;
+    ctx.beginPath();
+    ctx.arc(W/2,H/2,p.r,p.a-.28,p.a);
+    ctx.stroke();
+  }
+  const pg=this.pulse>0?this.pulse:0;
+  ctx.beginPath();ctx.arc(W/2,H/2,this.coreR,0,TAU);
+  ctx.fillStyle='#000';ctx.fill();
+  ctx.strokeStyle='rgba(255,190,90,.9)';ctx.lineWidth=2+pg*8;
+  ctx.stroke();
+  const rg=ctx.createRadialGradient(W/2,H/2,this.coreR,W/2,H/2,this.coreR*3);
+  rg.addColorStop(0,'rgba(255,170,60,'+(0.5+pg*.4)+')');
+  rg.addColorStop(1,'rgba(255,120,20,0)');
+  ctx.fillStyle=rg;ctx.beginPath();ctx.arc(W/2,H/2,this.coreR*3,0,TAU);ctx.fill();
+  if(pg>0)this.pulse=Math.max(0,this.pulse-dt);
+  ctx.globalCompositeOperation='source-over';
+},
+click(){this.pulse=1;}};
+
+// ================= 10. ГИПЕРПРЫЖОК =================
+const E10={name:'ГИПЕРПРЫЖОК',
+desc:'Звёзды растягиваются в линии света. 67 несётся сквозь гиперпространство.',
+enter(){
+  this.stars=[];
+  for(let i=0;i<420;i++){
+    this.stars.push({x:R(-1,1),y:R(-1,1),z:R(.05,1)});
+  }
+  this.boost=0;this.rot=0;
+},
+draw(dt,t){
+  ctx.fillStyle='rgba(2,3,10,'+(0.4+this.boost*.3)+')';
+  ctx.fillRect(0,0,W,H);
+  const cx=W/2,cy=H/2;
+  const speed=(this.boost>0?3.2:1)*(0.55+0.1*Math.sin(t));
+  ctx.globalCompositeOperation='lighter';
+  for(const s of this.stars){
+    const px=s.x/s.z,py=s.y/s.z;
+    s.z-=dt*speed*0.35;
+    if(s.z<0.04){s.x=R(-1,1);s.y=R(-1,1);s.z=1;continue;}
+    const nx=s.x/s.z,ny=s.y/s.z;
+    const x1=cx+px*W*.42,y1=cy+py*W*.42;
+    const x2=cx+nx*W*.42,y2=cy+ny*W*.42;
+    const a=clamp(1.2-s.z,0,1);
+    ctx.strokeStyle='rgba('+(170+((1-s.z)*85)|0)+','+(200+((1-s.z)*55)|0)+',255,'+(a*.7).toFixed(3)+')';
+    ctx.lineWidth=clamp((1-s.z)*2.4,.4,2.6);
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  }
+  const f=fontPx();
+  const sc=1+0.04*Math.sin(t*2.2)+this.boost*.5;
+  for(let i=4;i>=0;i--){
+    ctx.save();
+    ctx.translate(cx,cy+this.boost*i*40);
+    ctx.rotate(this.boost*i*0.05);
+    ctx.scale(sc+i*this.boost*.06,sc+i*this.boost*.06);
+    ctx.globalAlpha=(this.boost>0?0.25-i*0.05:0.28-i*0.05);
+    drawCenterText('67',f,'#8fd0ff');
+    ctx.restore();
+  }
+  ctx.globalAlpha=1;
+  const grd=ctx.createLinearGradient(0,H*.3,0,H*.7);
+  grd.addColorStop(0,'#eaf6ff');grd.addColorStop(1,'#7ab8ff');
+  ctx.font='900 '+f+'px "Arial Black",Arial,sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle=grd;
+  ctx.fillText('67',cx,cy+f*.03);
+  if(this.boost>0)this.boost=Math.max(0,this.boost-dt);
+  ctx.globalCompositeOperation='source-over';
+},
+click(){this.boost=1;}};
+
+// ================= менеджер =================
+const EFFECTS=[E1,E2,E3,E4,E5,E6,E7,E8,E9,E10];
+let idx=0,cur=null,auto=0;
+const numEl=document.getElementById('num'),
+      nameEl=document.getElementById('ename'),
+      descEl=document.getElementById('edesc'),
+      dotsEl=document.getElementById('dots'),
+      flashEl=document.getElementById('flash');
+EFFECTS.forEach((_,i)=>{
+  const d=document.createElement('div');
+  d.className='dot';
+  d.onclick=()=>start(i);
+  dotsEl.appendChild(d);
+});
+function paintDots(){
+  [...dotsEl.children].forEach((d,i)=>d.className='dot'+(i===idx?' on':''));
+}
+function start(i){
+  idx=((i%EFFECTS.length)+EFFECTS.length)%EFFECTS.length;
+  cur=EFFECTS[idx];
+  cur.enter();
+  numEl.textContent=(idx+1).toString().padStart(2,'0');
+  nameEl.textContent=cur.name;
+  descEl.textContent=cur.desc;
+  paintDots();
+  auto=0;
+  flashEl.style.transition='none';
+  flashEl.style.opacity=.9;
+  requestAnimationFrame(()=>{
+    flashEl.style.transition='opacity .5s';
+    flashEl.style.opacity=0;
+  });
+}
+document.getElementById('next').onclick=()=>start(idx+1);
+document.getElementById('prev').onclick=()=>start(idx-1);
+cv.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
+cv.addEventListener('pointerdown',e=>{
+  mouse.x=e.clientX;mouse.y=e.clientY;
+  if(cur&&cur.click)cur.click(e.clientX,e.clientY);
+  auto=-4;
+});
+cv.addEventListener('pointerleave',()=>{mouse.x=-1e4;mouse.y=-1e4;});
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ')start(idx+1);
+  if(e.key==='ArrowLeft')start(idx-1);
+});
+let rzT=null;
+addEventListener('resize',()=>{
+  clearTimeout(rzT);
+  rzT=setTimeout(()=>{resize();if(cur)cur.enter();},180);
+});
+resize();
+start(0);
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const t=now/1000;
+  if(cur&&cur.draw)cur.draw(dt,t);
+  auto+=dt;
+  if(auto>11)start(idx+1);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
