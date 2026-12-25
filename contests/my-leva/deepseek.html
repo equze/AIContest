@@ -164,6 +164,17 @@
   .help-item b{display:block;font-size:13.5px;margin-bottom:2px}
   .help-item span{display:block;font-size:12px;line-height:1.42;opacity:.68;font-weight:500}
   .help-tip{display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(255,190,107,.11);border:1px solid rgba(255,190,107,.2);font-size:12px;line-height:1.42;color:#ffe0b9;font-weight:500}
+  #helpModal .modal-card{width:min(94vw,560px);padding:22px 24px 20px}
+  #helpModal .modal-head{margin-bottom:10px}
+  #helpModal .modal-head h2{font-size:22px}
+  #helpModal .modal-head p{font-size:12.5px;margin-top:4px}
+  #helpModal .help-list{gap:7px;margin:2px 0 4px}
+  #helpModal .help-item{padding:8px 11px;gap:10px;border-radius:14px}
+  #helpModal .help-item .h-emoji{width:30px;height:30px;font-size:16px;border-radius:10px}
+  #helpModal .help-item b{font-size:13px;margin-bottom:1px}
+  #helpModal .help-item span{font-size:11.5px;line-height:1.38}
+  #helpModal .help-tip{margin-top:9px;padding:8px 11px;font-size:11.5px;line-height:1.38}
+  #helpModal .modal-actions{margin-top:12px}
   #soundBtn.off{color:rgba(255,255,255,.45)}
 
   @media (max-width:1080px){
@@ -206,6 +217,29 @@
     .outfit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .outfit-card canvas{width:104px;height:126px}
     .modal-card{padding:22px 18px 20px;border-radius:24px}
+    #helpModal .modal-card{padding:18px 16px 16px}
+    #helpModal .modal-head{margin-bottom:8px}
+    #helpModal .modal-head h2{font-size:20px}
+    #helpModal .modal-head p{display:none}
+    #helpModal .help-list{gap:6px}
+    #helpModal .help-item{padding:7px 9px;gap:8px;border-radius:13px}
+    #helpModal .help-item .h-emoji{width:28px;height:28px;font-size:15px;border-radius:9px}
+    #helpModal .help-item b{font-size:12.5px}
+    #helpModal .help-item span{font-size:11px;line-height:1.34}
+    #helpModal .help-tip{padding:7px 9px;font-size:11px;line-height:1.34;margin-top:8px}
+    #helpModal .modal-actions{margin-top:10px}
+  }
+  @media (max-width:400px){
+    .room-dock{gap:2px;padding:5px}
+    .room-btn{padding:0 8px;gap:5px;font-size:11.5px}
+    .room-btn .ico{width:15px;height:15px}
+  }
+  @media (max-width:480px){
+    .action-bar{gap:5px;padding:5px}
+    .act-btn{padding:0 11px 0 7px;gap:6px}
+    .act-btn .act-emoji,.act-btn .act-ico{width:26px;height:26px;font-size:19px}
+    .act-text small{display:none}
+    .act-text b{font-size:12.5px}
   }
   @media (max-height:620px) and (min-width:700px){
     .hud{top:8px}
@@ -441,7 +475,7 @@ let levaHitCache = { x: HOME_X, y: FLOOR_Y, s: LEVA_SCALE, rot: 0 };
 
 /* ───────── DOM-ссылки ───────── */
 const cv = $('#game'), ctx = cv.getContext('2d');
-const view = { vw: 0, vh: 0, s: 1, cx: 0, cy: 0, dpr: 1 };
+const view = { vw: 0, vh: 0, s: 1, cx: 0, cy: 0, dpr: 1, camX: 640, visW: W, hudPx: 100 };
 const el = {
   name: $('#hudName'), weight: $('#hudWeight'), build: $('#hudBuild'),
   bar: {}, val: {},
@@ -562,19 +596,21 @@ function resize() {
   cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
   cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
   const topUI = vh < 640 ? 88 : (vw < 880 ? 152 : 102);
-  const bottomUI = vh < 640 ? 132 : (vw < 620 ? 132 : 146);
+  const bottomUI = vh < 640 ? 138 : (vw < 880 ? 156 : 146);
   const floorScreen = vh - bottomUI - 8;
   const cover = Math.max(vw / W, vh / H);
   const fitH = Math.max(0.55, (floorScreen - topUI) / 426);
   view.s = Math.min(cover, fitH);
   view.cx = vw / 2;
   view.cy = floorScreen - (FLOOR_Y - H / 2) * view.s;
+  view.hudPx = topUI;
+  view.visW = vw / view.s;
 }
 function toWorld(clientX, clientY) {
-  return { x: (clientX - view.cx) / view.s + W / 2, y: (clientY - view.cy) / view.s + H / 2 };
+  return { x: (clientX - view.cx) / view.s + view.camX, y: (clientY - view.cy) / view.s + H / 2 };
 }
 function toScreen(wx, wy) {
-  return { x: view.cx + (wx - W / 2) * view.s, y: view.cy + (wy - H / 2) * view.s };
+  return { x: view.cx + (wx - view.camX) * view.s, y: view.cy + (wy - H / 2) * view.s };
 }
 
 /* ───────── Панели действий и комнат ───────── */
@@ -1961,9 +1997,9 @@ function drawLeva(c, t, dt) {
   const p = buildPose(t, dt);
   c.save();
   c.translate(leva.x, leva.y);
-  c.scale(LEVA_SCALE, LEVA_SCALE);
+  const cs = levaDrawScale();
+  c.scale(cs * leva.scaleX, cs * leva.scaleY);
   c.translate(0, -230); c.rotate(leva.rot); c.translate(0, 230);
-  c.scale(leva.scaleX, leva.scaleY);
   drawLevaBody(c, p);
   c.restore();
 }
@@ -2142,26 +2178,59 @@ function drawBubble(c) {
   c.font = '700 17px "Segoe UI", "Trebuchet MS", sans-serif';
   const lines = wrapLines(c, bubble.text, 206);
   const lh = 22, w = Math.max(...lines.map(l => c.measureText(l).width)) + 30, h = lines.length * lh + 20;
-  const preferRight = leva.x < 880;
-  let cx = preferRight ? leva.x + 208 : leva.x - 208;
-  cx = clamp(cx, 148, 1132);
-  const cy = clamp(leva.y - 365, 150, 470);
+  const visW = view.visW || W, halfW = visW / 2;
+  const compact = visW < 620;
+  const chub = bodyChub();
+  const cs = levaDrawScale();
+  let cx, cy, tail = null, preferRight = leva.x < 880;
+  if (compact) {
+    const minCx = view.camX - halfW + w / 2 + 10, maxCx = view.camX + halfW - w / 2 - 10;
+    cx = minCx <= maxCx ? clamp(leva.x, minCx, maxCx) : view.camX;
+    const headTop = leva.y - (374 + 3 * chub + 88) * cs;
+    const minTopWorld = 360 + ((view.hudPx || 100) + 12 - view.cy) / view.s;
+    const workPanel = (seq && seq.type === 'workout') ? 42 : 0;
+    if (workPanel) {
+      // на узком экране панель тренировки занимает место над головой — ставим облачко под ней
+      cy = Math.max(headTop - 12 - h / 2, minTopWorld + workPanel + h / 2);
+    } else {
+      cy = Math.max(headTop - 12 - h / 2, minTopWorld + h / 2);
+      cy = Math.min(cy, headTop - 4 - h / 2);
+    }
+    tail = { tipX: clamp(leva.x, cx - 64, cx + 64), topY: headTop };
+  } else {
+    cx = preferRight ? leva.x + 208 : leva.x - 208;
+    const minCx = view.camX - halfW + w / 2 + 14, maxCx = view.camX + halfW - w / 2 - 14;
+    cx = minCx <= maxCx ? clamp(cx, minCx, maxCx) : view.camX;
+    const panelPx = (seq && seq.type === 'workout') ? 96 : 0;
+    const minScreenY = (view.hudPx || 100) + 14 + panelPx + (h / 2) * view.s;
+    const minCy = Math.max(120, 360 + (minScreenY - view.cy) / view.s);
+    cy = Math.max(clamp(leva.y - 365, 120, 470), minCy);
+  }
   c.globalAlpha = alpha;
   // хвостик к голове
-  const hx = clamp(leva.x, cx - w / 2 + 26, cx + w / 2 - 26), hy = leva.y - 392;
-  const edgeX = preferRight ? cx - w / 2 + 4 : cx + w / 2 - 4;
-  const tipX = leva.x + (preferRight ? 44 : -44), tipY = leva.y - 388;
-  c.fillStyle = 'rgba(8,14,28,.22)';
-  c.beginPath(); c.moveTo(edgeX + 4, cy - 4); c.lineTo(tipX + 3, tipY + 4); c.lineTo(edgeX + 4, cy + 24); c.closePath(); c.fill();
-  c.fillStyle = '#fff7e9';
-  c.beginPath(); c.moveTo(edgeX, cy - 4); c.lineTo(tipX, tipY); c.lineTo(edgeX, cy + 24); c.closePath(); c.fill();
+  if (compact) {
+    const bx1 = cx - 13, bx2 = cx + 13, by = cy + h / 2 - 1;
+    const tipX = tail.tipX, tipY = Math.max(by + 13, tail.topY - 2);
+    c.fillStyle = 'rgba(8,14,28,.22)';
+    c.beginPath(); c.moveTo(bx1 + 4, by); c.lineTo(tipX + 4, tipY + 3); c.lineTo(bx2 + 4, by); c.closePath(); c.fill();
+    c.fillStyle = '#fff7e9';
+    c.beginPath(); c.moveTo(bx1, by); c.lineTo(tipX, tipY); c.lineTo(bx2, by); c.closePath(); c.fill();
+  } else {
+    const edgeX = preferRight ? cx - w / 2 + 4 : cx + w / 2 - 4;
+    const tipX = leva.x + (preferRight ? 44 : -44), tipY = leva.y - (388 + 6 * chub) * cs;
+    c.fillStyle = 'rgba(8,14,28,.22)';
+    c.beginPath(); c.moveTo(edgeX + 4, cy - 4); c.lineTo(tipX + 3, tipY + 4); c.lineTo(edgeX + 4, cy + 24); c.closePath(); c.fill();
+    c.fillStyle = '#fff7e9';
+    c.beginPath(); c.moveTo(edgeX, cy - 4); c.lineTo(tipX, tipY); c.lineTo(edgeX, cy + 24); c.closePath(); c.fill();
+  }
   // карточка
   c.save(); c.translate(cx, cy); c.scale(.86 + .14 * intro, .86 + .14 * intro);
   c.shadowColor = 'rgba(8,14,28,.28)'; c.shadowBlur = 22; c.shadowOffsetY = 8;
   rr(c, -w / 2, -h / 2, w, h, 20); c.fillStyle = '#fff7e9'; c.fill();
   c.shadowColor = 'transparent';
   rr(c, -w / 2, -h / 2, w, h, 20); c.strokeStyle = 'rgba(160,110,60,.22)'; c.lineWidth = 2; c.stroke();
-  if (preferRight) { c.beginPath(); c.moveTo(-w / 2 + 1, 3); c.lineTo(-w / 2 - 1, 15); c.lineTo(-w / 2 + 16, 12); c.closePath(); c.fillStyle = '#fff7e9'; c.fill(); }
+  if (!compact && preferRight) { c.beginPath(); c.moveTo(-w / 2 + 1, 3); c.lineTo(-w / 2 - 1, 15); c.lineTo(-w / 2 + 16, 12); c.closePath(); c.fillStyle = '#fff7e9'; c.fill(); }
+  if (compact) { c.fillStyle = '#fff7e9'; c.fillRect(-13, h / 2 - 4, 26, 6); }
   c.fillStyle = '#3a2a2b'; c.textAlign = 'left'; c.textBaseline = 'middle';
   lines.forEach((ln, i) => c.fillText(ln, -w / 2 + 15, -h / 2 + 11 + lh / 2 + i * lh + 1.5));
   c.restore();
@@ -2292,9 +2361,10 @@ const WORKOUT_CFG = {
 };
 
 function bodyChub() { return clamp((leva.dispWeight - MIN_W) / (MAX_W - MIN_W), 0, 1); }
-function levaHeadWorld() { return { x: leva.x, y: leva.y - (374 + 3 * bodyChub()) * LEVA_SCALE }; }
-function levaMouthWorld() { return { x: leva.x, y: leva.y - (304 + 2 * bodyChub()) }; }
-function levaBellyWorld() { return { x: leva.x, y: leva.y + (-200 + 2 * bodyChub()) * LEVA_SCALE }; }
+function levaDrawScale() { return LEVA_SCALE * (view.visW < 620 ? .84 : 1); }
+function levaHeadWorld() { return { x: leva.x, y: leva.y - (374 + 3 * bodyChub()) * levaDrawScale() }; }
+function levaMouthWorld() { return { x: leva.x, y: leva.y - (304 + 2 * bodyChub()) * levaDrawScale() }; }
+function levaBellyWorld() { return { x: leva.x, y: leva.y + (-200 + 2 * bodyChub()) * levaDrawScale() }; }
 function hideHint() { el.hint.classList.add('hide'); }
 function gainMood(v) { state.mood = clamp(state.mood + v, 0, 100); }
 function gainEnergy(v) { state.energy = clamp(state.energy + v, 0, 100); }
@@ -2783,6 +2853,7 @@ function resetGame() {
   seq = null; reaction = null; bubble = null; transition = null; dragState = null; dropTarget = null; press = null;
   particles.length = 0; floaters.length = 0;
   onLandBubble = null; blinkPhase = 0; idleTalkT = 12; saveAccum = 0; hudAccum = 0; hintT = 22;
+  view.camX = 640;
   Object.assign(leva, {
     x: HOME_X, y: FLOOR_Y, vx: 0, vy: 0, rot: 0, rotV: 0, scaleX: 1, scaleY: 1, sxV: 0, syV: 0,
     jig: 0, jigV: 0, dispWeight: state.weight, lookX: 0, lookY: 0, tLookX: 0, tLookY: 0,
@@ -2878,7 +2949,8 @@ function hitTest(clientX, clientY) {
   if (!started || !view.s) return null;
   const w = toWorld(clientX, clientY);
   const chub = bodyChub();
-  let dx = (w.x - leva.x) / LEVA_SCALE, dy = (w.y - leva.y) / LEVA_SCALE;
+  const cs0 = levaDrawScale();
+  let dx = (w.x - leva.x) / cs0, dy = (w.y - leva.y) / cs0;
   if (Math.abs(leva.rot) > .001) {
     const a = -leva.rot, ox = dx, oy = dy + 230;
     dx = ox * Math.cos(a) - oy * Math.sin(a);
@@ -2959,7 +3031,7 @@ function onPointerMove(e) {
     leva.hoverZone = hit ? hit.zone : null;
     cv.style.cursor = hit ? (seq ? (seq.type === 'workout' ? 'pointer' : 'default') : 'grab') : 'default';
     const w = toWorld(e.clientX, e.clientY);
-    const hx = leva.x, hy = leva.y - (350 + 34 * bodyChub()) * LEVA_SCALE;
+    const hx = leva.x, hy = leva.y - (350 + 34 * bodyChub()) * levaDrawScale();
     leva.tLookX = clamp((w.x - hx) / 340, -1, 1);
     leva.tLookY = clamp((w.y - hy) / 300, -.7, .8);
   } else if (!activeDrag) {
@@ -3002,7 +3074,273 @@ function onPointerCancel(e) {
   }
 }
 
-/* JS_NEXT */
+/* ══════════════════════════════════════════════════════════════
+   Главный цикл, отрисовка, запуск
+   ══════════════════════════════════════════════════════════════ */
+function update(dt) {
+  time += dt;
+
+  // камера: на узких экранах плавно следует за Левой
+  if (view.visW < 660) {
+    const half = view.visW / 2;
+    let focus = (started && !transition) ? leva.x : 640;
+    focus = clamp(focus, Math.min(640, half), Math.max(640, W - half));
+    view.camX = damp(view.camX, focus, 5.5, dt);
+  } else view.camX = 640;
+
+  updateTransition(dt);
+
+  if (bubble) { bubble.t -= dt; if (bubble.t <= 0) bubble = null; }
+  if (reaction) { reaction.t += dt; if (reaction.t >= reaction.dur) reaction = null; }
+
+  // взгляд
+  leva.lookX = damp(leva.lookX, clamp(leva.tLookX, -1, 1), 7, dt);
+  leva.lookY = damp(leva.lookY, clamp(leva.tLookY, -1, 1), 7, dt);
+
+  // моргание
+  const eyesShut = seq && (seq.type === 'nap' || (seq.type === 'shower' && seq.bathMode));
+  if (eyesShut) { leva.blink = 0; blinkPhase = 0; }
+  else if (blinkPhase > 0) {
+    blinkPhase -= dt / .15;
+    leva.blink = Math.sin(clamp(blinkPhase, 0, 1) * Math.PI);
+  } else {
+    leva.blink = 0;
+    leva.blinkT -= dt;
+    if (leva.blinkT <= 0) { leva.blinkT = rnd(5.4, 2.2); blinkPhase = 1; }
+  }
+
+  // плавный вес для пропорций
+  leva.dispWeight = damp(leva.dispWeight, state.weight, 3.4, dt);
+
+  // колыхание пуза (пружина)
+  leva.jigV += (-leva.jig * 64 - leva.jigV * 3.2) * dt;
+  leva.jig = clamp(leva.jig + leva.jigV * dt, -18, 28);
+
+  // пружина сплющивания/растяжения
+  leva.sxV += (-(leva.scaleX - 1) * 190 - leva.sxV * 13) * dt;
+  leva.scaleX = clamp(leva.scaleX + leva.sxV * dt, .8, 1.25);
+  leva.syV += (-(leva.scaleY - 1) * 190 - leva.syV * 13) * dt;
+  leva.scaleY = clamp(leva.scaleY + leva.syV * dt, .78, 1.22);
+
+  // сценарий
+  if (seq) updateSequence(dt);
+
+  // перетаскивание или физика падения
+  if (dragState && dragState.active) {
+    const px = leva.x;
+    leva.x = damp(leva.x, dragState.tx, 26, dt);
+    leva.y = damp(leva.y, dragState.ty, 26, dt);
+    const vx = (leva.x - px) / Math.max(dt, .001);
+    leva.vx = vx; leva.vy = 0;
+    leva.rot = damp(leva.rot, clamp(vx * .00042, -.34, .34), 9, dt);
+    leva.air = true;
+  } else if (leva.air || leva.y < FLOOR_Y - .5) {
+    leva.air = true;
+    leva.vy += 2200 * dt;
+    leva.y += leva.vy * dt;
+    leva.x += leva.vx * dt;
+    leva.x = clamp(leva.x, 86, W - 86);
+    leva.vx *= Math.pow(.985, dt * 60);
+    leva.rot += leva.vx * .00034 * dt;
+    leva.rot = clamp(leva.rot, -.55, .55);
+    if (leva.y >= FLOOR_Y) landLeva();
+  } else {
+    leva.y = FLOOR_Y;
+    leva.rot = damp(leva.rot, 0, 11, dt);
+    leva.vx = damp(leva.vx, 0, 9, dt);
+  }
+
+  // частицы и всплывающие надписи
+  updateParticles(dt);
+
+  if (started) {
+    if (hintT > 0) { hintT -= dt; if (hintT <= 0) hideHint(); }
+    if (!transition) {
+      const working = seq && seq.type === 'workout';
+      const sleeping = seq && seq.type === 'nap';
+      state.satiety = clamp(state.satiety - .058 * dt, 0, 100);
+      state.hygiene = clamp(state.hygiene - .042 * dt, 0, 100);
+      state.mood = clamp(state.mood - (.042 + (state.satiety <= 0 ? .07 : 0)) * dt, 0, 100);
+      if (!working && !sleeping) state.energy = clamp(state.energy + .55 * dt, 0, 100);
+      else if (working) state.energy = clamp(state.energy - .25 * dt, 0, 100);
+
+      // болтовня про себя
+      const busy = seq || reaction || bubble || transition || (dragState && (dragState.active || dragState.startX !== undefined));
+      if (!busy && !anyModalOpen()) {
+        idleTalkT -= dt;
+        if (idleTalkT <= 0) { autoPhrase(); idleTalkT = rnd(24, 14); }
+      }
+    }
+    hudAccum += dt;
+    if (hudAccum >= .12) { hudAccum = 0; updateHUD(); }
+    saveAccum += dt;
+    if (saveAccum >= 7) { saveAccum = 0; saveState(); }
+  }
+}
+
+function render() {
+  const c = ctx, dpr = view.dpr;
+  if (!view.vw || !view.vh) return;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.fillStyle = '#0b1220';
+  c.fillRect(0, 0, cv.width, cv.height);
+
+  const ws = view.s * dpr;
+  c.setTransform(ws, 0, 0, ws, dpr * (view.cx - view.camX * view.s), dpr * (view.cy - (H / 2) * view.s));
+
+  const bg = roomBG[state.room];
+  if (bg) c.drawImage(bg, 0, 0, W, H);
+  else { c.fillStyle = lg(c, 0, 0, 0, H, [[0, '#f4d7b0'], [1, '#b98a5c']]); c.fillRect(0, 0, W, H); }
+
+  drawAmbientBack(c, state.room, time);
+
+  // тень под Левой
+  const chub = bodyChub();
+  const lift = clamp((FLOOR_Y - leva.y) / 340, 0, 1);
+  const shW = (1 - lift * .35) * (170 + 54 * chub);
+  ell(c, leva.x, FLOOR_Y + 15, shW, 25 * (1 - lift * .25), `rgba(8,12,24,${.34 * (1 - lift * .5)})`);
+
+  drawLeva(c, time, 0);
+  drawAmbientFront(c, state.room, time);
+
+  for (const p of particles) drawParticle(c, p);
+  if (seq && seq.type === 'toilet') drawPrivacyScreen(c, seq.screen);
+  drawWorkoutUI(c);
+  drawBubble(c);
+
+  // всплывающие надписи (+кг, −кг и т.п.)
+  if (floaters.length) {
+    c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    for (const f of floaters) {
+      const a = clamp(f.life / .5, 0, 1);
+      c.globalAlpha = a;
+      c.font = `900 ${f.size}px "Segoe UI", "Trebuchet MS", sans-serif`;
+      c.strokeStyle = 'rgba(10,16,30,.55)'; c.lineWidth = 5; c.strokeText(f.text, f.x, f.y);
+      c.fillStyle = f.color; c.fillText(f.text, f.x, f.y);
+    }
+    c.restore();
+  }
+
+  // экранные оверлеи
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawDragOverlay();
+  drawTransitionScreen(c);
+}
+
+function tick(ts) {
+  requestAnimationFrame(tick);
+  if (!lastTs) lastTs = ts;
+  let dt = (ts - lastTs) / 1000;
+  lastTs = ts;
+  if (!(dt > 0)) return;
+  if (dt > .05) dt = .05;
+  update(dt);
+  render();
+}
+
+/* ───────── События ───────── */
+function wireEvents() {
+  el.actionBar.addEventListener('click', handleActionClick);
+
+  el.roomDock.addEventListener('click', e => {
+    const btn = e.target.closest('.room-btn'); if (!btn) return;
+    if (!started || anyModalOpen()) return;
+    const room = btn.dataset.room;
+    if (transition) return;
+    if (room === state.room) { sfx('click'); leva.jigV += 16; return; }
+    if (seq) { sfx('error'); toast('Лева занят — подожди секундочку!', 'warn', '⏳'); return; }
+    ensureAudio(); sfx('click');
+    goToRoom(room);
+  });
+
+  el.outfitGrid.addEventListener('click', e => {
+    const card = e.target.closest('.outfit-card'); if (!card) return;
+    selectOutfit(card.dataset.outfit);
+  });
+
+  $('#nameSubmit').addEventListener('click', submitName);
+  $('#nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitName(); } });
+  $('#renameBtn').addEventListener('click', () => { ensureAudio(); sfx('click'); openNameModal(false); });
+  $('#wardrobeBtn').addEventListener('click', () => { renderOutfitGrid(); openModal(el.wardrobeModal); sfx('click'); });
+  $('#helpBtn').addEventListener('click', () => { openModal(el.helpModal); sfx('click'); });
+  el.soundBtn.addEventListener('click', toggleSound);
+  $('#resetBtn').addEventListener('click', handleResetClick);
+
+  document.addEventListener('click', e => {
+    const closer = e.target.closest ? e.target.closest('[data-close]') : null;
+    if (closer) {
+      const m = document.getElementById(closer.dataset.close);
+      if (m) { m.classList.remove('show'); sfx('click'); }
+      return;
+    }
+    if (e.target && e.target.classList && e.target.classList.contains('modal')) {
+      if (e.target === el.nameModal && !started) return;
+      e.target.classList.remove('show');
+      sfx('click');
+    }
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      for (const m of [el.wardrobeModal, el.helpModal]) if (m.classList.contains('show')) { m.classList.remove('show'); sfx('click'); }
+      return;
+    }
+    if (e.key === 'Enter' && el.nameModal.classList.contains('show') && document.activeElement !== $('#nameInput')) {
+      e.preventDefault(); submitName();
+    }
+  });
+
+  cv.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerCancel);
+  window.addEventListener('blur', () => { if (dragState) onPointerCancel({ pointerId: dragState.id }); });
+  cv.addEventListener('pointerleave', () => {
+    if (!dragState || !dragState.active) {
+      cv.style.cursor = 'default'; leva.hoverZone = null; leva.tLookX = 0; leva.tLookY = 0;
+    }
+  });
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('pagehide', () => saveState());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveState(); });
+}
+
+function init() {
+  buildRoomBackgrounds();
+  leva.air = false; leva.bounce = 0;
+
+  if (hadSave) {
+    const mins = clamp((Date.now() - (state.savedAt || Date.now())) / 60000, 0, 60);
+    if (mins > 2) {
+      state.satiety = clamp(state.satiety - mins * .16, 10, 100);
+      state.mood = clamp(state.mood - mins * .1, 14, 100);
+      state.hygiene = clamp(state.hygiene - mins * .12, 12, 100);
+    }
+    started = true;
+    const back = mins < 12 ? 'С возвращением!' : 'Ура, ты вернулся! Я скучал.';
+    setBubble(back, 3.4);
+    if (mins > 6) toast('Лева скучал без тебя!', 'info', '🐾');
+    idleTalkT = 14;
+  } else {
+    idleTalkT = 12;
+  }
+
+  renderOutfitGrid();
+  renderRoomDock();
+  renderedActionsKey = '';
+  renderActions(true);
+  resize();
+  updateHUD();
+  wireEvents();
+  if (!hadSave) openNameModal(true);
+  lastTs = 0;
+  requestAnimationFrame(tick);
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
 
 
 

@@ -1,0 +1,258 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Глубина</title><style>
+:root{--a:#0c1230;--b:#162252;--c:#274078;--w:#1d3a78;--ink:#e9eefb;--m:#93a4c8;--p:rgba(18,28,58,.74);--card:#233a6e;--ln:#37508c;--g:#3fe0a0;--y:#ffc35b;--r:#ff5b6e}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0a0f26;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+#sea{position:fixed;inset:0;width:100%;height:100%}
+.hud{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;gap:8px;z-index:6;pointer-events:none}
+.chip{pointer-events:auto;background:var(--p);border:1px solid var(--ln);border-radius:13px;padding:8px 14px;font-size:13.5px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.45);backdrop-filter:blur(8px);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.chip b{font-size:14.5px}.coin{color:#ffd97a}.muted{color:var(--m);font-size:11px;font-weight:400}
+.xpbar{position:absolute;left:14px;right:14px;bottom:78px;height:9px;border-radius:5px;background:rgba(0,0,0,.45);border:1px solid var(--ln);overflow:hidden;z-index:6}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fe0a0,#7a8cff);transition:width .5s ease}
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column}
+.topbar{height:62px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:10px;z-index:8}
+.title{font-size:19px;font-weight:800;background:linear-gradient(90deg,#9fc0ff,#b79bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.body{flex:1;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}.screen.active{display:flex}
+.screen.center{align-items:center;justify-content:center}
+.panel{position:absolute;top:0;bottom:0;width:min(390px,92vw);right:0;z-index:20;background:linear-gradient(180deg,rgba(14,22,48,.96),rgba(10,16,36,.98));border-left:1px solid var(--ln);transform:translateX(104%);transition:transform .4s cubic-bezier(.2,.8,.2,1);overflow-y:auto;box-shadow:-20px 0 56px rgba(0,0,0,.6)}
+.panel.in{transform:translateX(0)}
+.panel h2{margin:18px 20px 4px;font-size:19px}
+.panel .close{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid var(--ln);background:var(--card);font-size:17px;cursor:pointer;line-height:30px;text-align:center}
+.tabs{display:flex;gap:5px;margin:8px 20px 16px;background:rgba(0,0,0,.35);border-radius:10px;padding:3px}
+.tabs button{flex:1;padding:8px;border-radius:8px;border:0;background:transparent;color:var(--m);font-weight:700;font-size:13.5px;cursor:pointer}
+.tabs button.on{background:linear-gradient(90deg,#3a5fb8,#6a5bc0);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:11px;padding:0 20px 22px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:15px;overflow:hidden;cursor:pointer;transition:transform .15s;position:relative}
+.card:active{transform:scale(.97)}.card.shine{box-shadow:0 0 0 1px rgba(255,255,255,.12),0 8px 26px rgba(90,80,200,.22)}
+.card .art{height:88px;position:relative;overflow:hidden}
+.card .art canvas{position:absolute;inset:0;width:100%;height:100%}
+.card .bd{padding:9px 11px 11px}
+.card .nm{font-weight:800;font-size:13.5px;line-height:1.2}
+.card .rt{font-size:10.5px;font-weight:700;margin-top:2px;letter-spacing:.3px}
+.card .desc{font-size:11px;color:var(--m);margin-top:5px;line-height:1.32}
+.card .st{font-size:10.5px;color:var(--m);margin-top:6px;line-height:1.45}
+.card .pr{margin-top:8px;font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.card.locked .art{filter:grayscale(1) brightness(.55)}
+.btn{border:0;border-radius:11px;padding:11px 17px;font-size:14.5px;font-weight:800;cursor:pointer;color:#fff;background:linear-gradient(135deg,#3a6fd8,#6a5bc0);box-shadow:0 6px 16px rgba(90,80,200,.35);transition:transform .14s;letter-spacing:.3px}
+.btn:active{transform:scale(.96)}.btn.ghost{background:var(--card);border:1px solid var(--ln);box-shadow:none;color:var(--ink)}
+.btn.good{background:linear-gradient(135deg,#18b88a,#3fe0a0)}.btn.warn{background:linear-gradient(135deg,#e0a33c,#ffc35b);color:#241a00}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.meter{position:relative;width:min(220px,82vw);height:32px;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.55);border:1px solid var(--ln);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.meter .fill{position:absolute;inset:0;background:linear-gradient(90deg,#123a6e 0%,#3a6fd8 25%,#7a8cff 50%,#3a6fd8 75%,#123a6e 100%)}
+.meter .zone{position:absolute;top:2px;bottom:2px;border-radius:7px;box-shadow:inset 0 0 12px rgba(63,224,160,.4)}
+.meter .zone.bad{box-shadow:inset 0 0 12px rgba(255,91,110,.25)}
+.meter .th{position:absolute;top:-2px;bottom:-2px;width:4px;background:#fff;border-radius:3px;box-shadow:0 0 10px rgba(255,255,255,.85);left:0}
+.meter .lb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#dbe6ff;mix-blend-mode:difference;z-index:2}
+.hint{font-size:12.5px;color:var(--m);text-align:center;margin-top:12px;line-height:1.45}
+.big{font-size:24px;font-weight:900;text-align:center;background:linear-gradient(90deg,#9fc0ff,#e0b4ff);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.15}
+.center-card{width:min(330px,86vw);background:var(--p);border:1px solid var(--ln);border-radius:20px;padding:22px 20px;text-align:center;box-shadow:0 22px 56px rgba(0,0,0,.6);backdrop-filter:blur(10px)}
+.catch-art{position:relative;width:100%;aspect-ratio:1.35;overflow:hidden;border-radius:13px;margin:4px auto}
+.catch-art canvas{position:absolute;inset:0}
+#toasts{position:absolute;bottom:100px;left:14px;right:14px;z-index:12;display:flex;flex-direction:column;gap:7px;align-items:center}
+.toast{background:var(--p);border:1px solid var(--ln);border-radius:11px;padding:10px 17px;font-size:13px;font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,.5);backdrop-filter:blur(8px);max-width:330px;text-align:center;animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{transform:translateY(12px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.rl{display:flex;flex-wrap:wrap;gap:7px;margin:6px 20px 12px}
+.rl span{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:18px;background:rgba(0,0,0,.35);border:1px solid var(--ln)}
+.fight{width:min(350px,88vw);background:var(--p);border:1px solid var(--ln);border-radius:18px;padding:20px 18px;box-shadow:0 20px 50px rgba(0,0,0,.6);backdrop-filter:blur(10px)}
+.tension{height:44px;border-radius:10px;background:rgba(0,0,0,.55);border:1px solid var(--ln);position:relative;overflow:hidden;margin:5px 0 12px}
+.tension .g{position:absolute;top:0;bottom:0;width:19%;background:linear-gradient(90deg,#18b88a,#3fe0a0);opacity:.4;left:40.5%}
+.tension .g.l{left:0;background:linear-gradient(90deg,#ff5b6e,#ff9b6e)}
+.tension .g.r{right:0;background:linear-gradient(90deg,#ff9b6e,#ff5b6e)}
+.tension .nd{position:absolute;top:-4px;bottom:-4px;width:5px;background:#fff;border-radius:3px;box-shadow:0 0 12px rgba(255,255,255,.9);left:50%}
+.tension .mk{position:absolute;inset:0;display:flex;font-size:8.5px;color:rgba(255,255,255,.3);align-items:center;justify-content:space-between;padding:0 7px}
+.pi{display:flex;justify-content:space-between;font-size:11.5px;color:var(--m);margin-bottom:3px}
+.winbar{height:9px;border-radius:5px;background:rgba(0,0,0,.45);border:1px solid var(--ln);overflow:hidden}
+.winbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffc35b,#ff8a3d);transition:width .09s linear}
+footer{position:absolute;left:14px;right:14px;bottom:10px;display:flex;justify-content:center;gap:9px;z-index:7}
+.scroll{overflow-y:auto;flex:1}.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:var(--ln);border-radius:3px}
+.fcc{font-size:11.5px;color:var(--m);margin-left:auto}
+@media(max-width:520px){.panel{width:100vw;border-left:none;border-radius:14px 14px 0 0;top:auto;bottom:0;height:min(80vh,500px);transform:translateY(104%)} .panel.in{transform:translateY(0)} footer{display:none} .xpbar{bottom:6px}}
+</style></head><body>
+<canvas id="sea"></canvas>
+<div class="hud"><div class="chip"><b class="coin" id="money">$40</b><span class="muted">монеты</span></div><div class="chip"><b id="lvl">1 ур.</b><span class="muted" id="xpN">0/90</span></div><div class="chip"><b id="fishN">0</b><span class="muted">рыб</span></div></div>
+<div class="xpbar"><i id="xpF"></i></div>
+<div class="wrap"><div class="topbar"><div class="title">🎣 Глубина</div><div id="topBtns"></div></div>
+<div class="body">
+<div class="screen active" id="scr-main">
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:calc(13vh + 8px);pointer-events:none" id="pierO">
+    <button class="btn" id="btnCast" style="pointer-events:auto;font-size:16px;padding:15px 32px">Закинуть удочку</button>
+    <div class="hint" style="pointer-events:none">Зажми — отпусти, когда ползунок в <b style="color:var(--g)">зелёной зоне</b>. Удочка решает, как далеко.</div>
+  </div>
+  <footer style="pointer-events:auto"><button class="btn ghost" data-p="shop">Магазин</button><button class="btn ghost" data-p="bestiary">Бестиарий</button><button class="btn ghost" data-p="profile">Профиль</button></footer>
+</div>
+<div class="screen center" id="scr-cast"><div class="big" style="margin-bottom:16px">Заброс</div><div class="meter" id="castM"><div class="fill"></div><div class="zone" id="castZ"></div><div class="th" id="castT"></div><div class="lb">СИЛА</div></div><div class="hint">Отпусти — поплавок полетит по дуге. Чем лучше удочка, тем шире зона и дальше заброс.</div></div>
+<div class="screen center" id="scr-wait"><div class="center-card" style="padding:20px"><div class="big" style="font-size:20px" id="wT">Тишина над водой</div><div class="hint" id="wH">Поплавок качается… скоро клюнет.</div><button class="btn" id="btnHook" style="margin-top:14px;display:none;pointer-events:auto">Подсечь!</button></div></div>
+<div class="screen center" id="scr-fight"><div class="fight"><div class="row"><div style="font-weight:800" id="fN">—</div><div class="rt" id="fR">—</div></div><div class="pi"><span>Вымотать</span><span id="fT">—</span></div><div class="winbar"><i id="fW"></i></div><div class="tension"><div class="g"></div><div class="g l"></div><div class="g r"></div><div class="mk"><span>сорвалась</span><span style="opacity:0">·</span><span>обрыв</span></div><div class="nd" id="fNdl"></div></div><button class="btn hold-btn good" id="btnPull" style="width:100%;padding:16px">Тянуть — держи</button><div class="hint" style="margin-top:9px">Не дай натяжению упасть в красное и не рви вверх — держи в зелёном</div></div></div>
+<div class="screen center" id="scr-catch"><div class="center-card"><div class="catch-art" id="cArt"><canvas></canvas></div><div class="big" style="font-size:20px;margin-top:12px" id="cN">—</div><div class="rt" id="cR">—</div><div class="hint" id="cM" style="margin-top:5px"></div><div class="row" style="margin-top:13px"><button class="btn ghost" id="btnAgain">Ещё раз</button><button class="btn" id="btnBag">В садок</button></div></div></div>
+<div class="panel" id="pan-shop"><button class="close" data-x>×</button><h2>Магазин</h2><div class="tabs"><button data-t="rods" class="on">Удочки</button><button data-t="baits">Приманки</button></div><div class="scroll"><div class="grid" id="gRods"></div><div class="grid" id="gBaits" style="display:none"></div></div></div>
+<div class="panel" id="pan-bestiary"><button class="close" data-x>×</button><h2>Бестиарий <span class="fcc" id="bC"></span></h2><div class="rl" id="rF"></div><div class="scroll"><div class="grid" id="gBes"></div></div></div>
+<div class="panel" id="pan-profile"><button class="close" data-x>×</button><h2>Профиль</h2><div class="scroll" style="padding:0 20px 22px"><div class="center-card" style="margin-top:4px"><div style="font-size:42px;font-weight:900;background:linear-gradient(90deg,#9fc0ff,#e0b4ff);-webkit-background-clip:text;background-clip:text;color:transparent" id="pL">1</div><div style="color:var(--m);font-size:12.5px;margin-top:2px">уровень рыбака</div><div class="winbar" style="margin:10px 0 5px"><i id="pX"></i></div><div class="hint" id="pXT"></div></div><div class="card" style="margin-top:12px"><div class="bd"><div class="nm">Экипировано</div><div class="row" style="margin-top:7px"><span class="muted">Удочка</span><b id="pRod"></b></div><div class="row"><span class="muted">Приманка</span><b id="pBait"></b></div></div></div><div class="card" style="margin-top:12px"><div class="bd"><div class="nm">Статистика</div><div class="st" id="pSt" style="margin-top:7px"></div></div></div><div style="margin-top:16px;text-align:center"><button class="btn ghost" id="btnReset" style="font-size:12.5px;padding:8px 15px">Сбросить улов</button></div></div></div>
+</div></div><div id="toasts"></div>
+<script>
+"use strict";
+const RAR=[
+ {k:"common",n:"Обычный",c:"#a8b8d0",gl:"rgba(170,186,210,.2)",mt:1.00},
+ {k:"rare",n:"Редкий",c:"#3ea8ff",gl:"rgba(62,168,255,.24)",mt:.55},
+ {k:"epic",n:"Эпический",c:"#b06bff",gl:"rgba(176,107,255,.28)",mt:.30},
+ {k:"legend",n:"Легендарный",c:"#ffb83d",gl:"rgba(255,184,61,.3)",mt:.14},
+ {k:"mythic",n:"Мифический",c:"#ff5b8f",gl:"rgba(255,91,143,.32)",mt:.05},
+ {k:"secret",n:"Секретный",c:"#00e5ff",gl:"rgba(0,229,255,.34)",mt:.006},
+],RK={};RAR.forEach(r=>RK[r.k]=r);
+const RODS=[
+ {id:"twig",n:"Веточка",rg:[6,22],dp:[.2,.5],zn:[.56,.78],sp:1.15,pw:1.00,c:0,d:"Отломил у ивы. Ловит у берега, у поверхности."},
+ {id:"bamboo",n:"Бамбуковая",rg:[10,34],dp:[.3,.7],zn:[.52,.80],sp:1.00,pw:1.25,c:120,d:"Классика. Достаёт до середины плёса."},
+ {id:"steel",n:"Стальной бланк",rg:[14,46],dp:[.4,.85],zn:[.50,.82],sp:.88,pw:1.55,c:460,d:"Жёсткий, тяжёлый. Берёт глубину."},
+ {id:"graphite",n:"Графит",rg:[18,58],dp:[.45,.95],zn:[.48,.84],sp:.78,pw:1.90,c:1150,d:"Чувствительный и дальнобойный."},
+ {id:"carbon",n:"Карбон-X",rg:[24,74],dp:[.5,1.15],zn:[.46,.86],sp:.68,pw:2.35,c:2900,d:"Кидает за горизонт, тонет быстро."},
+ {id:"levi",n:"Левиафан",rg:[30,96],dp:[.55,1.35],zn:[.42,.90],sp:.55,pw:3.00,c:6800,d:"Вырезан из кости морского царя. Так говорят."},
+],BAIT=[
+ {id:"worm",n:"Червь",c:5,df:1.00,m:{common:1,rare:1,epic:.9,legend:.7,mythic:.5},d:"Живая классика. Любая рыба не прочь."},
+ {id:"corn",n:"Кукуруза",c:12,df:.95,m:{common:.9,rare:1.2,epic:1,legend:.8,mythic:.6},d:"Сладкое — для капризной форели и леща."},
+ {id:"spoon",n:"Блесна",c:30,df:1.15,m:{common:.6,rare:1.1,epic:1.3,legend:1,mythic:.7},d:"Играет в толще. Хищник звереет."},
+ {id:"frog",n:"Лягушка",c:55,df:1.05,m:{common:.5,rare:.9,epic:1.2,legend:1.3,mythic:.8},d:"Ночью у кувшинок щука сходит с ума."},
+ {id:"squid",n:"Светящийся кальмар",c:120,df:1.25,m:{common:.3,rare:.7,epic:1.1,legend:1.4,mythic:1.2},d:"Глубоководный свет. Тянет редких со дна."},
+ {id:"tear",n:"Слеза луны",c:420,df:1.35,m:{common:.15,rare:.4,epic:.9,legend:1.3,mythic:1.6},d:"Растворяется лунной дорожкой. Для тех, кто на глубине."},
+];
+const FISH=[
+ {id:"roach",n:"Плотва",r:"common",dst:[0,26],dp:[.15,.55],sh:"round",cl:["#9aa8c8","#d6dce8"],pt:"dots",mn:.18,mx:.62,pr:6,tm:1.6,w:"близко · поверхность",d:"Серебристая стайная кроха. Держится у берега, в тёплой воде."},
+ {id:"perch",n:"Речной окунь",r:"common",dst:[4,32],dp:[.3,.7],sh:"fusiform",cl:["#3f6d8c","#7fb0d6"],pt:"stripes",mn:.22,mx:.95,pr:9,tm:1.9,w:"близко · середина",d:"Полосатый разбойник. Берёт на блесну в толще воды."},
+ {id:"crucian",n:"Карась",r:"common",dst:[0,22],dp:[.4,.8],sh:"round",cl:["#7a8c5a","#c8d4a8"],pt:"none",mn:.3,mx:1.6,pr:11,tm:2.2,w:"близко · середина",d:"Тёмно-золотистый, ленивый. Любит илистое дно и кукурузу."},
+ {id:"ruffe",n:"Ёрш",r:"common",dst:[6,30],dp:[.55,.95],sh:"fusiform",cl:["#6e7a8c","#b8c2d0"],pt:"dots",mn:.08,mx:.32,pr:7,tm:1.7,w:"близко · глубина",d:"Колючий малёк, что вечно висит на крючке первым."},
+ {id:"trout",n:"Радужная форель",r:"rare",dst:[12,44],dp:[.3,.65],sh:"fusiform",cl:["#5a9cc8","#e8b8a8"],pt:"dots",mn:.6,mx:2.4,pr:46,tm:2.4,w:"средне · середина",d:"Мраморное тело с розовой полосой. Прыгает, выплёвывает крючок."},
+ {id:"pike",n:"Щука",r:"rare",dst:[10,40],dp:[.4,.8],sh:"fusiform",cl:["#6e8a5a","#a8c08c"],pt:"mottle",mn:1.2,mx:6.5,pr:72,tm:2.8,w:"средне · середина",d:"Торпеда с зубами. У кувшинок на лягушку — без промаха."},
+ {id:"zander",n:"Судак",r:"rare",dst:[16,50],dp:[.6,.95],sh:"fusiform",cl:["#4a6278","#9aa8c0"],pt:"stripes",mn:.9,mx:4.2,pr:68,tm:2.9,w:"средне · глубина",d:"Ночной охотник с фосфорным взглядом. Глубина и блесна."},
+ {id:"bream",n:"Лещ",r:"rare",dst:[8,36],dp:[.6,1.0],sh:"flat",cl:["#7a7a5a","#d0c8a0"],pt:"none",mn:.7,mx:2.9,pr:50,tm:2.6,w:"средне · глубина",d:"Широкий, бронзовый, горбатый. Лениво идёт на кукурузу со дна."},
+ {id:"salmon",n:"Атлантический лосось",r:"epic",dst:[20,56],dp:[.4,.8],sh:"fusiform",cl:["#b0785a","#e8c8a0"],pt:"mottle",mn:3,mx:11,pr:190,tm:3.6,w:"далеко · середина",d:"Серебро моря, идущее вверх по реке. Сопротивляется до последнего."},
+ {id:"taimen",n:"Таймень",r:"epic",dst:[24,62],dp:[.5,.9],sh:"fusiform",cl:["#8c6a4a","#c8a88c"],pt:"dots",mn:5,mx:22,pr:310,tm:4,w:"далеко · середина",d:"Царь сибирских рек. Красные плавники, тёмная спина, нрав."},
+ {id:"eel",n:"Электрический угорь",r:"epic",dst:[14,46],dp:[.7,1.1],sh:"eel",cl:["#5a6e4a","#a0b08c"],pt:"stripes",mn:1.5,mx:5.5,pr:165,tm:3.7,w:"средне · глубоко",d:"Длинный, мускулистый, с разрядом. С тёмного дна бьёт током."},
+ {id:"grouper",n:"Морской окунь-крокодил",r:"epic",dst:[22,58],dp:[.75,1.15],sh:"fusiform",cl:["#4a6a78","#8ca8b8"],pt:"mottle",mn:2,mx:9,pr:180,tm:3.8,w:"далеко · глубоко",d:"Зубастая пасть, алый кант на плавниках. Сторожит ямы."},
+ {id:"wels",n:"Сом-гигант",r:"legend",dst:[24,70],dp:[.8,1.25],sh:"round",cl:["#3a4250","#7a8290"],pt:"mottle",mn:18,mx:95,pr:880,tm:5.2,w:"далеко · глубоко",d:"Усатый хозяин ямы. Слышишь, как ворочается на дне, — это он."},
+ {id:"sturgeon",n:"Сибирский осётр",r:"legend",dst:[26,72],dp:[.85,1.3],sh:"fusiform",cl:["#5a6270","#b8c0cc"],pt:"plates",mn:6,mx:28,pr:760,tm:5,w:"далеко · глубоко",d:"Костяной панцирь, доисторический профиль. Рвёт леску в сторону."},
+ {id:"beluga",n:"Белуга",r:"legend",dst:[30,80],dp:[.9,1.35],sh:"round",cl:["#a8aab0","#e6e6ea"],pt:"none",mn:20,mx:140,pr:1250,tm:5.6,w:"далеко · глубоко",d:"Великая странница устья. Тёмная спина, белое брюхо, тихая сила."},
+ {id:"goldcarp",n:"Золотой карп",r:"legend",dst:[6,30],dp:[.3,.7],sh:"round",cl:["#d8a830","#ffe8a0"],pt:"glow",mn:.9,mx:3.4,pr:640,tm:4.6,w:"близко · середина",d:"Старое прудовое золото. Видит один рыбак из тысячи — перед закатом."},
+ {id:"leviathan",n:"Левиафан-угорь",r:"mythic",dst:[34,96],dp:[1,1.4],sh:"eel",cl:["#243a5a","#5a7aa8"],pt:"stripes",mn:40,mx:220,pr:3200,tm:6.8,w:"за горизонтом · бездна",d:"Тело длиннее лодки, пасть-воронка с тремя рядами зубов."},
+ {id:"angler",n:"Кракелюс",r:"mythic",dst:[28,84],dp:[1.05,1.4],sh:"round",cl:["#3a2a4a","#7058a0"],pt:"glow",mn:5,mx:18,pr:1900,tm:6.4,w:"далеко · бездна",d:"Глубоководный удильщик. Фонарик на усике мигает в такт твоему сердцу."},
+ {id:"jelly",n:"Лунная медуза",r:"mythic",dst:[12,52],dp:[.1,.45],sh:"jelly",cl:["#7aa8c8","#d8ecff"],pt:"glow",mn:.4,mx:2.2,pr:980,tm:5.8,w:"средне · поверхность",d:"Прозрачный купол, светящийся след. Не рыба вовсе, но в садке ей место."},
+ {id:"mola",n:"Царь-рыба",r:"mythic",dst:[30,88],dp:[.6,1],sh:"flat",cl:["#8c7a90","#c8b8d0"],pt:"mottle",mn:30,mx:180,pr:2600,tm:7,w:"далеко · середина",d:"Диск размером с колесо телеги, клюв и вечное удивление."},
+ {id:"breath",n:"Последний вздох океана",r:"secret",dst:[40,100],dp:[1.1,1.45],sh:"boss",cl:["#3a8aa8","#9fe0e8"],pt:"glow",mn:120,mx:480,pr:9500,tm:9,w:"за горизонтом · бездна",d:"Её нет в старых книгах. Видели раз в поколение — когда луна над самой глубокой ямой."},
+];
+const SK="glubina_save_v1",DEF={money:40,xp:0,level:1,caught:{},inv:{rods:["twig"],baits:{worm:6}},eq:{rod:"twig",bait:"worm"},st:{caught:0,money:0,breaks:0,escapes:0,casts:0}};
+let S;try{S=JSON.parse(localStorage.getItem(SK))||{}}catch(e){S={}}Object.keys(DEF).forEach(k=>{if(!(k in S))S[k]=JSON.parse(JSON.stringify(DEF[k]))});if(!S.caught)S.caught={};if(!S.inv)S.inv={rods:["twig"],baits:{worm:6}};if(!S.eq)S.eq={rod:"twig",bait:"worm"};
+const $=s=>document.querySelector(s),W=()=>window.innerWidth,H=()=>window.innerHeight,CX=$("#sea").getContext("2d");
+let DPR=Math.min(window.devicePixelRatio||1,2),SC={t:0,fx:.5,fy:.55,rip:0,hook:0,st:[]};
+function resize(){const c=$("#sea");DPR=Math.min(window.devicePixelRatio||1,2);c.width=W()*DPR;c.height=H()*DPR;SC.st=[];const n=Math.round(W()/75);for(let i=0;i<n;i++)SC.st.push({x:Math.random(),y:Math.random()*.4, r:Math.random()*1.4+.5,s:Math.random()*.6+.4,p:Math.random()*Math.PI*2})}window.addEventListener("resize",resize);resize();
+const moneyEl=$("#money"),lvlEl=$("#lvl"),xpN=$("#xpN"),fN=$("#fishN"),xpF=$("#xpF");
+function lx(l){return Math.round(90+(l-1)*110+Math.pow(l-1,1.6)*40)}
+function hud(){moneyEl.textContent="$"+S.money;lvlEl.textContent=S.level+" ур.";const need=lx(S.level);xpN.textContent=S.xp+"/"+need;xpF.style.width=Math.min(100,S.xp/need*100)+"%";fN.textContent=Object.keys(S.caught).length}
+function addXp(n){S.xp+=n;while(S.xp>=lx(S.level)){S.xp-=lx(S.level);S.level++;toast("🎖 Уровень "+S.level+" — заброс дальше")}hud();save()}
+function addM(n){S.money+=n;S.st.money+=Math.max(0,n);hud();save()}
+const rodById=id=>RODS.find(r=>r.id===id),baitById=id=>BAIT.find(b=>b.id===id),fishById=id=>FISH.find(f=>f.id===id),rkOf=f=>RK[f.r];
+function ownedRod(id){return S.inv.rods.includes(id)}
+function save(){try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
+function unlock(id){if(!(id in S.caught))S.caught[id]={count:0,best:0}}
+function record(id,w){unlock(id);S.caught[id].count++;if(w>S.caught[id].best)S.caught[id].best=w}
+let AC=null;function aud(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function beep(f,d,t="sine",v=.18,to=null){const a=aud();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;g.connect(a.destination);o.connect(g);const T=a.currentTime;if(to)o.frequency.exponentialRampToValueAtTime(to,T+d*.9);g.gain.exponentialRampToValueAtTime(.0001,T+d);o.start(T);o.stop(T+d+.02)}
+const SFX={c:()=>beep(180,.22,"triangle",.16,620),s:()=>{beep(330,.15,"sine",.13,160);setTimeout(()=>beep(240,.24,"sine",.09,115),85)},b:()=>{beep(540,.1,"square",.11,210);setTimeout(()=>beep(430,.14,"square",.13,175),120)},p:()=>beep(300,.07,"triangle",.07,430),w:()=>{beep(520,.15,"triangle",.15,660);setTimeout(()=>beep(660,.17,"triangle",.15,930),140);setTimeout(()=>beep(830,.28,"triangle",.17,1250),310)},br:()=>{beep(240,.35,"sawtooth",.15,90);setTimeout(()=>beep(160,.4,"sawtooth",.13,68),130)},sh:()=>beep(700,.13,"triangle",.11,950),cl:()=>beep(600,.06,"triangle",.07,770)};
+let TO=[];function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;$("#toasts").appendChild(d);TO.push({e:d,t:Date.now()+3200});if(TO.length===1)tickT();SFX.sh()}
+function tickT(){const now=Date.now();while(TO.length){if(TO[0].t<now){TO[0].e.remove();TO.shift()}else break}if(TO.length)requestAnimationFrame(tickT)}
+/* ================= СЦЕНА ================= */
+function drawFish(ctx,x,y,w,h,sh,cl,pt,glow,flip,t){ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.scale(w/100,h/100);
+  const g=ctx.createLinearGradient(-50,0,50,0);g.addColorStop(0,cl[0]);g.addColorStop(1,cl[1]);ctx.fillStyle=g;
+  if(sh==="jelly"){ctx.beginPath();ctx.ellipse(0,-18,34,42,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="rgba(255,255,255,.55)";for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(-14+i*7,-30,4,0,Math.PI*2);ctx.fill()}if(glow){ctx.filter="brightness(1.5)";ctx.beginPath();ctx.ellipse(0,-20,26,34,0,0,Math.PI*2);ctx.fillStyle="rgba(180,220,255,.25)";ctx.fill()}}
+  else if(sh==="eel"){ctx.beginPath();ctx.moveTo(-50,0);ctx.quadraticCurveTo(-20,-14,10,-6);ctx.quadraticCurveTo(30,-10,48,0);ctx.quadraticCurveTo(30,10,10,6);ctx.quadraticCurveTo(-20,14,-50,0);ctx.fill();ctx.fillStyle=cl[1];ctx.beginPath();ctx.arc(40,-2,8,0,Math.PI*2);ctx.fill()}
+  else if(sh==="flat"){ctx.beginPath();ctx.ellipse(0,0,52,30,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=cl[1];ctx.beginPath();ctx.ellipse(-10,-6,16,11,-.2,0,Math.PI*2);ctx.fill()}
+  else if(sh==="boss"){ctx.beginPath();ctx.ellipse(0,0,56,40,.12,0,Math.PI*2);ctx.fill();ctx.fillStyle=cl[1];ctx.beginPath();ctx.ellipse(-18,-8,22,18,.3,0,Math.PI*2);ctx.fill();ctx.fillStyle="#7fb8c8";ctx.beginPath();ctx.arc(34,-6,9,0,Math.PI*2);ctx.fill()}
+  else if(sh==="round"){ctx.beginPath();ctx.ellipse(0,0,40,34,0,0,Math.PI*2);ctx.fill()}else{ctx.beginPath();ctx.ellipse(0,0,48,26,0,0,Math.PI*2);ctx.fill()}
+  ctx.fillStyle="#1a2030";ctx.beginPath();ctx.arc((sh==="eel"?38:30),-5,4.2,0,Math.PI*2);ctx.fill();ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc((sh==="eel"?39:31),-6,1.7,0,Math.PI*2);ctx.fill();
+  if(pt==="stripes"){ctx.strokeStyle="rgba(0,0,0,.30)";ctx.lineWidth=2.2;for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(-26,i*5);ctx.quadraticCurveTo(0,i*5+6,26,i*5);ctx.stroke()}}
+  if(pt==="dots"){ctx.fillStyle="rgba(0,0,0,.24)";for(let i=0;i<10;i++){const dx=(Math.random()*80-40),dy=(Math.random()*50-25);ctx.beginPath();ctx.arc(dx,dy,1.6+Math.random()*2,0,Math.PI*2);ctx.fill()}}
+  if(pt==="mottle"){ctx.fillStyle="rgba(0,0,0,.20)";for(let i=0;i<7;i++){ctx.beginPath();ctx.ellipse((Math.random()*80-40),(Math.random()*50-25),3+Math.random()*4,2+Math.random()*3,Math.random(),0,Math.PI*2);ctx.fill()}}
+  if(pt==="plates"){ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=1.6;for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(-12+i*8,-4,5+i*2,.3,1.2);ctx.stroke()}}
+  if(pt==="glow"){ctx.filter="brightness(1.35)";ctx.shadowColor=cl[1];ctx.shadowBlur=14}
+  ctx.restore();
+}
+function drawRodHook(ctx,x,y,len,ang,t){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.strokeStyle="rgba(90,110,160,.55)";ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,len);ctx.stroke();ctx.fillStyle="#e8c87a";ctx.beginPath();ctx.arc(0,len,5,0,Math.PI*2);ctx.fill();ctx.restore()}
+function frame(now){requestAnimationFrame(frame);const c=$("#sea"),ctx=CX,w=W(),h=H();SC.t=now/1000;const T=SC.t;
+  ctx.save();ctx.scale(DPR,DPR);const skyH=h*.6,shY=skyH;
+  const sg=ctx.createLinearGradient(0,0,0,skyH);sg.addColorStop(0,"#0b1029");sg.addColorStop(.55,"#172352");sg.addColorStop(1,"#2a437a");ctx.fillStyle=sg;ctx.fillRect(0,0,w,skyH);
+  SC.st.forEach(s=>{const a=.3+.35*Math.sin(T*900*s.p+s.s*1000);ctx.fillStyle="rgba(216,232,255,"+a.toFixed(2)+")";ctx.beginPath();ctx.arc(s.x*w,s.y*h*.9,s.r,0,Math.PI*2);ctx.fill()});
+  const lx_=w*.82,ly=h*.16,lr=h*.09;ctx.fillStyle="rgba(255,240,200,.9)";ctx.beginPath();ctx.arc(lx_,ly,lr,0,Math.PI*2);ctx.fill();ctx.fillStyle="rgba(255,245,215,.28)";ctx.beginPath();ctx.arc(lx_,ly,lr*1.7,0,Math.PI*2);ctx.fill();
+  const wg=ctx.createLinearGradient(0,skyH,0,h);wg.addColorStop(0,"#1d3a78");wg.addColorStop(.35,"#2b5fa8");wg.addColorStop(1,"#0f2347");ctx.fillStyle=wg;ctx.fillRect(0,skyH,w,h-skyH);
+  for(let i=0;i<7;i++){const off=(T*20+i*90)%(w+60)-30;ctx.fillStyle="rgba(40,90,170,.28)";ctx.beginPath();ctx.ellipse(off,skyH+18+i*34,58,7,0,0,Math.PI*2);ctx.fill()}
+  for(let i=0;i<5;i++){const off=(T*14+i*130)%(w+80)-40;ctx.fillStyle="rgba(30,70,140,.22)";ctx.beginPath();ctx.ellipse(off,skyH+46+i*42,70,9,0,0,Math.PI*2);ctx.fill()}
+  const bobX=w*SC.fx,bobY=skyH+SC.fy*(h-skyH*.9)+Math.sin(T*2.4)*6+Math.sin(T*5)*2;
+  ctx.fillStyle="rgba(255,230,180,.9)";ctx.beginPath();ctx.arc(bobX,bobY,7,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="rgba(255,245,210,.5)";ctx.beginPath();ctx.arc(bobX,bobY-9,9,0,Math.PI*2);ctx.fill();
+  if(state==="wait"||state==="casting"){drawRodHook(ctx,w*.5,h*.28,(Math.min(w,h)*.34+SC.hook*40),-.25+Math.sin(T*3)*.06,T)}
+  if(state==="fight"&&fight){const fx=w*(.3+.4*fight.ff),fy=skyH+.4+(h-skyH)*(.45+.4*fight.fy);const fl=Math.sin(T*6)*.5;ctx.filter="brightness(1.15)";drawFish(ctx,fx,fy,70,70,fight.f.sh,fight.f.cl,fight.f.pt,1,fl>0,T);ctx.filter="none"}
+  ctx.restore();
+}
+requestAnimationFrame(frame);
+/* ================= СОСТОЯНИЕ ИГРЫ ================= */
+let state="main";const scr={main:$("#scr-main"),cast:$("#scr-cast"),wait:$("#scr-wait"),fight:$("#scr-fight"),catch:$("#scr-catch")};
+function show(n){Object.values(scr).forEach(s=>s.classList.remove("active"));scr[n].classList.add("active");state=n}
+let cast=null,fight=null,catchF=null,waitT=null,baitTimer=null;
+function pickFish(){const rod=rodById(S.eq.rod),bait=baitById(S.eq.bait);let pool=[];FISH.forEach(f=>{const rk=rkOf(f);if(Math.random()>rk.mt)return;const dOk=f.dst[0]<=rod.rg[1]&&f.dst[1]>=rod.rg[0];const pOk=f.dp[0]<=rod.dp[1]*bait.df&&f.dp[1]>=rod.dp[0]*bait.df;if(dOk&&pOk)pool.push(f)});if(!pool)pool=FISH.filter(f=>f.r==="common");return pool[Math.floor(Math.random()*pool.length)]}
+function startCast(){if(waitT)return;SFX.c();show("cast");cast={p:0,dir:1,zone:rodById(S.eq.rod).zn.slice(),running:false};const z=$("#castZ");z.style.left=cast.zone[0]*100+"%";z.style.width=(cast.zone[1]-cast.zone[0])*100+"%";z.classList.remove("bad");$("#castT").style.left="0%";castAnim()}
+function castAnim(){if(state!=="cast")return;if(!cast)return;const m=$("#castT");cast.p+=cast.dir*(.011*document.getElementById("btnCast").disabled?1:1);if(cast.p>=1){cast.p=1;cast.dir=-1}if(cast.p<=0){cast.p=0;cast.dir=1}m.style.left=(cast.p*100)+"%";if(cast.p>=cast.zone[0]&&cast.p<=cast.zone[1])$("#castZ").classList.remove("bad");else $("#castZ").classList.add("bad");requestAnimationFrame(castAnim)}
+function finishCast(pressed){if(!cast)return;const v=cast.p;cast=null;show("wait");const rod=rodById(S.eq.rod);const pow=(v<.45?.45:v);const dist=rod.rg[0]+(rod.rg[1]-rod.rg[0])*pow;const dep=rod.dp[0]+(rod.dp[1]-rod.dp[0])*pow;SC.fx=.15+.75*(dist/100);SC.fy=Math.min(.97,dep);S.st.casts++;save();
+  const f=pickFish();const rk=rkOf(f);const base=f.mn+(Math.random()*(f.mx-f.mn));const w=Math.round(base*100)/100;const bait=baitById(S.eq.bait);const bm=bait.m[f.r]||1;const time=f.tm*(1.1-bm*.25)*(0.85+Math.random()*.3);
+  $("#wT").textContent="Поплавок качается…";$("#wH").textContent="Где-то на "+Math.round(dist)+"% пути, глубина "+Math.round(dep*100)+"% · "+f.n+"?";$("#btnHook").style.display="none";
+  SFX.s();waitT=setTimeout(()=>{if(state!=="wait")return;$("#wT").textContent="Клюёт! 🐟";$("#wH").textContent="Жми — подсекай!";$("#btnHook").style.display="inline-block";SC.rip=1;SFX.b();baitTimer=setTimeout(()=>{if(state==="wait"){SFX.br();toast("💨 Рыба сорвалась. Слишком долго.");S.st.escapes++;save();show("main")}},5500)},time*1000);}
+function startFight(){if(!waitT)return;clearTimeout(waitT);waitT=null;clearTimeout(baitTimer);SFX.w();const f=lastFish;const rk=rkOf(f);const w=lastW;const time=f.tm*(0.9+Math.random()*.3);fight={f,w,time,win:0,t:0,ff:.5,fy:.5,pull:false};$("#fN").textContent(f.n);$("#fR").textContent(rk.n);$("#fR").style.color=rk.c;$("#fT").textContent=Math.ceil(time)+"с";$("#fW").style.width="0%";$("#fNdl").style.left="50%";show("fight");fightAnim()}
+function fightAnim(){if(state!=="fight"||!fight)return;const el=$("#fNdl");const target=fight.pull?(fight.fy+.05):(fight.fy-.035-Math.random()*.045);fight.fy+=(target-fight.fy)*.14;const mid=fight.fy;const pos=40.5+mid*58;const clamp=Math.max(2,Math.min(98,pos));el.style.left=clamp+"%";fight.t+=1/60;fight.win=Math.min(1,fight.win+1/(fight.time*60));$("#fW").style.width=(fight.win*100)+"%";$("#fT").textContent=Math.max(0,Math.ceil(fight.time-fight.t))+"с";
+  const z=clamp<30||clamp>78;const green=clamp>=40&&clamp<=62;
+  if(!fight.pull&&Math.random()<.03)fight.fy=Math.max(0,Math.min(1,fight.fy+(Math.random()-.5)*.12));
+  if(fight.win>=1){winFight();return}
+  if(z){SFX.br();toast("💥 Рыба ушла!");S.st.escapes++;save();show("main");fight=null;return}
+  requestAnimationFrame(fightAnim)}
+function winFight(){const f=fight.f,w=fight.w;const rk=rkOf(f);const money=Math.round(w* (f.pr/2) * (1+rk.mt));record(f.id,w);addM(money);addXp(Math.round(30*(1+rk.mt)+w*2));S.st.caught++;save();
+  $("#cN").textContent(f.n);$("#cR").textContent(rk.n+" · "+w+" кг");$("#cR").style.color=rk.c;$("#cM").textContent=rk.n+" · "+w+" кг · +$"+money+" · "+f.w;drawCatchArt(f);confetti();SFX.w();show("catch")}
+function drawCatchArt(f){const cv=$("#cArt canvas"),c=cv.getContext("2d");const W2=cv.clientWidth,H2=cv.clientHeight;cv.width=W2;cv.height=H2;const t=performance.now()/1000;const g=c.createLinearGradient(0,0,0,H2*1.3);g.addColorStop(0,"#123a6e");g.addColorStop(1,"#0a1838");c.fillStyle=g;c.fillRect(0,0,W2,H2);for(let i=0;i<40;i++){const x=(i*137+t*20)%(W2+40)-20,y=(i*97)%(H2*1.4)-H2*.4,s=2+((i*7)%5);c.fillStyle="rgba(180,215,255,"+(.15+.3*Math.sin(t*2+i)).toFixed(2)+")";c.beginPath();c.arc(x,y,s,0,Math.PI*2);c.fill()}
+  const flip=(f.sh==="flat"||f.sh==="boss")?0:1;drawFish(c,W2*.5,H2*.52,Math.min(W2*.5,W2*.5),Math.min(W2*.5,W2*.5),f.sh,f.cl,f.pt,1,flip>0,t);c.filter="none";
+  const rk=rkOf(f);c.font="700 26px system-ui";c.textAlign="center";c.shadowColor=rk.c;c.shadowBlur=20;c.fillStyle=rk.c;c.fillText("✦",W2*.84,H2*.34);c.shadowBlur=0}
+let CONF=[];function confetti(){CONF=[];for(let i=0;i<70;i++)CONF.push({x:Math.random()*W(),y:H()*-.2,vx:(Math.random()-.5)*4,vy:Math.random()*3+1,r:3+Math.random()*4,a:Math.random()*Math.PI*2,life:2+Math.random()*2.2,t:0});if(!confetti.running){confetti.running=true;tickC()}}
+confetti.running=false;function tickC(){if(!CONF.length){confetti.running=false;return}const cv=$("#sea"),ctx=CX,w=W(),h=H();let alive=0;CONF.forEach(p=>{p.t+=1/60;p.x+=p.vx;p.y+=p.vy;p.vy+=.22;p.a+=.08;if(p.t<p.life&&p.y<h+20){alive++;ctx.save();ctx.globalAlpha=.9-p.t/p.life;ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c||"#7a8cff";ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*.5);ctx.restore()}});CONF=CONF.filter(p=>p.t<p.life&&p.y<h+20);requestAnimationFrame(tickC)}
+/* ================= МАГАЗИН ================= */
+function paintShop(){const rods=$("#gRods"),baits=$("#gBaits");rods.innerHTML="";baits.innerHTML="";
+  RODS.forEach(r=>{const own=ownedRod(r.id);const eq=S.eq.rod===r.id;const el=document.createElement("div");el.className="card"+((own&&eq)?" shine":"")+(own?"":" locked");el.innerHTML=`<div class="art"><canvas></canvas></div><div class="bd"><div class="nm">${r.n}${eq?" · экипирована":""}</div><div class="rt" style="color:${own?rkOf({r:"common"}).c:"#7a8aa0"}">${own?(eq?"в руках":"есть"):"нет"}</div><div class="desc">${r.d}</div><div class="st">дальность ${r.rg[0]}–${r.rg[1]}% · глубина ${Math.round(r.dp[0]*100)}–${Math.round(r.dp[1]*100)}%</div><div class="pr"><span>${r.c? "$"+r.c:"в руках"}</span>${own?`<button class="btn ghost" style="font-size:11px;padding:6px 10px" data-eqr="${r.id}">экипировать</button>`:`<button class="btn" style="font-size:11px;padding:6px 12px" data-buyr="${r.id}" ${S.money<r.c?"disabled":""}>купить</button>`}</div></div>`;rods.appendChild(el)});
+  BAIT.forEach(b=>{const n=S.inv.baits[b.id]||0;const el=document.createElement("div");el.className="card"+(S.eq.bait===b.id?" shine":"");el.innerHTML=`<div class="art"><canvas></canvas></div><div class="bd"><div class="nm">${b.n}${S.eq.bait===b.id?" · на крючке":""}</div><div class="rt" style="color:#5aa0c8">запас: ${n}</div><div class="desc">${b.d}</div><div class="st">глубина ×${b.df.toFixed(2)} · тянет: ${Object.keys(b.m).map(k=>RK[k].n[0]+(b.m[k]>1?"↑":b.m[k]<1?"↓":"·")).join(" ")}</div><div class="pr"><span>${n>0?"на складе":"$"+b.c}</span>${n>0?(S.eq.bait===b.id?`<span class="muted">надета</span>`:`<button class="btn ghost" style="font-size:11px;padding:6px 10px" data-eqb="${b.id}">насадить</button>`):`<button class="btn" style="font-size:11px;padding:6px 12px" data-buyb="${b.id}" ${S.money<b.c?"disabled":""}>купить</button>`}</div></div>`;baits.appendChild(el)});
+  rods.querySelectorAll("canvas").forEach((cv,i)=>{const w=cv.clientWidth,h=cv.clientHeight;cv.width=w;cv.height=h;const c=cv.getContext("2d"),r=RODS[i];c.clearRect(0,0,w,h);drawFish(c,w*.5,h*.54,w*.62,h*.5,r.sh,["#3a5fb8","#7a8cff"],"none",0,1,0)});
+  baits.querySelectorAll("canvas").forEach((cv,i)=>{const w=cv.clientWidth,h=cv.clientHeight;cv.width=w;cv.height=h;const c=cv.getContext("2d"),b=BAIT[i];c.clearRect(0,0,w,h);drawFish(c,w*.5,h*.5,w*.55,h*.5,"round",[b.c?"#8aa0c8":"#c8a070","#e0d0b0"],"dots",0,1,0)});
+  if(S.eq.rod){}}
+/* ================= БЕСТИАРИЙ ================= */
+let besFilter="all";function paintBestiary(){const g=$("#gBes"),cnt=Object.keys(S.caught).length;$("#bC").textContent=cnt+"/"+FISH.length+" · открыто";
+  const f=FISH.filter(f=>besFilter==="all"||f.r===besFilter);g.innerHTML="";
+  f.forEach(fi=>{const have=fi.id in S.caught;const rk=rkOf(fi);const el=document.createElement("div");el.className="card"+(have?"":" locked");el.innerHTML=`<div class="art"><canvas></canvas></div><div class="bd"><div class="nm">${have?fi.n:"????"}</div><div class="rt" style="color:${rk.c}">${rk.n}${have?` · ${S.caught[fi.id].count} шт.`:" · скрыто"}</div><div class="desc">${have?fi.d:"Поймай, чтобы узнать, кто это."}</div>${have?`<div class="st">вес ${fi.mn}–${fi.mx} кг · цена ~$${Math.round(fi.pr*(1+rk.mt))} · ${fi.w}</div>`:`<div class="st">редкость: ${rk.n}</div>`}</div>`;g.appendChild(el)});
+  g.querySelectorAll("canvas").forEach((cv,i)=>{const w=cv.clientWidth,h=cv.clientHeight;cv.width=w;cv.height=h;const c=cv.getContext("2d");c.clearRect(0,0,w,h);if(f[i]&&(f[i].id in S.caught))drawFish(c,w*.5,h*.52,w*.5,h*.46,f[i].sh,f[i].cl,f[i].pt,1,1,0)})}
+function paintRarityFilters(){const b=$("#rF");b.innerHTML='<span data-fl="all" style="cursor:pointer;border:1px solid var(--ln)">все</span>';RAR.forEach(r=>{const s=document.createElement("span");s.textContent=r.n;s.dataset.fl=r.k;s.style.cursor="pointer";s.style.border="1px solid var(--ln)";s.style.color=r.c;b.appendChild(s)})}
+/* ================= ПРОФИЛЬ ================= */
+function paintProfile(){$("#pL").textContent=S.level;const need=lx(S.level);$("#pX").style.width=Math.min(100,S.xp/need*100)+"%";$("#pXT").textContent=S.xp+"/"+need+" опыта до "+(S.level+1)+" ур.";$("#pRod").textContent=rodById(S.eq.rod).n+" · дальность "+rodById(S.eq.rod).rg[1]+"%";$("#pBait").textContent=baitById(S.eq.bait).n+" · запас "+(S.inv.baits[S.eq.bait]||0);$("#pSt").innerHTML=`<div>🐟 Уловов: <b>${S.st.caught}</b></div><div>💰 Заработано: <b>$${S.st.money}</b></div><div>🎣 Забросов: <b>${S.st.casts}</b></div><div>💨 Сорвалось: <b>${S.st.escapes}</b></div><div>🪙 В кошельке: <b>$${S.money}</b></div>`;
+  const uniq=Object.keys(S.caught).length;$("#pSt").innerHTML+=`<div>📖 Открыто: <b>${uniq}/${FISH.length}</b></div>`}
+/* ================= СОБЫТИЯ ================= */
+$("#btnCast").addEventListener("pointerdown",e=>{e.preventDefault();if(waitT)return;document.getElementById("btnCast").disabled=true;startCast()});
+$("#btnCast").addEventListener("pointerup",e=>{e.preventDefault();document.getElementById("btnCast").disabled=false;finishCast(true)});
+$("#btnCast").addEventListener("pointerleave",()=>{if(document.getElementById("btnCast").disabled){document.getElementById("btnCast").disabled=false;finishCast(false)}});
+$("#btnHook").addEventListener("click",()=>{if(state==="wait"){lastFish=fight?fight.f:pickFishForWait();startFight_last()}});
+$("#btnPull").addEventListener("pointerdown",()=>{if(fight){fight.pull=true;SFX.p()}});
+$("#btnPull").addEventListener("pointerup",()=>{if(fight)fight.pull=false});
+$("#btnPull").addEventListener("pointerleave",()=>{if(fight)fight.pull=false});
+$("#btnAgain").addEventListener("click",()=>{show("main");SFX.cl()});
+$("#btnBag").addEventListener("click",()=>{show("main");toast("🐟 "+catchF+" в садке!");SFX.cl()});
+document.querySelectorAll("[data-p]").forEach(el=>el.addEventListener("click",()=>{openPanel(el.dataset.p);SFX.cl()}));
+document.querySelectorAll("[data-x]").forEach(el=>el.addEventListener("click",()=>{closePanel();SFX.cl()}));
+function openPanel(id){document.querySelectorAll(".panel").forEach(p=>p.classList.remove("in"));const p=$("#pan-"+id);p.classList.add("in");if(id==="shop")paintShop();if(id==="bestiary"){paintRarityFilters();paintBestiary()}if(id==="profile")paintProfile()}
+function closePanel(){document.querySelectorAll(".panel").forEach(p=>p.classList.remove("in"))}
+document.getElementById("gRods").addEventListener("click",e=>{const eq=e.target.closest("[data-eqr]");if(eq){S.eq.rod=eq.dataset.eqr;save();paintShop();toast("Удочка: "+rodById(S.eq.rod).n);SFX.cl();return}const buy=e.target.closest("[data-buyr]");if(buy){const r=rodById(buy.dataset.buyr);if(S.money<r.c){toast("Не хватает монет: нужно $"+r.c);return}S.money-=r.c;if(!S.inv.rods.includes(r.id))S.inv.rods.push(r.id);S.eq.rod=r.id;save();hud();paintShop();toast("Куплена: "+r.n+" 🎣");SFX.c()}});
+document.getElementById("gBaits").addEventListener("click",e=>{const eq=e.target.closest("[data-eqb]");if(eq){S.eq.bait=eq.dataset.eqb;save();paintShop();toast("Приманка: "+baitById(S.eq.bait).n+" на крючке");SFX.cl();return}const buy=e.target.closest("[data-buyb]");if(buy){const b=baitById(buy.dataset.buyb);if(S.money<b.c){toast("Нужно $"+b.c+" — порыбачь ещё");return}S.money-=b.c;S.inv.baits[b.id]=(S.inv.baits[b.id]||0)+3;save();hud();paintShop();toast("Куплено 3× "+b.n);SFX.c()}});
+$("#rF").addEventListener("click",e=>{const s=e.target.closest("[data-fl]");if(!s)return;besFilter=s.dataset.fl;[...$("#rF").children].forEach(c=>c.style.outline="");s.style.outline="2px solid var(--ln)";paintBestiary()});
+$("#btnReset").addEventListener("click",()=>{S.caught={};S.money=40;S.xp=0;S.level=1;S.st={caught:0,money:0,breaks:0,escapes:0,casts:0};save();hud();paintProfile();paintBestiary();toast("Улов сброшен")});
+document.getElementById("topBtns").innerHTML='<button class="btn ghost" style="font-size:12px;padding:8px 13px" data-p="shop">🏪</button><button class="btn ghost" style="font-size:12px;padding:8px 13px" data-p="bestiary">📖</button><button class="btn ghost" style="font-size:12px;padding:8px 13px" data-p="profile">👤</button>';
+/* подхват рыбы для ожидания */
+let lastFish=null,lastW=0;
+function pickFishForWait(){const f=pickFish();lastFish=f;lastW=Math.round((f.mn+Math.random()*(f.mx-f.mn))*100)/100;$("#wH").textContent="Где-то на пути... · "+f.n+"?";return f}
+function startFight_last(){if(!lastFish)return;startFight()}
+hud();paintRarityFilters();paintBestiary();
+toast("🎣 Добро пожаловать на Глубину. Забрось удочку.");
+</script>
+</body></html>

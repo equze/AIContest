@@ -1,0 +1,43 @@
+{
+  "title": "Night Street",
+  "description": "2D прогулка по заснеженной ночной улице парка",
+  "date": "2026-12-24",
+  "models": {
+    "gigachat.html": {
+      "shortName": "GigaChat",
+      "fullName": "GigaChat 4 (Reasoning) ",
+      "time": "8м 30с",
+      "revisions": 2
+    },
+    "aliceai.html": {
+      "shortName": "Алиса AI",
+      "fullName": "Alice AI LLM (Expert)",
+      "time": "17м 24с",
+      "revisions": 2
+    },
+    "deepseek-browser.html": {
+      "shortName": "DeepSeek Browser",
+      "fullName": "DeepSeek Browser (Thinking)",
+      "time": "3м 2с",
+      "revisions": 0  
+    },
+    "deepseek.html": {
+      "shortName": "DeepSeek",  
+      "fullName": "DeepSeek V4.1 Flash 1214 (high)",
+      "time": "42м 4с",
+      "revisions": 0
+    },
+    "gpt.html": {
+      "shortName": "ChatGPT",
+      "fullName": "GPT-5.6 Luna (Thinking)",
+      "time": "2м 34с",
+      "revisions": 0  
+    },
+    "claude.html": {
+      "shortName": "Claude",
+      "fullName": "Claude Sonnet 5.6 (Medium)",
+      "time": "1м 7с",
+      "revisions": 0
+    }
+  }
+}

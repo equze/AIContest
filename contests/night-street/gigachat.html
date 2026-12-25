@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Зимний парк · ночь</title>
+<style>
+  html,body{margin:0;height:100%;background:#060a13;overflow:hidden;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;}
+  #s{display:block;width:100%;height:100%;}
+  #hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:5;
+        color:#dce8f6;font-size:13px;letter-spacing:.14em;text-transform:uppercase;
+        text-shadow:0 1px 6px rgba(0,0,0,.55);pointer-events:none;
+        background:rgba(10,16,28,.45);padding:7px 16px;border-radius:999px;
+        border:1px solid rgba(200,220,250,.18);white-space:nowrap;}
+</style>
+</head>
+<body>
+<canvas id="s"></canvas>
+<div id="hint">A / D — идти · ночь, парк, снегопад</div>
+<script>
+"use strict";
+const canvas=document.getElementById("s"),ctx=canvas.getContext("2d");
+let W=0,H=0,DPR=1,horizon=0,groundY=0;
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  canvas.width=W*DPR;canvas.height=H*DPR;canvas.style.width=W+"px";canvas.style.height=H+"px";
+  horizon=H*.31;groundY=H*.935;buildWorld();
+}
+const S={cam:0,vel:0,dir:0,t:0,last:performance.now(),keys:{a:0,d:0,l:0,r:0},hint:0,walkPhase:0};
+function sOf(z){return .40+.60*z;}
+function footY(z){return groundY-(groundY-horizon)*(1-sOf(z))*.78+(Math.abs(S.vel)>40?S.camY:0);}
+function sx(wx,z){let p=(wx-S.cam*z)%WORLD;if(p<0)p+=WORLD;return p;}
+const WORLD=2600;
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const R=mulberry32(20261224);
+function rr(a,b){return a+(b-a)*R();}
+function rri(a,b){return Math.floor(rr(a,b+1));}
+function hash(n){let x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x);}
+
+// ---------- небо ----------
+function drawSky(t){
+  let g=ctx.createLinearGradient(0,0,0,horizon);
+  g.addColorStop(0,"#060b16");g.addColorStop(.55,"#0d1627");g.addColorStop(1,"#17263f");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,horizon);
+  // лунная подсветка у горизонта
+  let lg=ctx.createRadialGradient(W*.78,horizon*.98,W*.06,W*.82,horizon,W*.62);
+  lg.addColorStop(0,"rgba(170,215,255,.16)");lg.addColorStop(1,"rgba(170,215,255,0)");
+  ctx.fillStyle=lg;ctx.fillRect(0,0,W,horizon);
+}
+function drawMoon(t){
+  const cx=W*.79,cy=H*.15,r=44;
+  ctx.save();
+  ctx.shadowColor="rgba(190,225,255,.6)";ctx.shadowBlur=105;
+  ctx.fillStyle="#f4f1e7";ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.globalAlpha=.5;
+  ctx.fillStyle="rgba(215,235,255,.5)";ctx.beginPath();ctx.arc(cx-r*.28,cy-r*.3,r*.55,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+  // объём луны: нижний край темнее
+  let mg=ctx.createRadialGradient(cx-r*.2,cy-r*.35,r*.1,cx,cy,r*1.05);
+  mg.addColorStop(0,"#fffdf6");mg.addColorStop(.55,"#f4f1e7");mg.addColorStop(1,"#cfc9b8");
+  ctx.fillStyle=mg;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+  // кратеры
+  ctx.fillStyle="rgba(150,145,128,.28)";
+  ctx.beginPath();ctx.arc(cx+r*.18,cy+r*.12,r*.13,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(cx-r*.22,cy-r*.06,r*.09,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(cx+r*.05,cy-r*.26,r*.07,0,Math.PI*2);ctx.fill();
+}
+const STARS=[];
+function makeStars(){STARS.length=0;
+  for(let i=0;i<210;i++){
+    STARS.push({x:rr(0,W),y:rr(0,horizon*.86),r:rr(.35,2.05),a:rr(.25,.95),ph:rr(0,7),tw:rr(.6,2.2)});
+  }
+}
+function drawStars(t){
+  for(const s of STARS){
+    const al=s.a*(.45+.55*Math.sin(t*s.tw+s.ph));
+    ctx.globalAlpha=al;
+    if(s.r>1.55){ctx.save();ctx.shadowColor="rgba(255,255,255,.85)";ctx.shadowBlur=5;}
+    ctx.fillStyle="#eef4fb";
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+    if(s.r>1.55)ctx.restore();
+  }
+  ctx.globalAlpha=1;
+}
+function drawClouds(t){
+  ctx.fillStyle="rgba(60,90,135,.14)";
+  const off=t*9;
+  for(let i=0;i<11;i++){
+    const bx=(i*437+120)%(W+300)-150,by=horizon*(.24+((i*3)%5)*.062)+Math.sin(t*.21+i*2.3)*6;
+    ctx.beginPath();
+    ctx.ellipse(bx+off*.15,by,120+((i*3)%90),34+((i*5)%26),0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(bx+60+off*.15,by-16-((i%3)*7),95,30,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(bx-55+off*.15,by+6+((i%3)*5),80,26,0,0,Math.PI*2);ctx.fill();
+  }
+}
+
+// ---------- земля ----------
+function drawGround(t){
+  let g=ctx.createLinearGradient(0,horizon,0,H);
+  g.addColorStop(0,"#121d31");g.addColorStop(.22,"#101a2c");g.addColorStop(1,"#0a1220");
+  ctx.fillStyle=g;ctx.fillRect(0,horizon,W,H-horizon);
+  // лунный свет на снегу справа-снизу
+  let lg=ctx.createRadialGradient(W*.86,groundY-14,W*.10,W*.90,groundY,W*.78);
+  lg.addColorStop(0,"rgba(175,220,255,.17)");lg.addColorStop(.5,"rgba(150,200,245,.06)");lg.addColorStop(1,"rgba(140,190,240,0)");
+  ctx.fillStyle=lg;ctx.fillRect(0,horizon,W,H-horizon);
+  // протоптанная дорожка к горизонту
+  ctx.beginPath();
+  ctx.moveTo(W*.5-210,H);ctx.lineTo(W*.5-46,horizon+12);ctx.lineTo(W*.5+46,horizon+12);ctx.lineTo(W*.5+210,H);
+  ctx.closePath();
+  ctx.fillStyle="rgba(40,62,92,.30)";ctx.fill();
+  // лёгкий туман над землёй
+  ctx.fillStyle="rgba(150,190,230,.07)";
+  for(let i=0;i<3;i++){
+    ctx.beginPath();
+    const wy=horizon+30+i*58+Math.sin(t*.2+i)*7;
+    ctx.ellipse(W*.5+Math.sin(t*.13+i)*60,wy,W*.34+i*18,13+i*5,0,0,Math.PI*2);ctx.fill();
+  }
+}
+
+// ---------- мир ----------
+const farTrees=[],midTrees=[],bushes=[],lamps=[],benches=[],bins=[],traces=[];
+let buildRan=false;
+function buildWorld(){
+  if(buildRan)return;buildRan=true;
+  for(let x=40;x<WORLD;x+=90+rr(0,75)){
+    farTrees.push({x:x,h:rr(210,430),w:rr(.72,1.08),sd:rr(0,999),leaning:rr(-.06,.06)});
+  }
+  for(let x=180;x<WORLD;x+=250+rr(0,190)){
+    midTrees.push({x:x,h:rr(300,470),sd:rr(0,999)});
+  }
+  for(let x=120;x<WORLD;x+=150+rr(0,110)){
+    bushes.push({x:x,sd:rr(0,999)});
+  }
+  for(let i=0;i<6;i++){lamps.push({x:110+i*435});}
+  for(let i=0;i<4;i++){
+    benches.push({x:260+i*730});
+    bins.push({x:260+i*730+rri(150,230)});
+  }
+  for(let i=0;i<15;i++){
+    const x=220+i*168;
+    traces.push({x:x+ (i%2? 16:-16),side:i%2?1:-1,sd:rr(0,999)});
+  }
+}
+
+// ---------- ель ----------
+function drawFarTree(o,z,t){
+  const s=sOf(z),fx=sx(o.x,z),foot=footY(z);
+  if(fx<-320||fx>W+320)return;
+  const h=o.h*s,top=foot-h;
+  // тень
+  ctx.save();
+  ctx.shadowColor="rgba(0,0,0,.42)";ctx.shadowBlur=18*s;ctx.shadowOffsetX=16*s;ctx.shadowOffsetY=9*s;
+  ctx.fillStyle="#070f1d";
+  treeSilhouette(fx,foot,h,o);
+  ctx.fill();ctx.restore();
+  // тело
+  ctx.fillStyle= `rgb(${7+rr2(o.sd,6)},${14+rr2(o.sd+1,8)},${26+rr2(o.sd+2,11)})`;
+  ctx.beginPath();treeSilhouette(fx,foot,h,o);ctx.fill();
+  // снег на ярусах (верхние два, по seed)
+  ctx.fillStyle="rgba(240,248,255,.92)";
+  for(let i=0;i<2;i++){
+    if(hash(o.sd*3+i+1)>.45)continue;
+    const iy=foot-h*(.10+i*.27),iw=h*(.40-i*.06)*o.w;
+    ctx.beginPath();
+    ctx.moveTo(fx,iy-h*(.26-i*.045));ctx.lineTo(fx-iw,iy);ctx.lineTo(fx+iw,iy);ctx.closePath();ctx.fill();
+  }
+  // ствол
+  ctx.fillStyle="#0a111c";
+  ctx.fillRect(fx-3*s,foot-12*s,6*s,12*s);
+}
+function treeSilhouette(fx,foot,h,o){
+  const per=hash(o.sd)*6.28;
+  ctx.moveTo(fx,foot-h*(.02));
+  let k=0;
+  for(let tier=0;tier<4;tier++){
+    const y=foot-h*(.10+tier*.26),w=h*(.44-tier*.07)*o.w;
+    for(let j=0;j<=6;j++){
+      const a=j/6*Math.PI,dx=Math.sin(a+per+tier)*h*(.035+.02*tier);
+      ctx.lineTo(fx-Math.sin(a)*w+dx,y-Math.cos(a)*w*.28);
+      k++;
+    }
+  }
+  ctx.lineTo(fx,foot);ctx.closePath();
+}
+// детерминированное число из seed (для цвета внутри цикла не вызываем R)
+let rr2c=0;
+function rr2(sd,k){return hash(sd*13.7+k+rr2c);}
+
+// ---------- среднее дерево ----------
+function drawMidTree(o,z,t){
+  const s=sOf(z),fx=sx(o.x,z),foot=footY(z);
+  if(fx<-260||fx>W+260)return;
+  const h=o.h*s,mx=fx+hash(o.sd)*14-7;
+  // тень
+  ctx.save();
+  ctx.shadowColor="rgba(0,0,0,.40)";ctx.shadowBlur=20*s;ctx.shadowOffsetX=16*s;ctx.shadowOffsetY=9*s;
+  ctx.fillStyle="#0a1420";midBody(mx,foot,h,o,s);ctx.fill();ctx.restore();
+  // ствол
+  ctx.strokeStyle="#0c131f";ctx.lineWidth=11*s;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(mx,foot);ctx.quadraticCurveTo(mx+14*s,foot-h*.35,mx+6*s,foot-h*.72);ctx.stroke();
+  ctx.strokeStyle="rgba(150,170,190,.22)";ctx.lineWidth=2*s;
+  ctx.beginPath();ctx.moveTo(mx-2*s,foot-4*s);ctx.quadraticCurveTo(mx+10*s,foot-h*.35-4*s,mx+2*s,foot-h*.72);ctx.stroke();
+  // крона
+  const cols=["#0f2230","#112636","#0d1d29"];
+  for(let i=0;i<5;i++){
+    const rr0=hash(o.sd*5+i),ang=i*1.257+hash(o.sd)*3,cx=mx+Math.cos(ang)*(h*.10),cy=foot-h*(.14+i*.19)+rr0*6;
+    ctx.fillStyle=cols[i%3];
+    ctx.beginPath();ctx.arc(cx,cy,h*(.15+rr0*.05),0,Math.PI*2);ctx.fill();
+  }
+  // снег на верхушках шаров
+  ctx.fillStyle="rgba(242,249,255,.9)";
+  for(let i=0;i<5;i++){
+    const ang=i*1.257+hash(o.sd)*3,rr0=hash(o.sd*5+i),cx=mx+Math.cos(ang)*(h*.10),cy=foot-h*(.14+i*.19)+rr0*6,r=h*(.15+rr0*.05);
+    ctx.beginPath();ctx.ellipse(cx-r*.3,cy-r*.65,r*.5,r*.32,0,0,Math.PI*2);ctx.fill();
+  }
+  // заснеженные ветки
+  ctx.lineWidth=3.2*s;
+  for(let i=0;i<4;i++){
+    const b=i*.7+hash(o.sd+5)*.5,by=foot-h*(.30+b*.12),bw=h*(.12+hash(o.sd*9+i)*.06),bx=mx+bw;
+    ctx.strokeStyle="#0c131f";
+    ctx.beginPath();ctx.moveTo(mx-2*s,by);ctx.quadraticCurveTo(bx,by-4*s,bx+6*s,by+2*s);ctx.stroke();
+    ctx.strokeStyle="rgba(235,245,255,.75)";ctx.lineWidth=1.7*s;
+    ctx.beginPath();ctx.moveTo(mx,by-1*s);ctx.quadraticCurveTo(bx-2*s,by-5*s,bx+4*s,by+1*s);ctx.stroke();
+  }
+}
+function midBody(mx,foot,h,o,s){ctx.beginPath();ctx.ellipse(mx,foot-h*.16,h*.16,h*.24,0,0,Math.PI*2);ctx.ellipse(mx-8*s,foot-h*.30,h*.13,h*.20,0,0,Math.PI*2);ctx.ellipse(mx+10*s,foot-h*.42,h*.12,h*.18,0,0,Math.PI*2);ctx.ellipse(mx,foot-h*.56,h*.15,h*.22,0,0,Math.PI*2);ctx.closePath();}
+
+// ---------- кусты ----------
+function drawBush(o,z,t){
+  const s=sOf(z),fx=sx(o.x,z),foot=footY(z);
+  if(fx<-120||fx>W+120)return;
+  ctx.save();
+  ctx.shadowColor="rgba(0,0,0,.38)";ctx.shadowBlur=14*s;ctx.shadowOffsetX=13*s;ctx.shadowOffsetY=8*s;
+  ctx.fillStyle="#0e1d29";bushBody(fx,foot,s,o);ctx.fill();ctx.restore();
+  ctx.fillStyle="#122433";bushBody(fx,foot,s,o);ctx.fill();
+  ctx.fillStyle="rgba(238,247,255,.82)";
+  const rg=ctx.createLinearGradient(0,foot-30*s,0,foot-6*s);
+  rg.addColorStop(0,"rgba(244,250,255,.92)");rg.addColorStop(1,"rgba(210,230,248,.55)");
+  ctx.fillStyle=rg;
+  for(let i=0;i<3;i++){
+    const hx=fx+(i-1)*22*s+hash(o.sd*7+i)*14-7*s,hy=foot-34*s+i*9*s,hr=13*s+hash(o.sd*3+i)*5*s;
+    ctx.beginPath();ctx.ellipse(hx,hy,hr,hr*.6,0,0,Math.PI*2);ctx.fill();
+  }
+}
+function bushBody(fx,foot,s,o){
+  ctx.beginPath();
+  for(let i=0;i<4;i++){
+    const hx=fx+(i-1.5)*20*s+hash(o.sd*7+i)*12-6*s,hy=foot-26*s+i*7*s,hr=15*s+hash(o.sd*3+i)*6*s;
+    ctx.ellipse(hx,hy,hr,hr*.62,0,0,Math.PI*2);
+  }
+  ctx.closePath();
+}
+
+// ---------- фонарь + свет ----------
+function drawLamp(l,z,t){
+  const s=sOf(z),fx=sx(l.x,z),foot=footY(z);
+  if(fx<-150||fx>W+150)return;
+  const lx=fx,lh=foot-395*s;
+  // тень столба
+  ctx.save();
+  ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=20*s;ctx.shadowOffsetX=16*s;ctx.shadowOffsetY=9*s;
+  ctx.fillStyle="#0c1320";
+  ctx.fillRect(fx-5.5*s,foot-378*s,11*s,378*s);
+  ctx.beginPath();ctx.ellipse(fx,foot-386*s,16*s,9*s,0,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+  // столб с градиентом
+  let sg=ctx.createLinearGradient(fx-6*s,0,fx+6*s,0);
+  sg.addColorStop(0,"#1b2634");sg.addColorStop(.45,"#0d1420");sg.addColorStop(1,"#16202d");
+  ctx.fillStyle=sg;ctx.fillRect(fx-5.5*s,foot-378*s,11*s,378*s);
+  // блик на столбе
+  ctx.fillStyle="rgba(170,205,240,.28)";ctx.fillRect(fx-5.5*s,foot-300*s,2.4*s,120*s);
+  // основание
+  ctx.fillStyle="#0a1019";ctx.fillRect(fx-18*s,foot-14*s,36*s,14*s);
+  // кронштейн
+  ctx.strokeStyle="#0c1320";ctx.lineWidth=7*s;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(fx,foot-378*s);ctx.quadraticCurveTo(fx+34*s,foot-400*s,fx+46*s,foot-388*s);ctx.stroke();
+  ctx.strokeStyle="rgba(170,205,240,.24)";ctx.lineWidth=2*s;
+  ctx.beginPath();ctx.moveTo(fx-1*s,foot-378*s);ctx.quadraticCurveTo(fx+32*s,foot-400*s,fx+44*s,foot-388*s);ctx.stroke();
+  ctx.beginPath();ctx.arc(fx+46*s,foot-388*s,9*s,0,Math.PI*2);ctx.fillStyle="#0c1320";ctx.fill();
+  // светильник (коробка)
+  const bx=fx+40*s,by=foot-372*s,bw=34*s,bh=44*s;
+  ctx.save();
+  ctx.shadowColor="rgba(255,206,128,.85)";ctx.shadowBlur=34*s;
+  // стекло
+  let gl=ctx.createRadialGradient(bx-4*s,by-6*s,2*s,bx,by+bh*.3,bw*.9);
+  gl.addColorStop(0,"#fff3d6");gl.addColorStop(.35,"#ffe3ac");gl.addColorStop(1,"rgba(255,170,80,0)");
+  ctx.fillStyle=gl;
+  ctx.beginPath();ctx.roundRect(bx-bw/2,by,bw,bh,6*s);ctx.fill();
+  ctx.restore();
+  // рамка
+  ctx.strokeStyle="#101824";ctx.lineWidth=2.6*s;ctx.strokeStyle="#0e1520";
+  ctx.strokeRect(bx-bw/2,by,bw,bh);
+  ctx.fillStyle="#0a1019";ctx.fillRect(bx-bw/2-3*s,by+bh-7*s,bw+6*s,8*s);
+  // лампочки внутри
+  ctx.save();
+  ctx.shadowColor="rgba(255,220,150,.9)";ctx.shadowBlur=10*s;
+  ctx.fillStyle="#fff6dc";
+  ctx.beginPath();ctx.arc(bx-6*s,by+10*s,3.4*s,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(bx+3*s,by+18*s,2.8*s,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(bx-2*s,by+27*s,2.6*s,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+function drawLampLight(l,z,t){
+  const s=sOf(z),fx=sx(l.x,z),foot=footY(z);
+  if(fx<-220||fx>W+220)return;
+  // конус света (два слоя для мягкости)
+  const lx=fx+40*s,top=foot-368*s;
+  for(const pass of [1,2]){
+    ctx.beginPath();
+    ctx.moveTo(lx- (pass===1? 6:14)*s,top);
+    ctx.quadraticCurveTo(lx- (pass===1? 70:150)*s,foot-20*s,lx- (pass===1? 95:200)*s,foot);
+    ctx.lineTo(lx+ (pass===1? 95:200)*s,foot);
+    ctx.quadraticCurveTo(lx+ (pass===1? 70:150)*s,foot-20*s,lx+ (pass===1? 6:14)*s,top);
+    ctx.closePath();
+    ctx.fillStyle=pass===1?"rgba(255,204,120,.14)":"rgba(255,204,120,.055)";
+    ctx.fill();
+  }
+  // пятно на снегу
+  let pg=ctx.createRadialGradient(lx,foot-4*s,8*s,lx,foot-4*s,165*s);
+  pg.addColorStop(0,"rgba(255,212,140,.40)");
+  pg.addColorStop(.4,"rgba(255,205,125,.14)");
+  pg.addColorStop(1,"rgba(255,205,125,0)");
+  ctx.fillStyle=pg;ctx.beginPath();ctx.arc(lx,foot-4*s,165*s,0,Math.PI*2);ctx.fill();
+}
+
+// ---------- забор ----------
+function drawFence(z,t){
+  const s=sOf(z),speed=z*.42,step=36*s;
+  const x0=Math.floor((-S.cam*speed)/step-2)*step;
+  const yTop=footY(z)-46*s,yBot=footY(z);
+  for(let x=x0;x<W+step;x+=step){
+    const hx=(x%WORLD+WORLD)%WORLD;
+    // рейка
+    ctx.save();
+    ctx.shadowColor="rgba(0,0,0,.32)";ctx.shadowBlur=9*s;ctx.shadowOffsetX=10*s;ctx.shadowOffsetY=6*s;
+    ctx.fillStyle="#121c29";ctx.fillRect(hx-3.5*s,yTop,7*s,46*s);ctx.restore();
+    ctx.fillStyle="#0e1623";ctx.fillRect(hx-3.5*s,yTop,7*s,46*s);
+    // снег на верхушке рейки
+    ctx.fillStyle="rgba(238,247,255,.8)";
+    ctx.beginPath();ctx.ellipse(hx,yTop-2*s,8.5*s,4.5*s,0,0,Math.PI*2);ctx.fill();
+  }
+  // перекладина
+  ctx.save();
+  ctx.shadowColor="rgba(0,0,0,.34)";ctx.shadowBlur=10*s;ctx.shadowOffsetX=10*s;ctx.shadowOffsetY=6*s;
+  ctx.fillStyle="#15202e";
+  ctx.fillRect(x0,yTop+12*s,W+step*2,8*s);ctx.restore();
+  ctx.fillStyle="#0e1623";ctx.fillRect(x0,yTop+12*s,W+step*2,8*s);
+  // снежный гребень по перекладине
+  ctx.strokeStyle="rgba(236,245,255,.72)";ctx.lineWidth=5.5*s;ctx.lineCap="round";
+  ctx.beginPath();
+  for(let x=x0;x<W+step;x+=8*s){
+    const hx=(x%WORLD+WORLD)%WORLD,wv=Math.sin(hx*.05+t*1.3+hash(hx)*7)*2.5*s;
+    if(x===x0)ctx.moveTo(hx,yTop+9*s+wv);else ctx.lineTo(hx,yTop+9*s+wv);
+  }
+  ctx.stroke();
+  ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=2*s;
+  ctx.beginPath();
+  for(let x=x0;x<W+step;x+=8*s){
+    const hx=(x%WORLD+WORLD)%WORLD;
+    if(x===x0)ctx.moveTo(hx,yTop+14*s);else ctx.lineTo(hx,yTop+14*s);
+  }
+  ctx.stroke();
+}
+
+// ---------- лавочка ----------
+function drawBench(b,z,t){
+  const s=sOf(z),fx=sx(b.x,z),foot=footY(z);
+  if(fx<-240||fx>W+240)return;
+  const bw=158*s,bh=20*s,seatY=foot-34*s,backH=58*s;
+  // тень
+  ctx.save();
+  ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=22*s;ctx.shadowOffsetX=17*s;ctx.shadowOffsetY=10*s;
+  benchShape(fx,seatY,backH,bw,s);ctx.fillStyle="#09101b";ctx.fill();ctx.restore();
+  // ножки с завитком
+  for(const side of [-1,1]){
+    const nx=fx+side*(bw/2-10*s);
+    ctx.fillStyle="#141c27";
+    ctx.beginPath();ctx.moveTo(nx-5.5*s,foot);ctx.lineTo(nx+5.5*s,foot-8*s);ctx.lineTo(nx+1.5*s,seatY);ctx.lineTo(nx-1.5*s,seatY);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(nx-5.5*s,foot-2*s);ctx.quadraticCurveTo(nx-16*s,foot-16*s,nx-20*s,foot-30*s);ctx.lineTo(nx-18*s,foot-28*s);ctx.quadraticCurveTo(nx-13*s,foot-15*s,nx-2*s,foot);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(160,190,225,.24)";ctx.lineWidth=1.6*s;
+    ctx.beginPath();ctx.moveTo(nx-4*s,foot);ctx.lineTo(nx-4*s,seatY);ctx.stroke();
+  }
+  // сиденье
+  let sg=ctx.createLinearGradient(0,seatY-4*s,0,seatY+bh);
+  sg.addColorStop(0,"#463a2c");sg.addColorStop(.5,"#362c21");sg.addColorStop(1,"#241b13");
+  ctx.fillStyle=sg;ctx.fillRect(fx-bw/2,seatY-2*s,bw,bh+2*s);
+  // планки
+  ctx.fillStyle="rgba(20,14,8,.5)";
+  for(let i=0;i<4;i++){const px=fx-bw/2+(i+1)*bw/5;ctx.fillRect(px,seatY-2*s,2.2*s,bh+2*s);}
+  // кромка сиденья
+  ctx.fillStyle="rgba(150,130,100,.35)";ctx.fillRect(fx-bw/2,seatY-3*s,bw,3*s);
+  // снег на сиденье (неровная шапка)
+  ctx.fillStyle="rgba(241,248,255,.9)";
+  ctx.beginPath();
+  ctx.moveTo(fx-bw/2,seatY-1*s);
+  for(let i=0;i<=10;i++){
+    const px=fx-bw/2+i*bw/10,wv=Math.sin(i*.9+t*1.7+hash(b.x*3+i))*3.2*s;
+    ctx.lineTo(px,seatY-6*s-wv);
+  }
+  ctx.lineTo(fx+bw/2,seatY+bh*.35);ctx.lineTo(fx-bw/2,seatY+bh*.35);ctx.closePath();ctx.fill();
+  // спинка
+  ctx.strokeStyle="#151d28";ctx.lineWidth=8*s;ctx.lineCap="round";
+  for(let i=0;i<3;i++){
+    const by=seatY-10*s-i*15*s,cp=22*s;
+    ctx.beginPath();ctx.moveTo(fx-bw/2+6*s,by);ctx.quadraticCurveTo(fx+cp,by-22*s,fx+bw/2-6*s,by);ctx.stroke();
+  }
+  ctx.strokeStyle="rgba(160,190,225,.20)";ctx.lineWidth=2*s;
+  for(let i=0;i<3;i++){
+    const by=seatY-10*s-i*15*s;
+    ctx.beginPath();ctx.moveTo(fx-bw/2+9*s,by+1*s);ctx.quadraticCurveTo(fx+cp+3*s,by-22*s,fx+bw/2-4*s,by+1*s);ctx.stroke();
+  }
+  // снег на верхней планке спинки
+  ctx.fillStyle="rgba(236,245,255,.82)";
+  ctx.beginPath();
+  const topY=seatY-36*s;
+  ctx.moveTo(fx-bw/2+6*s,topY-2*s);
+  for(let i=0;i<=8;i++){const px=fx-bw/2+6*s+i*(bw-24*s)/8,wv=Math.sin(i*1.1+t*1.5)*2.6*s;ctx.lineTo(px,topY-7*s-wv);}
+  ctx.lineTo(fx+bw/2-6*s,topY+3*s);ctx.lineTo(fx-bw/2+6*s,topY+3*s);ctx.closePath();ctx.fill();
+}
+function benchShape(fx,seatY,backH,bw,s){
+  ctx.beginPath();
+  ctx.rect(fx-bw/2,seatY-2*s,bw,22*s);
+  ctx.moveTo(fx-bw/2+6*s,seatY-10*s);
+  ctx.quadraticCurveTo(fx+22*s,seatY-32*s,fx+bw/2-6*s,seatY-10*s);
+  ctx.lineTo(fx+bw/2-6*s,seatY+22*s);ctx.lineTo(fx-bw/2+6*s,seatY+22*s);ctx.closePath();
+}
+
+// ---------- урна ----------
+function drawBin(b,z,t){
+  const s=sOf(z),fx=sx(b.x,z),foot=footY(z);
+  if(fx<-120||fx>W+120)return;
+  const r=26*s,cy=foot-30*s;
+  ctx.save();
+  ctx.shadowColor="rgba(0,0,0,.42)";ctx.shadowBlur=16*s;ctx.shadowOffsetX=15*s;ctx.shadowOffsetY=9*s;
+  ctx.fillStyle="#0d141f";ctx.beginPath();ctx.ellipse(fx,cy,r,r*.7,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.fillStyle="#1b2431";ctx.beginPath();ctx.ellipse(fx,cy,r,r*.7,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#0f1622";ctx.beginPath();ctx.ellipse(fx,cy-r*.28,r,r*.45,0,Math.PI,0);ctx.fill();
+  // ободок
+  ctx.fillStyle="#223040";ctx.beginPath();ctx.ellipse(fx,cy-r*.55,r*1.04,r*.22,0,0,Math.PI*2);ctx.fill();
+  // блик
+  ctx.strokeStyle="rgba(170,205,240,.26)";ctx.lineWidth=2.4*s;
+  ctx.beginPath();ctx.ellipse(fx-r*.45,cy-r*.35,r*.5,r*.32,-.5,0,Math.PI);ctx.stroke();
+  // снег сверху
+  ctx.fillStyle="rgba(238,247,255,.85)";
+  ctx.beginPath();ctx.ellipse(fx-r*.3,cy-r*.62,r*.55,r*.3,0,0,Math.PI*2);ctx.fill();
+}
+
+// ---------- средние сугробы (заполнение земли) ----------
+function drawMidDrifts(z,t){
+  const s=sOf(z),speed=z*.30,step=128*s;
+  const x0=Math.floor((-S.cam*speed)/step-2)*step;
+  for(let x=x0;x<W+step;x+=step){
+    const hx=(x%WORLD+WORLD)%WORLD;
+    if(hash(x*7.3+1)<.3)continue;
+    const foot=footY(z),ww=44*s+hash(x*3.1)*30*s,hh=10*s+hash(x*5.7)*8*s;
+    const wob=Math.sin(t*1.1+hash(x)*9)*2*s;
+    ctx.save();
+    ctx.globalAlpha=.55;
+    ctx.fillStyle="#cfdcee";ctx.beginPath();ctx.ellipse(hx,foot-4*s,ww,hh+wob,0,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+}
+
+// ---------- передние сугробы ----------
+function drawDrifts(z,t){
+  const s=sOf(z),speed=z*.52,step=118*s;
+  const x0=Math.floor((-S.cam*speed)/step-2)*step;
+  for(let x=x0;x<W+step;x+=step){
+    const hx=(x%WORLD+WORLD)%WORLD;
+    const foot=footY(z),ww=62*s+hash(x*3.1+2)*34*s,hh=16*s+hash(x*5.7+2)*10*s;
+    const wob=Math.sin(t*1.2+hash(x)*9)*3*s;
+    // тело сугроба
+    ctx.save();
+    ctx.shadowColor="rgba(0,0,0,.28)";ctx.shadowBlur=10*s;
+    ctx.fillStyle="#e6eef7";ctx.beginPath();ctx.ellipse(hx,foot-2*s,ww,hh+wob,0,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+    // тень в ложбинке (справа, лунный свет слева-сверху)
+    ctx.fillStyle="rgba(90,120,160,.28)";
+    ctx.beginPath();ctx.ellipse(hx+ww*.55,foot-2*s+hh*.4,ww*.55,hh*.45,0,0,Math.PI*2);ctx.fill();
+    // светлый гребень слева
+    ctx.strokeStyle="rgba(250,254,255,.55)";ctx.lineWidth=3.4*s;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(hx-ww*.6,foot-6*s);ctx.quadraticCurveTo(hx,foot-18*s-wob,hx+ww*.55,foot-5*s);ctx.stroke();
+    // микро-блеск
+    if(hash(x*11.3+5)>.62){
+      const bx=hx-ww*.25+hash(x*2.7)*ww*.3,by=foot-12*s-hash(x*4.1)*hh*.5;
+      const al=(.35+.65*Math.abs(Math.sin(t*4.3+hash(x)*13)))*.7;
+      ctx.save();ctx.globalAlpha=al;ctx.shadowColor="rgba(255,255,255,.9)";ctx.shadowBlur=7*s;
+      ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(bx,by,1.5*s,0,Math.PI*2);ctx.fill();ctx.restore();
+    }
+  }
+}
+
+// ---------- передняя снежная панель (низ экрана) ----------
+function drawFrontSnow(t){
+  const y=H-30,wob=Math.sin(t*.7)*2;
+  ctx.save();
+  ctx.shadowColor="rgba(0,0,0,.3)";ctx.shadowBlur=14;
+  ctx.fillStyle="#e9f1fb";ctx.beginPath();
+  ctx.moveTo(0,H);ctx.bezierCurveTo(W*.2,H-10-wob,W*.5,H-34-wob,W*.7,H-14-wob);ctx.lineTo(W*.85,H-6);ctx.lineTo(W,H);ctx.lineTo(0,H);
+  ctx.closePath();ctx.fill();ctx.restore();
+  // гребень
+  ctx.strokeStyle="rgba(250,254,255,.6)";ctx.lineWidth=4;ctx.lineCap="round";
+  ctx.beginPath();
+  for(let x=0;x<W;x+=14){const wv=Math.sin(x*.02+t*1.4+hash(x)*7)*3;if(x===0)ctx.moveTo(x,H-28-wv);else ctx.lineTo(x,H-28-wv);}
+  ctx.stroke();
+}
+
+// ---------- следы ----------
+function drawTrace(o,z,t){
+  const s=sOf(z),fx=sx(o.x,z),foot=footY(z);
+  if(fx<-60||fx>W+60)return;
+  const dx=o.side*9*s;
+  ctx.fillStyle="rgba(30,48,70,.34)";
+  ctx.beginPath();ctx.ellipse(fx+dx,foot-2*s,9*s,5.5*s,.3,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(fx-dx,foot-1*s,9*s,5.5*s,-.3,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="rgba(210,232,250,.22)";
+  ctx.beginPath();ctx.ellipse(fx+dx-7*s,foot-5*s,4*s,2.6*s,.3,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(fx-dx-6*s,foot-4*s,4*s,2.6*s,-.3,0,Math.PI*2);ctx.fill();
+}
+
+// ---------- снегопад ----------
+const SN=[];
+function makeSnow(){SN.length=0;for(let i=0;i<480;i++)SN.push({wx:rr(0,WORLD),y:rr(-40,H+40),z:rr(.12,1),size:rr(.35,1.55),sp:rr(26,70),ph:rr(0,7),st:rr(.5,1.6)});
+}
+function updateSnow(dt,t){
+  const gust=(Math.sin(t*.53))*0.55+0.15;
+  for(const p of SN){
+    p.y+=p.sp*(p.z*.6+.4)*dt;
+    p.wx+=(gust*60*p.z+40)*dt;
+    if(p.wx>WORLD)p.wx-=WORLD;
+    if(p.y>H+30){p.y=rr(-60,-10);p.wx=rr(0,WORLD);p.z=rr(.12,1);p.size=rr(.35,1.55);p.sp=rr(26,70);}
+  }
+}
+function drawSnow(t){
+  for(const p of SN){
+    const s=sOf(p.z),fx=(p.wx-S.cam*p.z)%WORLD;if(fx<0)fx+=WORLD;
+    if(fx<-40||fx>W+40)continue;
+    const al=.55+p.z*.4, yy=p.y+S.camY*p.z;
+    ctx.save();
+    ctx.globalAlpha=al;
+    if(p.z>.6&&p.size>.85){ctx.shadowColor="rgba(255,255,255,.9)";ctx.shadowBlur=8;}
+    ctx.fillStyle="#ffffff";
+    if(p.z>.62&&hash(p.y*7+p.wx)>.92){
+      // звёздочка-хлопья (редко)
+      ctx.strokeStyle="#fff";ctx.lineWidth=1.1*s;
+      for(let k=0;k<6;k++){const a=k*Math.PI/3;ctx.beginPath();ctx.moveTo(fx, p.y);ctx.lineTo(fx+Math.cos(a)*4.2*s,p.y+Math.sin(a)*4.2*s);ctx.stroke();}
+    }else{
+      ctx.beginPath();ctx.arc(fx,yy,p.size*s,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+// ---------- виньетка ----------
+function drawVignette(){
+  let vg=ctx.createRadialGradient(W*.5,H*.46,W*.18,W*.5,H*.46,W*.72);
+  vg.addColorStop(0,"rgba(0,0,0,0)");
+  vg.addColorStop(1,"rgba(4,8,16,.42)");
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+}
+
+// ---------- сборка кадра ----------
+function frame(now){
+  let dt=Math.min((now-S.last)/1000,.05);S.last=now;S.t+=dt;
+  // ходьба с инерцией
+  S.dir=(S.keys.a||S.keys.l?-1:0)+(S.keys.d||S.keys.r?1:0);
+  if(S.dir!==0){S.vel+=S.dir*640*dt;S.vel=Math.max(-430,Math.min(430,S.vel));S.walkPhase+=dt*Math.abs(S.vel)*.22;}
+  else{S.vel*=Math.pow(.90,dt*60);if(Math.abs(S.vel)<.5)S.vel=0;}
+  S.cam+=S.vel*dt;
+  S.camY=Math.sin(S.walkPhase)*Math.min(2.4,Math.abs(S.vel)*.009);
+  S.hint=Math.min(1,(S.t-2)/1.5);
+  document.getElementById("hint").style.opacity=S.hint*.78;
+
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.clearRect(0,0,W,H);
+  drawSky(S.t);
+  drawMoon(S.t);
+  drawClouds(S.t);
+  drawStars(S.t);
+  drawGround(S.t);
+  for(const o of farTrees)drawFarTree(o,.0,S.t);
+  drawMidDrifts(.28,S.t);
+  for(const o of traces)drawTrace(o,.22,S.t);
+  for(const o of midTrees)drawMidTree(o,.26,S.t);
+  for(const o of bushes)drawBush(o,.42,S.t);
+  for(const l of lamps)drawLamp(l,.52,S.t);
+  drawFence(.74,S.t);
+  for(const o of bushes)drawBush(o,.66,S.t);
+  for(const b of bins)drawBin(b,.88,S.t);
+  for(const b of benches)drawBench(b,.90,S.t);
+  drawDrifts(.92,S.t);
+  for(const l of lamps)drawLampLight(l,.52,S.t);
+  drawFrontSnow(S.t);
+  drawSnow(S.t);
+  drawVignette();
+  requestAnimationFrame(frame);
+}
+
+window.addEventListener("keydown",e=>{
+  const c=e.code, k=(e.key||"").toLowerCase();
+  const isA=c==="KeyA"||k==="a"||k==="ф";
+  const isD=c==="KeyD"||k==="d"||k==="в";
+  const isL=c==="ArrowLeft";
+  const isR=c==="ArrowRight";
+  if(isA||isL){S.keys.a=1;S.keys.l=1;e.preventDefault();}
+  if(isD||isR){S.keys.d=1;S.keys.r=1;e.preventDefault();}
+});
+window.addEventListener("keyup",e=>{
+  const c=e.code, k=(e.key||"").toLowerCase();
+  const isA=c==="KeyA"||k==="a"||k==="ф";
+  const isD=c==="KeyD"||k==="d"||k==="в";
+  const isL=c==="ArrowLeft";
+  const isR=c==="ArrowRight";
+  if(isA||isL){S.keys.a=0;S.keys.l=0;}
+  if(isD||isR){S.keys.d=0;S.keys.r=0;}
+});
+window.addEventListener("resize",resize);
+makeStars();makeSnow();
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

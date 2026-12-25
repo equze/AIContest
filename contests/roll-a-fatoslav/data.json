@@ -1,0 +1,45 @@
+{
+  "title": "Roll A Fatoslav",
+  "description": "Дави людей и врагов, прокачивай Жирослава",
+  "date": "2026-12-25",
+  "models": {
+
+
+    "gigachat.html": {
+      "shortName": "GigaChat",
+      "fullName": "GigaChat 4 (Reasoning) ",
+      "time": "5м 47с",
+      "revisions": 0
+    },
+    "aliceai.html": {
+      "shortName": "Алиса AI",
+      "fullName": "Alice AI LLM (Expert)",
+      "time": "8м 6с",
+      "revisions": 0
+    },
+    "deepseek-browser.html": {
+      "shortName": "DeepSeek Browser",
+      "fullName": "DeepSeek Browser (Thinking)",
+      "time": "3м 8с", 
+      "revisions": 0  
+    },
+    "deepseek.html": {
+      "shortName": "DeepSeek",  
+      "fullName": "DeepSeek V4.1 Flash 1214 (high)",
+      "time": "39м 17с",
+      "revisions": 0
+    },
+    "gpt.html": {
+      "shortName": "ChatGPT",
+      "fullName": "GPT-5.6 Luna (Thinking)",
+      "time": "4м 10с",
+      "revisions": 0  
+    },
+    "claude.html": {
+      "shortName": "Claude",
+      "fullName": "Claude Sonnet 5.6 (Medium)",
+      "time": "1м 21с",
+      "revisions": 0
+    }
+  }
+}

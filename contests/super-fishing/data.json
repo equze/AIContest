@@ -1,0 +1,43 @@
+{
+  "title": "Super Fishing",
+  "description": "Смотри красивые эффекты Six Seven",
+  "date": "2026-12-24",
+  "models": {
+    "gigachat.html": {
+      "shortName": "GigaChat",
+      "fullName": "GigaChat 4 (Reasoning) ",
+      "time": "6м 26с",
+      "revisions": 1
+    },
+    "aliceai.html": {
+      "shortName": "Алиса AI",
+      "fullName": "Alice AI LLM (Expert)",
+      "time": "15м 20с",
+      "revisions": 0
+    },
+    "deepseek-browser.html": {
+      "shortName": "DeepSeek Browser",
+      "fullName": "DeepSeek Browser (Thinking)",
+      "time": "4м 33с",
+      "revisions": 0
+    },
+    "deepseek.html": {
+      "shortName": "DeepSeek",  
+      "fullName": "DeepSeek V4.1 Flash 1214 (high)",
+      "time": "43м 1с",
+      "revisions": 0
+    },
+    "gpt.html": {
+      "shortName": "ChatGPT",
+      "fullName": "GPT-5.6 Luna (Thinking)",
+      "time": "4м 44с",
+      "revisions": 1
+    },
+    "claude.html": {
+      "shortName": "Claude",
+      "fullName": "Claude Sonnet 5.6 (Medium)",
+      "time": "1м 30с",
+      "revisions": 0
+    }
+  }
+}

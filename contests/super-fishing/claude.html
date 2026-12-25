@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тихая заводь</title>
+<meta name="claude:search" content="Двухмерный симулятор рыбалки. Игрок забрасывает удочку, вываживает рыбу в мини-игре, покупает снасти и заполняет бестиарий морских созданий разной редкости.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);background:#14324a}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:15px/1.35 Nunito,system-ui,sans-serif;background:#14324a;color:#20364a;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:9px 14px;background:#ffcf5c;color:#43300a;cursor:pointer;box-shadow:0 3px 0 #b9852a}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #b9852a}
+button:disabled{opacity:.45;cursor:default}
+#top{position:fixed;top:env(safe-area-inset-top,0);left:0;right:0;display:flex;gap:8px;padding:10px;align-items:center;flex-wrap:wrap}
+#coins{background:#fff8ea;border-radius:14px;padding:9px 14px;font-weight:900;margin-right:auto}
+#panel{position:fixed;inset:0;background:#0b2033aa;display:none;place-items:center;padding:12px}
+#box{background:#fff8ea;border-radius:24px;width:min(720px,100%);max-height:86vh;overflow:auto;padding:18px;box-sizing:border-box}
+h2{margin:4px 0 10px;font-size:22px}h3{margin:14px 0 6px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.c{background:#fff;border-radius:16px;padding:10px;text-align:center;border:3px solid #e8dcc4}
+.c canvas{width:100%;height:80px}.c small{display:block;margin:4px 0 8px;color:#647688}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="top"><div id="coins"></div><button id="bs">Магазин</button><button id="bb">Бестиарий</button></div>
+<div id="panel"><div id="box"></div></div>
+<script>
+const R=[['Обычный','#8a9aa8'],['Редкий','#2f8fe0'],['Эпический','#9a55d8'],['Легендарный','#e89a14'],['Мифический','#e0447a'],['Секретный','#10b7a5']];
+// имя, редкость, мин. глубина, цена, вес, форма, цвет1, цвет2, размер, описание
+const F=[
+['Сардинка',0,0,6,.1,'f','#9fc3d6','#e9f6fb',.6,'Держится стайкой и верит каждой крошке.'],
+['Бычок',0,0,8,.3,'f','#a98a62','#e5d2a8',.75,'Лежит на камнях и делает вид, что он камень.'],
+['Скумбрия',0,3,11,.8,'f','#3f8f8a','#dcebd0',.9,'Полосатая и очень торопливая.'],
+['Краб Семён',0,6,14,.6,'c','#e2694a','#ffb08a',.8,'Ходит боком из принципа.'],
+['Медуза',0,8,12,.4,'j','#d7a6e8','#f6dcff',.8,'Никуда не плывёт, и ей нормально.'],
+['Рыба-клоун',1,5,28,.3,'f','#f57c20','#fff',.7,'Шутит редко, но метко.'],
+['Морская звезда',1,10,32,.5,'t','#f2915a','#ffd08a',.75,'Пять лучей и ни одной спешки.'],
+['Кальмар',1,18,45,2,'s','#e88898','#ffd0d0',.95,'Пишет мемуары собственными чернилами.'],
+['Мурена',1,25,55,5,'e','#6f8a3a','#d4d878',1.1,'Улыбается. Лучше не улыбаться в ответ.'],
+['Скат',2,30,110,18,'r','#6d7fa8','#cfd8ee',1.3,'Летает, только под водой.'],
+['Осьминог-мудрец',2,45,140,9,'s','#9a4fb0','#e0a8ee',1.15,'Восемь рук, девять мнений.'],
+['Рыба-меч',2,55,170,60,'w','#35609a','#c4daf0',1.4,'Фехтует с собственным отражением.'],
+['Фонарщик',2,80,190,4,'a','#3d3358','#776a9a',1,'Зажигает свет, чтобы было не так одиноко.'],
+['Белая акула',3,70,420,600,'f','#718a9c','#f4f7f8',1.6,'Очень извиняется за репутацию.'],
+['Лунная рыба',3,100,500,300,'m','#aebfd0','#eef4fa',1.4,'Круглая, как полнолуние.'],
+['Золотой карп',3,35,650,12,'f','#f0ad1e','#ffe68a',1.2,'Желания не исполняет, но дорого стоит.'],
+['Морской змей',4,150,1500,900,'e','#1f9a7a','#f0e070',1.7,'Моряки клянутся, что он длиннее.'],
+['Кракен',4,200,2200,2000,'s','#b83a55','#ff9a90',1.75,'Малыш. Всего лишь малыш.'],
+['Небесный кит',4,250,3000,9000,'w','#5b6fd0','#d8c8ff',1.8,'Поёт о звёздах, которых не видел.'],
+['Призрачная рыба',5,120,5000,0,'f','#8ff5e6','#efffff',1.2,'Весы показывают ноль.'],
+['Сердце океана',5,300,12000,77,'t','#20d8c8','#eaffff',1.3,'Тёплое. Тихо стучит.']];
+const RODS=[['Бамбуковая',0,12,20],['Ивовая',150,35,35],['Стеклопластик',600,90,50],['Карбоновая',2200,200,70],['Удочка Нептуна',7000,400,100]];
+const BAITS=[['Хлебный мякиш',0,1],['Червяк',25,1.5],['Креветка',80,2.2],['Светящаяся блесна',260,3.5],['Звёздная наживка',800,6]];
+const HOOKS=[['Простой крючок',0,.24],['Острый крючок',300,.3],['Тройной крючок',1500,.37]];
+let S={coins:40,rod:0,bait:0,hook:0,rods:[0],hooks:[0],n:[0,0,0,0,0],log:{}};
+try{Object.assign(S,JSON.parse(localStorage.fishing))}catch(e){}
+const save=()=>{try{localStorage.fishing=JSON.stringify(S)}catch(e){}};
+const $=id=>document.getElementById(id),cv=$('cv'),X=cv.getContext('2d');
+let W,H,T=0,st='idle',P={},cam=0,hold=false,msg='',parts=[],AC;
+function size(){const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;X.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+function beep(f,d=.12){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const el=(c,x,y,a,b,col,r=0)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,a,b,r,0,7);c.fill()};
+const poly=(c,col,p)=>{c.fillStyle=col;c.beginPath();p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.fill()};
+const line=(c,col,w,a,cx,b)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(...a);c.quadraticCurveTo(...cx,...b);c.stroke()};
+
+function creature(c,f,x,y,s,dir,t,dark){
+ const k=f[5],a=dark?'#3b4b5c':f[6],b=dark?'#3b4b5c':f[7],w=Math.sin(t*5)*5;
+ c.save();c.translate(x,y);c.scale(s*dir,s);
+ if(f[1]>2&&!dark){c.shadowColor=R[f[1]][1];c.shadowBlur=18}
+ if(k=='j'){for(let i=-2;i<3;i++)line(c,a,3,[i*7,0],[i*7+w*1.5,16],[i*8,32]);c.fillStyle=a;c.beginPath();c.ellipse(0,0,22,22,0,Math.PI,0);c.fill();el(c,0,-9,11,7,b)}
+ else if(k=='s'){for(let i=0;i<8;i++)line(c,a,5,[(i-3.5)*4,4],[(i-3.5)*9+w,20],[(i-3.5)*8-w,36]);el(c,0,-7,19,23,a);el(c,-5,-17,6,9,b)}
+ else if(k=='c'){for(const i of[-1,1]){for(let j=0;j<3;j++)line(c,a,4,[i*14,j*5],[i*28,j*7-4],[i*29,j*8+9+w/3]);line(c,a,5,[i*14,-5],[i*28,-8],[i*25,-20]);el(c,i*25,-24,9,8,a)}el(c,0,0,23,15,a);el(c,0,-4,15,7,b)}
+ else if(k=='t'){const p=[];for(let i=0;i<10;i++){const r=i%2?13:31,g=i*Math.PI/5-1.57+Math.sin(t)*.15;p.push([Math.cos(g)*r,Math.sin(g)*r])}poly(c,a,p);el(c,0,0,9,9,b)}
+ else if(k=='e'){for(let i=14;i>=0;i--){const px=28-i*6,py=Math.sin(t*4-i*.6)*7;el(c,px,py,8,11-i*.5,i%3?a:b)}el(c,31,Math.sin(t*4)*7,14,11,a)}
+ else if(k=='r'){poly(c,a,[[30,0],[0,-24-w],[-18,0],[0,24+w]]);line(c,a,3,[-16,0],[-32,w],[-48,0]);el(c,4,0,16,8,b)}
+ else{const h=k=='m'?24:k=='a'?20:14,l=k=='m'?26:30;
+  poly(c,a,[[-l+6,0],[-l-16,-13+w],[-l-9,0],[-l-16,13+w]]);
+  poly(c,a,[[-8,-h+3],[2,-h-(k=='m'?18:11)],[12,-h+3]]);
+  el(c,0,0,l,h,a);el(c,3,h*.35,l*.75,h*.5,b);
+  if(f[0]=='Рыба-клоун'||f[0]=='Скумбрия')for(const i of[-10,5])el(c,i,-2,3,h*.8,b);
+  if(k=='w')poly(c,a,[[l-5,-5],[l+28,-2],[l-5,3]]);
+  if(k=='a'){line(c,a,3,[8,-16],[30,-40],[40,-18]);el(c,40,-16,6,6,dark?a:'#fff39a')}
+  line(c,'#0004',2,[12,-8],[5,0],[12,8])}
+ if(!dark&&k!='t'){const ex=k=='e'?36:k=='f'||k=='w'||k=='a'||k=='m'?18:7,ey=k=='e'?Math.sin(t*4)*7-3:-4;el(c,ex,ey,5,5,'#fff');el(c,ex+1,ey,2.6,2.6,'#142030')}
+ c.restore();
+}
+
+const sur=()=>H*.44-cam*H/34, bx=()=>Math.max(70,W*.17);
+const tip=()=>[bx()+62,sur()-92+Math.sin(T*1.6)*3+(st=='reel'?14:0)];
+const hx=d=>bx()+90+(W-bx()-150)*Math.pow(d/100,.6);
+const swim=Array.from({length:16},(_,i)=>({f:F[i%13],x:Math.random(),d:5+i*i*1.4+i*3,v:(Math.random()<.5?-1:1)*(.015+Math.random()*.03)}));
+
+function pick(){
+ const luck=BAITS[P.b][2]*(P.perfect?1.4:1),base=[60,26,9,2.5,.6,.12];
+ const av=F.filter(f=>f[2]<=P.depth&&(f[1]<5||P.b>=3));
+ const wt=base.map((v,i)=>av.some(f=>f[1]==i)?v*Math.pow(luck,i*.8):0);
+ let r=Math.random()*wt.reduce((a,b)=>a+b),i=0;while((r-=wt[i])>0)i++;
+ const l=av.filter(f=>f[1]==i);return l[Math.random()*l.length|0];
+}
+function press(){
+ hold=true;
+ if(st=='idle'){st='power';P={t:0};beep(440)}
+ else if(st=='power'){
+  const v=P.v,rod=RODS[S.rod];P.perfect=v>.82&&v<.94;
+  const pw=P.perfect?1:v>=.94?.55:Math.max(.15,v);
+  msg=P.perfect?'Идеальный заброс!':v>=.94?'Перестарался':'';
+  P.b=S.bait;if(S.bait){S.n[S.bait]--;if(!S.n[S.bait])S.bait=0;save()}
+  Object.assign(P,{t:0,depth:rod[2]*pw,dist:rod[3]*pw,x:tip()[0],y:tip()[1]});st='fly';beep(660,.3)}
+ else if(st=='wait'){st='idle';msg='Слишком рано, леска пуста'}
+ else if(st=='bite'){const f=pick();Object.assign(P,{f,t:0,pos:.2,v:0,fy:.3,goal:.5,pr:.35});st='reel';msg='';beep(880)}
+ else if(st=='card'&&P.t>.6){st='idle';msg=''}
+}
+cv.onpointerdown=e=>{e.preventDefault();press()};
+addEventListener('pointerup',()=>hold=false);addEventListener('pointercancel',()=>hold=false);
+addEventListener('keydown',e=>{if(e.code=='Space'&&$('panel').style.display!='grid'){e.preventDefault();if(!e.repeat)press()}});
+addEventListener('keyup',e=>{if(e.code=='Space')hold=false});
+
+function splash(x){for(let i=0;i<18;i++)parts.push({x,d:0,vx:(Math.random()-.5)*90,vy:-40-Math.random()*130,t:.7});beep(180,.2)}
+function update(dt){
+ T+=dt;if(P.t!=null)P.t+=dt;
+ let target=0;
+ if(st=='power')P.v=1-Math.abs((P.t*.9)%2-1);
+ if(st=='fly'){const k=Math.min(1,P.t/.9),a=P.x,b=hx(P.dist);P.hx=a+(b-a)*k;P.hy=P.y+(sur()-P.y)*k-Math.sin(k*Math.PI)*H*.22;if(k==1){st='sink';P.t=0;P.d=0;splash(b)}}
+ if(st=='sink'){const k=Math.min(1,P.t/(1.2+P.depth/200));P.d=P.depth*k*k*(3-2*k);if(k==1){st='wait';P.t=0;P.wait=1.5+Math.random()*4}}
+ if(st=='wait'&&P.t>P.wait){st='bite';P.t=0;beep(990,.25)}
+ if(st=='bite'&&P.t>1.1){st='idle';msg='Рыба сорвалась, клюй быстрее'}
+ if(st=='reel'){
+  const r=P.f[1],z=HOOKS[S.hook][2];
+  if(Math.random()<dt*(1+r*.4))P.goal=Math.random();
+  P.fy+=(P.goal-P.fy)*dt*(1.1+r*.45);
+  P.v+=(hold?2.4:-1.9)*dt;P.v*=.96**(dt*60);P.pos+=P.v*dt;
+  if(P.pos<0){P.pos=0;P.v=0}if(P.pos>1-z){P.pos=1-z;P.v=0}
+  const on=P.fy>=P.pos-.03&&P.fy<=P.pos+z+.03;P.on=on;
+  P.pr+=dt*(on?.24:-(.09+r*.022));
+  if(P.pr>=1){
+   const f=P.f,kg=+(f[4]*(.7+Math.random()*.7)).toFixed(2),g=S.log[f[0]]||{n:0,max:0};
+   P.neu=!g.n;g.n++;g.max=Math.max(g.max,kg);S.log[f[0]]=g;S.coins+=f[3];save();
+   P.kg=kg;P.t=0;st='card';splash(hx(P.dist));[523,659,784,1046].forEach((n,i)=>setTimeout(()=>beep(n,.2),i*110))}
+  else if(P.pr<=0){st='idle';msg='Ушла! Попробуй ещё';beep(140,.4)}
+ }
+ if(['sink','wait','bite','reel'].includes(st))target=(st=='reel'?P.depth*(1-P.pr*.7):P.d)-6;
+ cam+=(Math.max(0,target)-cam)*Math.min(1,dt*3.5);
+ parts=parts.filter(p=>{p.t-=dt;p.x+=p.vx*dt;p.vy+=380*dt;p.d+=p.vy*dt;return p.t>0});
+ $('coins').textContent='🪙 '+S.coins+'  |  '+RODS[S.rod][0]+', '+BAITS[S.bait][0]+(S.bait?' ×'+S.n[S.bait]:'');
+ $('bs').disabled=$('bb').disabled=st!='idle';
+}
+function text(s,x,y,z=18,col='#fff'){X.font=`900 ${z}px Nunito,system-ui`;X.textAlign='center';X.lineWidth=4;X.strokeStyle='#14324acc';X.lineJoin='round';X.strokeText(s,x,y);X.fillStyle=col;X.fillText(s,x,y)}
+function rect(x,y,w,h,col,r=10){X.fillStyle=col;X.beginPath();X.roundRect(x,y,w,h,r);X.fill()}
+function grad(y0,y1,stops){const g=X.createLinearGradient(0,y0,0,y1);stops.forEach((c,i)=>g.addColorStop(i/(stops.length-1),c));return g}
+function draw(){
+ const s=sur(),m=H/34;
+ X.fillStyle=grad(s-H*.45,s,['#5a7fc0','#c59ac4','#ffc59a','#ffe6b0']);X.fillRect(0,0,W,H);
+ el(X,W*.72,s-H*.11,54,54,'#fff1c855');el(X,W*.72,s-H*.11,34,34,'#fff6d8');
+ for(let i=0;i<5;i++){const x=(i*260+T*(6+i))%(W+200)-100,y=s-H*.36+(i%3)*42;for(const[a,b,r]of[[0,0,20],[24,-9,26],[52,0,19]])el(X,x+a,y+b,r*1.4,r*.7,'#fff8')}
+ for(const[col,h,o]of[['#8f7fb0',70,0],['#5f6f94',42,130]]){const p=[[0,s]];for(let x=0;x<=W+60;x+=60)p.push([x,s-h*(.55+.45*Math.sin((x+o)*.011))]);p.push([W+60,s]);poly(X,col,p)}
+ const deep=Math.min(1,cam/250);
+ X.fillStyle=grad(s,s+H*.9,['#38b6c0','#1f7fa8','#17507e','#102c52']);X.fillRect(0,s,W,H-s+2);
+ X.fillStyle=`rgba(4,8,28,${deep*.75})`;X.fillRect(0,Math.max(0,s),W,H);
+ for(let i=0;i<6;i++){const x=W*i/5+Math.sin(T*.4+i)*40;poly(X,`rgba(200,255,240,${.07*(1-deep)})`,[[x,s],[x+36,s],[x-60,s+H*.7],[x-150,s+H*.7]])}
+ for(let i=0;i<40;i++)el(X,(i*97+Math.sin(T+i)*12)%W,((i*71-T*9-cam*m)%H+H)%H,1.6,1.6,i*71%H>s?'#cff6':'#0000');
+ for(const q of swim){const x=((q.x+T*q.v)%1.2+1.2)%1.2-.1,y=s+q.d*m;if(y>s+20&&y<H+60){X.globalAlpha=.4;creature(X,q.f,x*W,y,.7,Math.sign(q.v),T+q.d);X.globalAlpha=1}}
+ // лодка и рыбак
+ const b=bx(),by=s+Math.sin(T*1.6)*3,tp=tip();
+ poly(X,'#a65a3c',[[b-70,by-18],[b+68,by-18],[b+44,by+14],[b-50,by+14]]);rect(b-72,by-23,142,8,'#e9b374',4);
+ rect(b-20,by-55,28,36,'#e8674f',10);el(X,b-5,by-68,13,13,'#ffd2a8');el(X,b-5,by-78,22,6,'#f3c94e');el(X,b-5,by-83,12,8,'#f3c94e');el(X,b,by-68,2,2,'#333');
+ line(X,'#e8674f',8,[b-4,by-46],[b+8,by-34],[b+22,by-44]);
+ line(X,['#b59a50','#8a6a3a','#dfe8ee','#343b48','#ffd34d'][S.rod],4,[b+15,by-40],[b+40,by-88],tp);
+ let h=null;
+ if(st=='fly')h=[P.hx,P.hy];
+ else if(['sink','wait','bite'].includes(st))h=[hx(P.dist)+Math.sin(T*2)*3,s+P.d*m+(st=='bite'?Math.sin(T*40)*5:0)];
+ else if(st=='reel')h=[hx(P.dist)+Math.sin(T*9)*16,s+P.depth*(1-P.pr*.7)*m];
+ if(h){line(X,'#fffc',1.3,tp,[(tp[0]+h[0])/2,st=='reel'?(tp[1]+h[1])/2:Math.max(tp[1],h[1])*.5+Math.min(s,h[1])*.5+25],h);el(X,h[0],h[1],5,5,'#ff6b52');
+  if(st=='reel')creature(X,P.f,h[0]-30,h[1]+8,P.f[8],1,T*2.5,true)}
+ else line(X,'#fffa',1,tp,[tp[0]+8,tp[1]+30],[tp[0]+4,by-30]);
+ X.beginPath();X.moveTo(0,H);for(let x=0;x<=W+12;x+=12)X.lineTo(x,s+Math.sin(x*.03+T*2)*3);X.lineTo(W,H);X.fillStyle='#7fe0e018';X.fill();
+ line(X,'#e8fffb',2,[0,s],[W/2,s+Math.sin(T*2)*5],[W,s]);
+ for(const p of parts)el(X,p.x,s+p.d,3,3,'#e8fffb');
+ if(st=='idle')text('Нажми, чтобы замахнуться',W/2,H-40);
+ if(st=='power'){const w=Math.min(380,W-40),x=(W-w)/2,y=H-80;rect(x-5,y-5,w+10,36,'#fff8ea',16);rect(x,y,w,26,'#8fd3c8');rect(x+w*.82,y,w*.12,26,'#ffcf5c',3);rect(x+w*.94,y,w*.06,26,'#ef7a62',3);rect(x+w*P.v-3,y-9,7,44,'#20364a',3);text('Жми в жёлтой зоне',W/2,y-20)}
+ if(st=='sink'||st=='wait'){text(Math.round(P.d)+' м',W/2,90,26);if(st=='wait')text('Ждём поклёвку…',W/2,H-40)}
+ if(st=='bite'){text('!',h[0],h[1]-24,60,'#ffcf5c');text('Клюёт! Жми!',W/2,H-50,30)}
+ if(st=='reel'){const hh=Math.min(360,H*.55),x=W-64,y=(H-hh)/2,z=HOOKS[S.hook][2];
+  rect(x-8,y-8,58,hh+16,'#fff8ea',18);rect(x,y,28,hh,'#1d5575');
+  rect(x,y+hh*(1-P.pos-z),28,hh*z,P.on?'#7be083':'#4ea86a',8);creature(X,P.f,x+14,y+hh*(1-P.fy),.38,1,T*3,true);el(X,x+14,y+hh*(1-P.fy),4,4,R[P.f[1]][1]);
+  rect(x+33,y,10,hh,'#ddd2bc',5);rect(x+33,y+hh*(1-P.pr),10,hh*P.pr,'#ffb72e',5);
+  text('Держи, чтобы поднять зелёную зону',W/2,H-36,16)}
+ if(st=='card'){const w=Math.min(340,W-30),x=W/2,y=H/2,r=R[P.f[1]],k=1-Math.pow(1-Math.min(1,P.t*3),3);
+  X.save();X.translate(x,y);X.scale(k,k);X.translate(-x,-y);
+  rect(x-w/2-6,y-156,w+12,312,r[1],28);rect(x-w/2,y-150,w,300,'#fff8ea',24);
+  text(r[0],x,y-112,22,r[1]);creature(X,P.f,x,y-35,1.7,1,T);
+  text(P.f[0],x,y+60,25);text(P.kg+' кг, +'+P.f[3]+' монет',x,y+96,18,'#ffcf5c');
+  text(P.neu?'Новая запись в бестиарии!':'Нажми, чтобы продолжить',x,y+130,14);X.restore()}
+ if(msg&&st!='card')text(msg,W/2,130,22,'#ffe9a8');
+}
+
+function open(kind){
+ const box=$('box');$('panel').style.display='grid';
+ box.innerHTML='<button id="x">Закрыть</button>';$('x').onclick=()=>$('panel').style.display='none';
+ const head=(t,tag='h2')=>{const e=document.createElement(tag);e.textContent=t;box.append(e)};
+ const grid=()=>{const g=document.createElement('div');g.className='g';box.append(g);return g};
+ const card=(g,html)=>{const d=document.createElement('div');d.className='c';d.innerHTML=html;g.append(d);return d};
+ const btn=(d,label,off,fn)=>{const e=document.createElement('button');e.textContent=label;e.disabled=off;e.onclick=()=>{fn();save();const y=box.scrollTop;open(kind);box.scrollTop=y};d.append(e)};
+ if(kind=='shop'){
+  head('Магазин, у тебя '+S.coins+' монет');
+  const gear=(title,list,own,cur,info)=>{head(title,'h3');const g=grid();list.forEach((it,i)=>{const has=S[own].includes(i);
+   btn(card(g,`<b>${it[0]}</b><small>${info(it)}</small>`),S[cur]==i?'Выбрано':has?'Взять':it[1]+' монет',S[cur]==i||!has&&S.coins<it[1],()=>{if(!has){S.coins-=it[1];S[own].push(i)}S[cur]=i})})};
+  gear('Удочки',RODS,'rods','rod',r=>`глубина ${r[2]} м, дальность ${r[3]} м`);
+  gear('Крючки',HOOKS,'hooks','hook',r=>`зелёная зона ${Math.round(r[2]*100)}%`);
+  head('Приманки (по 5 штук)','h3');const g=grid();
+  BAITS.forEach((it,i)=>{const d=card(g,`<b>${it[0]}</b><small>удача ×${it[2]}${i?', в запасе '+S.n[i]:', бесконечный'}${i>2?', манит секреты':''}</small>`);
+   if(i)btn(d,'Купить '+it[1],S.coins<it[1],()=>{S.coins-=it[1];S.n[i]+=5;S.bait=i});
+   btn(d,S.bait==i?'✓':'Взять',S.bait==i||i>0&&!S.n[i],()=>S.bait=i)});
+ }else{
+  head(`Бестиарий: ${Object.keys(S.log).length} из ${F.length}`);
+  R.forEach((r,i)=>{head(r[0],'h3');box.lastChild.style.color=r[1];const g=grid();
+   F.filter(f=>f[1]==i).forEach(f=>{const q=S.log[f[0]],hide=!q&&i==5;
+    const d=card(g,`<canvas width="260" height="160"></canvas><b>${q?f[0]:'???'}</b><small>${q?f[9]+`<br>Поймано: ${q.n}, рекорд ${q.max} кг`:hide?'Тайна. Нужна редкая наживка.':'Обитает глубже '+f[2]+' м'}</small>`);
+    d.style.borderColor=r[1];const c=d.firstChild.getContext('2d');
+    if(hide){c.font='900 70px system-ui';c.fillStyle=r[1];c.textAlign='center';c.fillText('?',130,105)}else creature(c,f,130,80,1.7,1,0,!q)})})
+ }
+}
+$('bs').onclick=()=>{open('shop');$('box').scrollTop=0};$('bb').onclick=()=>{open('book');$('box').scrollTop=0};
+let last=performance.now();
+(function loop(now){const dt=Math.min(.04,Math.max(0,(now-last)/1000));last=now;update(dt);draw();requestAnimationFrame(loop)})(last);
+</script>
+</body>
+</html>

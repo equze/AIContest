@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>NEON NOMAD</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#08080f; font-family:'Courier New',monospace; color:#fff; user-select:none; }
+  canvas { display:block; }
+  #overlay { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(4,4,12,0.88); z-index:10; padding:20px; }
+  #overlay.active { display:flex; }
+  .panel { background:linear-gradient(180deg,#111122,#0a0a18); border:2px solid #ff2e88; border-radius:10px; padding:24px; max-width:1100px; max-height:92vh; overflow-y:auto; box-shadow:0 0 60px rgba(255,46,136,0.4), inset 0 0 30px rgba(255,46,136,0.08); }
+  .panel::-webkit-scrollbar { width:8px; }
+  .panel::-webkit-scrollbar-thumb { background:#ff2e88; border-radius:4px; }
+  h1 { font-size:56px; text-align:center; color:#ff2e88; text-shadow:0 0 20px #ff2e88, 0 0 40px #ff2e88; margin-bottom:6px; letter-spacing:6px; animation:glitch 3s infinite; }
+  @keyframes glitch { 0%,100%{transform:translate(0)} 92%{transform:translate(0)} 93%{transform:translate(-2px,1px)} 94%{transform:translate(2px,-1px)} 95%{transform:translate(-1px,2px)} 96%{transform:translate(0)} }
+  h2 { color:#00f0ff; text-shadow:0 0 12px #00f0ff; margin:14px 0 8px; font-size:20px; letter-spacing:2px; }
+  h3 { font-size:15px; margin-bottom:4px; }
+  p { font-size:13px; color:#9aa0b4; line-height:1.4; }
+  button { background:#1a1a2e; color:#00f0ff; border:2px solid #00f0ff; padding:10px 22px; font-family:inherit; font-size:15px; cursor:pointer; border-radius:4px; transition:all 0.15s; letter-spacing:1px; }
+  button:hover:not(:disabled) { background:#00f0ff; color:#08080f; box-shadow:0 0 24px #00f0ff; }
+  button:disabled { opacity:0.35; cursor:not-allowed; }
+  button.danger { color:#ff2e88; border-color:#ff2e88; }
+  button.danger:hover:not(:disabled) { background:#ff2e88; color:#08080f; box-shadow:0 0 24px #ff2e88; }
+  .card { background:#0d0d1a; border:2px solid #333; border-radius:6px; padding:12px; cursor:pointer; transition:all 0.15s; position:relative; }
+  .card:hover { transform:translateY(-3px); box-shadow:0 6px 24px rgba(0,240,255,0.25); }
+  .card.rarity-common { border-color:#9ca3af; }
+  .card.rarity-uncommon { border-color:#4ade80; }
+  .card.rarity-rare { border-color:#60a5fa; }
+  .card.rarity-epic { border-color:#c084fc; }
+  .card.rarity-legendary { border-color:#fb923c; }
+  .card.rarity-secret { border-color:#f43f5e; box-shadow:0 0 20px rgba(244,63,94,0.5); }
+  .card .rar { font-size:10px; letter-spacing:1px; text-transform:uppercase; opacity:0.9; }
+  .card .desc { font-size:12px; color:#9aa0b4; margin-top:4px; }
+  .card .price { font-size:13px; color:#fbbf24; margin-top:6px; font-weight:bold; }
+  .card.owned { opacity:0.5; cursor:default; }
+  .card.owned:hover { transform:none; }
+  .grid { display:grid; gap:10px; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .center { text-align:center; }
+  .stat-line { display:flex; justify-content:space-between; font-size:13px; padding:2px 0; color:#c8d0e0; }
+  .stat-line span:last-child { color:#00f0ff; }
+  #hud { position:fixed; top:12px; left:12px; font-size:13px; line-height:1.55; pointer-events:none; text-shadow:0 0 6px #000, 1px 1px 2px #000; z-index:5; }
+  #hud .bar { width:220px; height:9px; background:#1a1a2e; border-radius:5px; overflow:hidden; margin:2px 0 6px; border:1px solid #333; }
+  #hud .fill { height:100%; transition:width 0.15s; }
+  #hud .lbl { color:#9aa0b4; font-size:11px; letter-spacing:1px; }
+  .weapon-slot { display:inline-flex; align-items:center; gap:6px; background:#0d0d1a; border:1px solid #333; border-radius:4px; padding:4px 8px; font-size:11px; margin:2px; }
+  .hidden { display:none !important; }
+  .tag { display:inline-block; padding:2px 6px; border-radius:3px; font-size:10px; letter-spacing:1px; }
+  .tag.common { background:#9ca3af; color:#000; }
+  .tag.uncommon { background:#4ade80; color:#000; }
+  .tag.rare { background:#60a5fa; color:#000; }
+  .tag.epic { background:#c084fc; color:#000; }
+  .tag.legendary { background:#fb923c; color:#000; }
+  .tag.secret { background:#f43f5e; color:#fff; }
+  .score-row { display:flex; justify-content:space-between; padding:6px 10px; border-bottom:1px solid #1a1a2e; font-size:13px; }
+  .score-row:first-child { border-top:1px solid #1a1a2e; }
+  .sep { height:1px; background:#1a1a2e; margin:12px 0; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud" class="hidden">
+  <div class="lbl">HP</div>
+  <div class="bar"><div class="fill" id="hp-fill" style="background:linear-gradient(90deg,#ff2e88,#ff6ba8)"></div></div>
+  <div class="lbl">XP <span id="xp-txt"></span></div>
+  <div class="bar"><div class="fill" id="xp-fill" style="background:linear-gradient(90deg,#00f0ff,#6bf9ff)"></div></div>
+  <div class="lbl">WAVE <span id="wave-txt"></span> &nbsp; <span id="timer-txt"></span></div>
+  <div class="lbl">LV <span id="lv-txt"></span> &nbsp; KILLS <span id="kill-txt"></span> &nbsp; COINS <span id="coin-txt"></span></div>
+</div>
+<div id="overlay"></div>
+<script>
+'use strict';
+
+// ============================================================
+//  SETUP
+// ============================================================
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0;
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ============================================================
+//  AUDIO (minimal)
+// ============================================================
+const audio = {
+  ctx: null,
+  enabled: true,
+  init() {
+    if (this.ctx) return;
+    try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.enabled = false; }
+  },
+  beep(freq, dur, type = 'square', vol = 0.06, slide = 0) {
+    if (!this.enabled || !this.ctx) return;
+    try {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq + slide), this.ctx.currentTime + dur);
+      g.gain.setValueAtTime(vol, this.ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + dur);
+      o.connect(g); g.connect(this.ctx.destination);
+      o.start(); o.stop(this.ctx.currentTime + dur);
+    } catch (e) {}
+  }
+};
+
+// ============================================================
+//  INPUT
+// ============================================================
+const keys = {};
+window.addEventListener('keydown', e => {
+  keys[e.key.toLowerCase()] = true;
+  if (e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault();
+});
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+window.addEventListener('mousedown', () => audio.init());
+window.addEventListener('keydown', () => audio.init());
+
+// ============================================================
+//  RARITY
+// ============================================================
+const RARITY = {
+  common:    { name: 'ОБЫЧНОЕ',     color: '#9ca3af', weight: 55, priceMult: 1,   dmgMult: 1.0 },
+  uncommon:  { name: 'НЕОБЫЧНОЕ',   color: '#4ade80', weight: 26, priceMult: 1.7, dmgMult: 1.0 },
+  rare:      { name: 'РЕДКОЕ',      color: '#60a5fa', weight: 11, priceMult: 2.8, dmgMult: 1.0 },
+  epic:      { name: 'ЭПИЧЕСКОЕ',   color: '#c084fc', weight: 5,  priceMult: 4.5, dmgMult: 1.0 },
+  legendary: { name: 'ЛЕГЕНДАРНОЕ', color: '#fb923c', weight: 1.5, priceMult: 7.5, dmgMult: 1.0 },
+  secret:    { name: 'СЕКРЕТНОЕ',   color: '#f43f5e', weight: 0.15, priceMult: 16, dmgMult: 1.0 },
+};
+
+// ============================================================
+//  WEAPONS
+//  types: shot, spread, melee, beam, aoe, chain, homing, cone, vortex
+// ============================================================
+const WEAPONS = [
+  // ---- COMMON ----
+  { id:'pistol',  name:'Пистолет',       rarity:'common', type:'shot',   dmg:12, cd:0.55, speed:700,  size:4, color:'#e2e8f0', desc:'Базовый выстрел' },
+  { id:'smg',     name:'ПП «Оса»',       rarity:'common', type:'shot',   dmg:5,  cd:0.11, speed:850,  size:3, color:'#fef08a', desc:'Очень быстрый, слабый' },
+  { id:'knife',   name:'Нож',            rarity:'common', type:'melee',  dmg:20, cd:0.36, range:85,  arc:1.6, color:'#e2e8f0', desc:'Ближний бой' },
+  { id:'shield',  name:'Таран',          rarity:'common', type:'melee',  dmg:26, cd:0.85, range:72,  arc:2.2, knockback:320, color:'#93c5fd', desc:'Отбрасывает врагов' },
+  { id:'spit',    name:'Слюна',          rarity:'common', type:'shot',   dmg:8,  cd:0.4,  speed:520,  size:6, color:'#a7f3d0', desc:'Медленный снаряд' },
+
+  // ---- UNCOMMON ----
+  { id:'shotgun', name:'Дробовик',       rarity:'uncommon', type:'spread', dmg:9,  cd:0.85, speed:820, count:5, spread:0.55, size:4, color:'#fbbf24', desc:'5 дробинок веером' },
+  { id:'bow',     name:'Лук',            rarity:'uncommon', type:'shot',   dmg:26, cd:0.6,  speed:950, pierce:2, size:4, color:'#86efac', desc:'Пробивает 2 врагов' },
+  { id:'frost',   name:'Ледяной посох',  rarity:'uncommon', type:'shot',   dmg:14, cd:0.8,  speed:520, slow:0.5, size:8, color:'#67e8f9', desc:'Замедляет врагов' },
+  { id:'tesla',   name:'Катушка Теслы',  rarity:'uncommon', type:'chain',  dmg:16, cd:0.7,  range:230, chains:3, color:'#a78bfa', desc:'Молния по 3 врагам' },
+  { id:'boomer',  name:'Бумеранг',       rarity:'uncommon', type:'homing', dmg:22, cd:0.75, speed:480, count:1, color:'#fda4af', desc:'Самонаводится' },
+
+  // ---- RARE ----
+  { id:'rifle',   name:'Винтовка',       rarity:'rare', type:'shot',  dmg:42, cd:1.0,  speed:1300, pierce:3, size:4, color:'#fde047', desc:'Дальний бой, пробитие' },
+  { id:'flame',   name:'Огнемёт',        rarity:'rare', type:'cone',  dmg:6,  cd:0.07, range:160, spread:0.75, color:'#fb7185', desc:'Конус огня' },
+  { id:'laser',   name:'Лазер',          rarity:'rare', type:'beam',  dmg:9,  cd:0.04, range:360, thick:5, color:'#22d3ee', desc:'Луч, пробивает всех' },
+  { id:'mine',    name:'Мина',           rarity:'rare', type:'aoe',   dmg:55, cd:1.2,  radius:85, color:'#f472b6', desc:'Взрыв у цели' },
+  { id:'orbital', name:'Орбитрон',       rarity:'rare', type:'homing', dmg:20, cd:0.35, speed:460, count:2, color:'#c4b5fd', desc:'2 самонаводящихся' },
+
+  // ---- EPIC ----
+  { id:'plasma',  name:'Плазма',         rarity:'epic', type:'aoe',  dmg:48, cd:1.3,  radius:95,  color:'#a855f7', desc:'Мощный взрыв' },
+  { id:'poison',  name:'Яд',             rarity:'epic', type:'aoe',  dmg:14, cd:1.4,  radius:110, color:'#84cc16', desc:'Взрыв + DoT' },
+  { id:'missile', name:'Ракета',         rarity:'epic', type:'shot', dmg:44, cd:1.0,  speed:520, splash:70, size:7, color:'#f97316', desc:'Взрыв по области' },
+  { id:'shock',   name:'Шоквейв',        rarity:'epic', type:'aoe',  dmg:40, cd:1.8,  radius:150, color:'#38bdf8', desc:'Большой радиус' },
+
+  // ---- LEGENDARY ----
+  { id:'railgun', name:'Рельсотрон',     rarity:'legendary', type:'beam', dmg:95, cd:1.25, range:650, thick:16, color:'#f0abfc', desc:'Огромный луч' },
+  { id:'blackhole',name:'Чёрная дыра',   rarity:'legendary', type:'vortex', dmg:22, cd:2.0, radius:140, duration:2, pull:280, color:'#818cf8', desc:'Втягивает и жжёт' },
+  { id:'chainr',  name:'Цепная реакция', rarity:'legendary', type:'aoe', dmg:85, cd:2.0,  radius:160, color:'#fca5a5', desc:'Мощный взрыв' },
+  { id:'super',   name:'Супер-дробовик', rarity:'legendary', type:'spread', dmg:22, cd:1.1, speed:900, count:9, spread:0.9, size:4, color:'#fde68a', desc:'9 дробинок' },
+  { id:'gatling', name:'Гатлинг',        rarity:'legendary', type:'shot', dmg:14, cd:0.045, speed:1000, size:3, color:'#fca5a5', desc:'Шквал пуль' },
+
+  // ---- SECRET ----
+  { id:'void',    name:'Пустота',        rarity:'secret', type:'vortex', dmg:55, cd:1.4, radius:220, duration:2.5, pull:400, color:'#e879f9', desc:'Гигантская воронка' },
+  { id:'nuke',    name:'Ядерка',         rarity:'secret', type:'aoe',  dmg:260, cd:4.0, radius:320, color:'#fb7185', desc:'Огромный взрыв' },
+  { id:'timeblade',name:'Клинок времени',rarity:'secret', type:'melee', dmg:120, cd:0.42, range:160, arc:2.4, color:'#22d3ee', desc:'Режет всё вокруг' },
+  { id:'godray',  name:'Луч богов',      rarity:'secret', type:'beam', dmg:55, cd:0.35, range:700, thick:20, color:'#fef08a', desc:'Частый мощный луч' },
+  { id:'singularity',name:'Сингулярность',rarity:'secret', type:'vortex', dmg:45, cd:1.0, radius:260, duration:3, pull:500, color:'#f43f5e', desc:'Неумолимая воронка' },
+];
+
+const WEAPON_BY_ID = {};
+for (const w of WEAPONS) WEAPON_BY_ID[w.id] = w;
+
+// ============================================================
+//  ARTIFACTS
+// ============================================================
+const ARTIFACTS = [
+  { id:'vamp',    name:'Клык вампира',     rarity:'rare',      price:90,  desc:'+4% вампиризма',              apply:p=>{ p.lifesteal += 0.04; } },
+  { id:'thorns',  name:'Шипы',             rarity:'uncommon',  price:55,  desc:'Отражает 30% урона',          apply:p=>{ p.thorns = (p.thorns||0) + 0.3; } },
+  { id:'glass',   name:'Стеклянная пушка', rarity:'epic',      price:160, desc:'+40% урона, -20% HP',         apply:p=>{ p.damage*=1.4; p.maxHp*=0.8; p.hp=Math.min(p.hp,p.maxHp); } },
+  { id:'coin',    name:'Счастливая монета',rarity:'uncommon',  price:55,  desc:'+50% монет',                  apply:p=>{ p.coinMult=(p.coinMult||1)*1.5; } },
+  { id:'boots',   name:'Ракетные ботинки', rarity:'rare',      price:90,  desc:'+20% скорости',               apply:p=>{ p.speed*=1.2; } },
+  { id:'guard',   name:'Щит-хранитель',    rarity:'epic',      price:160, desc:'+20 HP щит каждые 8с',        apply:p=>{ p.guardian=true; } },
+  { id:'phoenix', name:'Перо феникса',     rarity:'legendary', price:320, desc:'Возрождение (1 раз)',         apply:p=>{ p.revive=(p.revive||0)+1; } },
+  { id:'magnet',  name:'Магнит',           rarity:'common',    price:35,  desc:'+80% радиус подбора',         apply:p=>{ p.pickupRange*=1.8; } },
+  { id:'crit',    name:'Крит-линза',       rarity:'rare',      price:90,  desc:'+12% шанс крита',             apply:p=>{ p.critChance+=0.12; } },
+  { id:'regen',   name:'Кристалл регена',  rarity:'rare',      price:90,  desc:'+2 HP/сек',                   apply:p=>{ p.regen+=2; } },
+  { id:'armor',   name:'Пластины',         rarity:'uncommon',  price:55,  desc:'+6 брони',                    apply:p=>{ p.armor+=6; } },
+  { id:'berserk', name:'Берсерк',          rarity:'epic',      price:160, desc:'+60% урона при <50% HP',      apply:p=>{ p.berserk=true; } },
+  { id:'sphere',  name:'Сфера смерти',     rarity:'epic',      price:160, desc:'Враги взрываются при смерти',  apply:p=>{ p.deathExplode=true; } },
+  { id:'dodge',   name:'Дымовая бомба',    rarity:'uncommon',  price:55,  desc:'+15% уклонения',              apply:p=>{ p.dodge+=0.15; } },
+  { id:'agile',   name:'Ловкие сапоги',    rarity:'common',    price:35,  desc:'-20% КД рывка',               apply:p=>{ p.dashMax*=0.8; } },
+  { id:'energy',  name:'Энергоядро',       rarity:'rare',      price:90,  desc:'+15% скорости атаки',         apply:p=>{ p.attackSpeed*=1.15; } },
+  { id:'multi',   name:'Мультивыстрел',    rarity:'epic',      price:160, desc:'+1 снаряд',                   apply:p=>{ p.projectileCount+=1; } },
+  { id:'aoe',     name:'Широкий взрыв',    rarity:'uncommon',  price:55,  desc:'+20% радиус AoE',             apply:p=>{ p.aoe*=1.2; } },
+  { id:'xp',      name:'Свиток мудрости',  rarity:'uncommon',  price:55,  desc:'+20% опыта',                  apply:p=>{ p.xpMult=(p.xpMult||1)*1.2; } },
+  { id:'sharp',   name:'Снайпер',          rarity:'rare',      price:90,  desc:'+30% крит. урона',            apply:p=>{ p.critMult+=0.3; } },
+];
+const ARTIFACT_BY_ID = {};
+for (const a of ARTIFACTS) ARTIFACT_BY_ID[a.id] = a;
+
+// ============================================================
+//  UPGRADES (level-up choices)
+// ============================================================
+const UPGRADES = [
+  // COMMON
+  { name:'+12 Макс. HP',        rarity:'common', apply:p=>{ p.maxHp+=12; p.hp+=12; } },
+  { name:'+6% Урон',            rarity:'common', apply:p=>{ p.damage*=1.06; } },
+  { name:'+6% Скорость атаки',  rarity:'common', apply:p=>{ p.attackSpeed*=1.06; } },
+  { name:'+6% Скорость',        rarity:'common', apply:p=>{ p.speed*=1.06; } },
+  { name:'+12% Радиус подбора', rarity:'common', apply:p=>{ p.pickupRange*=1.12; } },
+  { name:'+3 Броня',            rarity:'common', apply:p=>{ p.armor+=3; } },
+  { name:'+4% Шанс крита',      rarity:'common', apply:p=>{ p.critChance+=0.04; } },
+  { name:'+0.8 HP/сек',         rarity:'common', apply:p=>{ p.regen+=0.8; } },
+  // UNCOMMON
+  { name:'+25 Макс. HP',        rarity:'uncommon', apply:p=>{ p.maxHp+=25; p.hp+=25; } },
+  { name:'+14% Урон',           rarity:'uncommon', apply:p=>{ p.damage*=1.14; } },
+  { name:'+12% Скорость атаки', rarity:'uncommon', apply:p=>{ p.attackSpeed*=1.12; } },
+  { name:'+12% Скорость',       rarity:'uncommon', apply:p=>{ p.speed*=1.12; } },
+  { name:'+5% Вампиризм',       rarity:'uncommon', apply:p=>{ p.lifesteal+=0.05; } },
+  { name:'+3% Уклонение',       rarity:'uncommon', apply:p=>{ p.dodge+=0.03; } },
+  { name:'+20% Крит. урон',     rarity:'uncommon', apply:p=>{ p.critMult+=0.2; } },
+  { name:'+15% Радиус AoE',     rarity:'uncommon', apply:p=>{ p.aoe*=1.15; } },
+  // RARE
+  { name:'+50 Макс. HP',        rarity:'rare', apply:p=>{ p.maxHp+=50; p.hp+=50; } },
+  { name:'+24% Урон',           rarity:'rare', apply:p=>{ p.damage*=1.24; } },
+  { name:'+18% Скорость атаки', rarity:'rare', apply:p=>{ p.attackSpeed*=1.18; } },
+  { name:'+1 Снаряд',           rarity:'rare', apply:p=>{ p.projectileCount+=1; } },
+  { name:'+25% Радиус AoE',     rarity:'rare', apply:p=>{ p.aoe*=1.25; } },
+  { name:'+8 Броня',            rarity:'rare', apply:p=>{ p.armor+=8; } },
+  { name:'+2 HP/сек',           rarity:'rare', apply:p=>{ p.regen+=2; } },
+  // EPIC
+  { name:'+100 Макс. HP',       rarity:'epic', apply:p=>{ p.maxHp+=100; p.hp+=100; } },
+  { name:'+40% Урон',           rarity:'epic', apply:p=>{ p.damage*=1.4; } },
+  { name:'+28% Скорость атаки', rarity:'epic', apply:p=>{ p.attackSpeed*=1.28; } },
+  { name:'+1 Снаряд',           rarity:'epic', apply:p=>{ p.projectileCount+=1; } },
+  { name:'+40% Радиус AoE',     rarity:'epic', apply:p=>{ p.aoe*=1.4; } },
+  // LEGENDARY
+  { name:'+200 Макс. HP и лечение', rarity:'legendary', apply:p=>{ p.maxHp+=200; p.hp=p.maxHp; } },
+  { name:'+60% Урон',           rarity:'legendary', apply:p=>{ p.damage*=1.6; } },
+  { name:'+40% Скорость атаки', rarity:'legendary', apply:p=>{ p.attackSpeed*=1.4; } },
+  { name:'Возрождение',         rarity:'legendary', apply:p=>{ p.revive=(p.revive||0)+1; } },
+  // SECRET
+  { name:'+100% Урон',          rarity:'secret', apply:p=>{ p.damage*=2; } },
+  { name:'+2 Снаряда',          rarity:'secret', apply:p=>{ p.projectileCount+=2; } },
+  { name:'Бессмертие на 3с',    rarity:'secret', apply:p=>{ p.revive=(p.revive||0)+1; p.maxHp+=50; p.hp+=50; } },
+];
+
+// ============================================================
+//  ENEMY TYPES
+// ============================================================
+const ENEMY_TYPES = {
+  spore:    { hp:22,  speed:65,  r:11, dmg:5,  xp:1, color:'#7c3aed', shape:'circle',   name:'Спора' },
+  runner:   { hp:14,  speed:135, r:9,  dmg:4,  xp:1, color:'#ec4899', shape:'triangle', name:'Бегун' },
+  tank:     { hp:95,  speed:42,  r:20, dmg:12, xp:3, color:'#0891b2', shape:'square',   name:'Танк' },
+  shooter:  { hp:32,  speed:55,  r:12, dmg:8,  xp:2, color:'#f59e0b', shape:'diamond',  name:'Стрелок', ranged:true, fireCd:1.6, range:340 },
+  exploder: { hp:26,  speed:95,  r:13, dmg:24, xp:2, color:'#ef4444', shape:'circle',   name:'Взрывник', explode:true, explodeRadius:85 },
+  splitter: { hp:48,  speed:62,  r:16, dmg:7,  xp:2, color:'#10b981', shape:'pentagon', name:'Делитель', split:true },
+  // Bosses
+  boss1:    { hp:700,  speed:55, r:42, dmg:22, xp:25, color:'#dc2626', shape:'circle',   name:'Король Спор', boss:true, spawns:true, minionCd:3 },
+  boss2:    { hp:1800, speed:70, r:52, dmg:32, xp:45, color:'#7c3aed', shape:'square',   name:'Титан',       boss:true, charger:true, chargeCd:2.5 },
+  boss3:    { hp:3600, speed:60, r:62, dmg:42, xp:80, color:'#f43f5e', shape:'hexagon',  name:'Пожиратель',  boss:true, shooter:true, fireCd:0.9, range:450 },
+};
+
+// ============================================================
+//  GAME STATE
+// ============================================================
+const ARENA = { w: 2600, h: 2600 };
+let game = null;
+let player = null;
+let lastTime = 0;
+let rafId = null;
+
+function createGame() {
+  return {
+    running: false,
+    paused: false,
+    state: 'title', // title | weaponSelect | playing | levelup | shop | gameover
+    wave: 0,
+    waveTime: 0,
+    waveDuration: 60,
+    waveComplete: false,
+    time: 0,
+    kills: 0,
+    coins: 0,
+    xp: 0,
+    xpNext: 12,
+    level: 1,
+    enemies: [],
+    bullets: [],
+    enemyBullets: [],
+    particles: [],
+    pickups: [],
+    effects: [],
+    damageNumbers: [],
+    spawnQueue: [],
+    camera: { x: 0, y: 0 },
+    shakeAmt: 0,
+    shakeTime: 0,
+    pendingLevelUps: 0,
+    shopStock: null,
+    bossActive: false,
+    bossRef: null,
+    buildWeapons: [],
+    buildArtifacts: [],
+    startWeaponId: null,
+    totalDamage: 0,
+  };
+}
+
+function createPlayer() {
+  return {
+    x: ARENA.w / 2,
+    y: ARENA.h / 2,
+    vx: 0, vy: 0,
+    r: 14,
+    hp: 100, maxHp: 100,
+    speed: 200,
+    damage: 1,
+    attackSpeed: 1,
+    pickupRange: 110,
+    armor: 0,
+    critChance: 0.05,
+    critMult: 2,
+    regen: 0,
+    lifesteal: 0,
+    dodge: 0,
+    aoe: 1,
+    projectileCount: 0,
+    thorns: 0,
+    coinMult: 1,
+    xpMult: 1,
+    berserk: false,
+    guardian: false,
+    guardianTimer: 0,
+    guardianHp: 0,
+    deathExplode: false,
+    revive: 0,
+    // dash
+    dashCd: 0,
+    dashMax: 1.8,
+    dashTime: 0,
+    dashVx: 0, dashVy: 0,
+    invuln: 0,
+    hitFlash: 0,
+    weapons: [], // {def, timer}
+    artifacts: [],
+    alive: true,
+  };
+}
+
+// ============================================================
+//  UTILS
+// ============================================================
+function rand(a, b) { return a + Math.random() * (b - a); }
+function randInt(a, b) { return Math.floor(rand(a, b + 1)); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+function dist2(a, b) { return (a.x - b.x) ** 2 + (a.y - b.y) ** 2; }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function angleDiff(a, b) {
+  let d = a - b;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return d;
+}
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function pointLineDist(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const l2 = dx * dx + dy * dy;
+  if (l2 === 0) return Math.hypot(px - x1, py - y1);
+  let t = ((px - x1) * dx + (py - y1) * dy) / l2;
+  t = clamp(t, 0, 1);
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+function weightedRarity() {
+  const total = Object.values(RARITY).reduce((s, r) => s + r.weight, 0);
+  let roll = Math.random() * total;
+  for (const [key, r] of Object.entries(RARITY)) {
+    roll -= r.weight;
+    if (roll <= 0) return key;
+  }
+  return 'common';
+}
+
+// ============================================================
+//  START / RESET
+// ============================================================
+function startRun(weaponId) {
+  audio.init();
+  game = createGame();
+  player = createPlayer();
+  game.state = 'playing';
+  game.running = true;
+  game.startWeaponId = weaponId;
+  player.weapons.push({ def: WEAPON_BY_ID[weaponId], timer: 0.3 });
+  game.buildWeapons.push(weaponId);
+  game.camera.x = player.x - W / 2;
+  game.camera.y = player.y - H / 2;
+  game.wave = 0;
+  hideOverlay();
+  showHud();
+  startWave();
+}
+
+function startWave() {
+  game.wave++;
+  game.waveTime = 0;
+  game.waveComplete = false;
+  game.enemies = [];
+  game.bullets = [];
+  game.enemyBullets = [];
+  game.pickups = [];
+  game.effects = [];
+  game.damageNumbers = [];
+  game.spawnQueue = [];
+  game.bossActive = false;
+  game.bossRef = null;
+
+  // Build spawn queue
+  const isBossWave = game.wave % 10 === 0;
+  const comp = [];
+
+  if (isBossWave) {
+    let bossType = 'boss1';
+    if (game.wave >= 30) bossType = 'boss3';
+    else if (game.wave >= 20) bossType = 'boss2';
+    comp.push({ type: bossType, count: 1 });
+    comp.push({ type: 'spore', count: 6 });
+    comp.push({ type: 'runner', count: 6 });
+    game.waveDuration = 999; // boss wave ends on kill
+  } else {
+    const base = 8 + game.wave * 2;
+    comp.push({ type: 'spore', count: Math.max(3, Math.floor(base * 0.4)) });
+    if (game.wave >= 2) comp.push({ type: 'runner', count: Math.max(2, Math.floor(base * 0.3)) });
+    if (game.wave >= 3) comp.push({ type: 'shooter', count: Math.max(1, Math.floor(base * 0.14)) });
+    if (game.wave >= 4) comp.push({ type: 'tank', count: Math.max(1, Math.floor(base * 0.09)) });
+    if (game.wave >= 5) comp.push({ type: 'exploder', count: Math.max(1, Math.floor(base * 0.1)) });
+    if (game.wave >= 6) comp.push({ type: 'splitter', count: Math.max(1, Math.floor(base * 0.08)) });
+    game.waveDuration = 60;
+  }
+
+  // Build queue with times
+  const list = [];
+  for (const { type, count } of comp) {
+    for (let i = 0; i < count; i++) list.push(type);
+  }
+  shuffle(list);
+  const interval = game.waveDuration / Math.max(list.length, 1);
+  list.forEach((type, i) => {
+    game.spawnQueue.push({ type, time: i * interval, spawned: false });
+  });
+
+  // Boss immediately
+  if (isBossWave) {
+    const q = game.spawnQueue.find(s => ENEMY_TYPES[s.type].boss);
+    if (q) q.time = 0.5;
+    game.bossActive = true;
+  }
+
+  game.state = 'playing';
+  game.paused = false;
+}
+
+// ============================================================
+//  SPAWNING
+// ============================================================
+function spawnPositionNearPlayer() {
+  const angle = Math.random() * Math.PI * 2;
+  const d = Math.max(W, H) * 0.65 + rand(80, 260);
+  let x = player.x + Math.cos(angle) * d;
+  let y = player.y + Math.sin(angle) * d;
+  x = clamp(x, 60, ARENA.w - 60);
+  y = clamp(y, 60, ARENA.h - 60);
+  return { x, y };
+}
+
+function spawnEnemy(typeId, x, y, waveMult = 1) {
+  const def = ENEMY_TYPES[typeId];
+  if (!def) return null;
+  const hpScale = 1 + (game.wave - 1) * 0.17;
+  const dmgScale = 1 + (game.wave - 1) * 0.09;
+  const hp = Math.round(def.hp * hpScale * waveMult);
+  const e = {
+    x, y,
+    vx: 0, vy: 0,
+    r: def.r,
+    hp, maxHp: hp,
+    speed: def.speed * (1 + (game.wave - 1) * 0.012),
+    dmg: def.dmg * dmgScale,
+    xpValue: def.xp * (1 + (game.wave - 1) * 0.08),
+    color: def.color,
+    shape: def.shape,
+    type: typeId,
+    name: def.name,
+    isBoss: !!def.boss,
+    ranged: !!def.ranged,
+    rangedCd: 0,
+    fireCd: def.fireCd || 1,
+    range: def.range || 0,
+    explode: !!def.explode,
+    explodeRadius: def.explodeRadius || 0,
+    split: !!def.split,
+    spawns: !!def.spawns,
+    minionCd: def.minionCd || 0,
+    charger: !!def.charger,
+    chargeCd: def.chargeCd || 0,
+    shootBoss: !!def.shooter,
+    slow: 0,
+    slowTimer: 0,
+    dot: 0,
+    dotTimer: 0,
+    hitFlash: 0,
+    attackCd: 0,
+    dead: false,
+    angle: 0,
+  };
+  game.enemies.push(e);
+  if (e.isBoss) game.bossRef = e;
+  return e;
+}
+
+// ============================================================
+//  COMBAT
+// ============================================================
+function findNearestEnemy(x, y, maxDist = 99999) {
+  let best = null, bestD = maxDist;
+  for (const e of game.enemies) {
+    if (e.dead) continue;
+    const d = dist2({ x, y }, e);
+    if (d < bestD * bestD) { bestD = Math.sqrt(d); best = e; }
+  }
+  return best;
+}
+
+function spawnBullet(x, y, angle, speed, dmg, def, fromPlayer) {
+  game.bullets.push({
+    x, y,
+    vx: Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed,
+    dmg,
+    r: (def.size || 4),
+    color: def.color || '#fff',
+    pierce: def.pierce || 0,
+    hit: [],
+    life: 3,
+    splash: def.splash || 0,
+    slow: def.slow || 0,
+    homing: false,
+    fromPlayer: !!fromPlayer,
+  });
+}
+
+function fireWeapon(w, p) {
+  const def = w.def;
+  const target = findNearestEnemy(p.x, p.y, 1400);
+  if (!target && def.type !== 'melee') return;
+  const angle = target ? Math.atan2(target.y - p.y, target.x - p.x) : 0;
+  const dmgMult = p.damage * (p.berserk && p.hp < p.maxHp * 0.5 ? 1.6 : 1);
+  const aoeMult = p.aoe;
+
+  switch (def.type) {
+    case 'shot': {
+      const count = (def.count || 1) + p.projectileCount;
+      const spread = def.spread || 0;
+      for (let i = 0; i < count; i++) {
+        const a = angle + (count > 1 ? (i - (count - 1) / 2) * (spread / Math.max(count - 1, 1)) : 0) + rand(-0.025, 0.025);
+        spawnBullet(p.x + Math.cos(a) * p.r, p.y + Math.sin(a) * p.r, a, def.speed, def.dmg * dmgMult, def, true);
+      }
+      break;
+    }
+    case 'spread': {
+      const count = def.count || 5;
+      for (let i = 0; i < count; i++) {
+        const a = angle + (i - (count - 1) / 2) * (def.spread / Math.max(count - 1, 1));
+        spawnBullet(p.x + Math.cos(a) * p.r, p.y + Math.sin(a) * p.r, a, def.speed, def.dmg * dmgMult, def, true);
+      }
+      break;
+    }
+    case 'melee': {
+      const range = def.range * aoeMult;
+      const arc = def.arc || 1.5;
+      for (const e of game.enemies) {
+        if (e.dead) continue;
+        const d = dist(e, p);
+        if (d > range + e.r) continue;
+        const a = Math.atan2(e.y - p.y, e.x - p.x);
+        if (Math.abs(angleDiff(a, angle)) < arc / 2) {
+          dealDamage(e, def.dmg * dmgMult, true);
+          if (def.knockback) {
+            e.vx += Math.cos(a) * def.knockback;
+            e.vy += Math.sin(a) * def.knockback;
+          }
+        }
+      }
+      game.effects.push({
+        type: 'melee', x: p.x, y: p.y, angle, range, arc,
+        life: 0.16, maxLife: 0.16, color: def.color || '#fff',
+      });
+      audio.beep(260, 0.08, 'sawtooth', 0.04);
+      break;
+    }
+    case 'beam': {
+      const range = def.range * aoeMult;
+      const ex = p.x + Math.cos(angle) * range;
+      const ey = p.y + Math.sin(angle) * range;
+      const thick = def.thick || 5;
+      for (const e of game.enemies) {
+        if (e.dead) continue;
+        if (pointLineDist(e.x, e.y, p.x, p.y, ex, ey) < e.r + thick) {
+          dealDamage(e, def.dmg * dmgMult, true);
+        }
+      }
+      game.effects.push({
+        type: 'beam', x1: p.x, y1: p.y, x2: ex, y2: ey,
+        life: 0.09, maxLife: 0.09, color: def.color || '#00f0ff', thick,
+      });
+      break;
+    }
+    case 'aoe': {
+      const radius = def.radius * aoeMult;
+      const tx = target ? target.x : p.x + Math.cos(angle) * 120;
+      const ty = target ? target.y : p.y + Math.sin(angle) * 120;
+      for (const e of game.enemies) {
+        if (e.dead) continue;
+        if (dist(e, { x: tx, y: ty }) < radius + e.r) {
+          dealDamage(e, def.dmg * dmgMult, true);
+          if (def.id === 'poison') { e.dot = Math.max(e.dot, def.dmg * 0.3); e.dotTimer = 3; }
+        }
+      }
+      game.effects.push({
+        type: 'explosion', x: tx, y: ty, radius,
+        life: 0.32, maxLife: 0.32, color: def.color || '#ff2e88',
+      });
+      shake(7);
+      audio.beep(140, 0.18, 'sawtooth', 0.06, -80);
+      break;
+    }
+    case 'chain': {
+      let current = target;
+      const chained = new Set();
+      const count = def.chains || 3;
+      let dmg = def.dmg * dmgMult;
+      const points = [{ x: p.x, y: p.y }];
+      for (let i = 0; i < count && current; i++) {
+        chained.add(current);
+        points.push({ x: current.x, y: current.y });
+        dealDamage(current, dmg, true);
+        dmg *= 0.82;
+        let next = null, bestD = def.range || 200;
+        for (const e of game.enemies) {
+          if (e.dead || chained.has(e)) continue;
+          const d = dist(current, e);
+          if (d < bestD) { bestD = d; next = e; }
+        }
+        current = next;
+      }
+      game.effects.push({ type: 'chain', points, life: 0.2, maxLife: 0.2, color: def.color || '#a78bfa' });
+      audio.beep(900, 0.05, 'square', 0.03, -400);
+      break;
+    }
+    case 'homing': {
+      const count = (def.count || 1) + p.projectileCount;
+      for (let i = 0; i < count; i++) {
+        const a = angle + rand(-0.35, 0.35);
+        game.bullets.push({
+          x: p.x, y: p.y,
+          vx: Math.cos(a) * def.speed,
+          vy: Math.sin(a) * def.speed,
+          dmg: def.dmg * dmgMult,
+          r: 5, color: def.color || '#c084fc',
+          pierce: 0, hit: [], life: 3.5,
+          splash: 0, slow: 0, homing: true, fromPlayer: true,
+        });
+      }
+      break;
+    }
+    case 'cone': {
+      const range = def.range * aoeMult;
+      for (const e of game.enemies) {
+        if (e.dead) continue;
+        const d = dist(e, p);
+        if (d > range + e.r) continue;
+        const a = Math.atan2(e.y - p.y, e.x - p.x);
+        if (Math.abs(angleDiff(a, angle)) < (def.spread || 0.6) / 2) {
+          dealDamage(e, def.dmg * dmgMult, false);
+        }
+      }
+      game.effects.push({
+        type: 'cone', x: p.x, y: p.y, angle,
+        range, spread: def.spread || 0.6,
+        life: 0.09, maxLife: 0.09, color: def.color || '#fb7185',
+      });
+      break;
+    }
+    case 'vortex': {
+      const radius = def.radius * aoeMult;
+      const tx = target ? target.x : p.x + Math.cos(angle) * 150;
+      const ty = target ? target.y : p.y + Math.sin(angle) * 150;
+      game.effects.push({
+        type: 'vortex', x: tx, y: ty, radius,
+        life: def.duration || 2, maxLife: def.duration || 2,
+        dmg: def.dmg * dmgMult, pull: def.pull || 300,
+        color: def.color || '#818cf8', tickTimer: 0,
+      });
+      break;
+    }
+  }
+}
+
+function dealDamage(e, dmg, canCrit) {
+  if (e.dead) return;
+  let crit = false;
+  if (canCrit && Math.random() < player.critChance) {
+    dmg *= player.critMult;
+    crit = true;
+  }
+  dmg = Math.max(1, dmg - e.armor || 0);
+  e.hp -= dmg;
+  e.hitFlash = 0.12;
+  game.totalDamage += dmg;
+  // damage number
+  if (game.damageNumbers.length < 60) {
+    game.damageNumbers.push({
+      x: e.x + rand(-8, 8), y: e.y - e.r - 4,
+      text: Math.round(dmg),
+      life: 0.55, maxLife: 0.55,
+      color: crit ? '#fde047' : '#ffffff',
+      scale: crit ? 1.5 : 1,
+    });
+  }
+  if (e.hp <= 0) killEnemy(e);
+}
+
+function killEnemy(e) {
+  if (e.dead) return;
+  e.dead = true;
+  game.kills++;
+
+  // particles
+  const n = e.isBoss ? 40 : (e.r > 15 ? 12 : 7);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = rand(60, 260);
+    game.particles.push({
+      x: e.x, y: e.y,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      life: rand(0.4, 0.9), maxLife: 0.9,
+      color: e.color, size: rand(2, e.isBoss ? 9 : 5),
+    });
+  }
+
+  // XP
+  const xpVal = e.xpValue * (player.xpMult || 1);
+  const xpCount = e.isBoss ? 15 : (e.xpValue >= 3 ? 3 : 1);
+  for (let i = 0; i < xpCount; i++) {
+    spawnPickup(e.x + rand(-12, 12), e.y + rand(-12, 12), 'xp', xpVal / xpCount);
+  }
+  // Coins
+  const coinChance = e.isBoss ? 1 : 0.42;
+  if (Math.random() < coinChance) {
+    const amount = e.isBoss ? 12 : (e.xpValue >= 3 ? 2 : 1);
+    for (let i = 0; i < amount; i++) {
+      spawnPickup(e.x + rand(-10, 10), e.y + rand(-10, 10), 'coin', 1);
+    }
+  }
+
+  // Lifesteal
+  if (player.lifesteal > 0) {
+    player.hp = Math.min(player.maxHp, player.hp + player.lifesteal * e.maxHp * 0.1);
+  }
+
+  // splitter
+  if (e.split) {
+    for (let i = 0; i < 2; i++) {
+      const a = Math.random() * Math.PI * 2;
+      spawnEnemy('spore', e.x + Math.cos(a) * 22, e.y + Math.sin(a) * 22, 0.7);
+    }
+  }
+
+  // exploder
+  if (e.explode) {
+    game.effects.push({ type: 'explosion', x: e.x, y: e.y, radius: e.explodeRadius, life: 0.3, maxLife: 0.3, color: '#ef4444' });
+    for (const o of game.enemies) {
+      if (o === e || o.dead) continue;
+      if (dist(o, e) < e.explodeRadius) dealDamage(o, e.dmg * 1.5, false);
+    }
+    if (dist(player, e) < e.explodeRadius) damagePlayer(e.dmg * 1.2);
+    shake(6);
+  }
+
+  // death sphere artifact
+  if (player.deathExplode) {
+    game.effects.push({ type: 'explosion', x: e.x, y: e.y, radius: 70, life: 0.22, maxLife: 0.22, color: '#f472b6' });
+    for (const o of game.enemies) {
+      if (o === e || o.dead) continue;
+      if (dist(o, e) < 70) dealDamage(o, 30, false);
+    }
+  }
+
+  // boss death
+  if (e.isBoss) {
+    shake(18);
+    audio.beep(80, 0.5, 'sawtooth', 0.1, -40);
+    game.bossActive = false;
+    game.bossRef = null;
+    if (game.wave % 10 === 0) {
+      game.waveComplete = true;
+    }
+  } else {
+    shake(2.5);
+    audio.beep(rand(400, 700), 0.05, 'square', 0.025, -200);
+  }
+}
+
+function damagePlayer(dmg) {
+  if (!player.alive) return;
+  if (player.invuln > 0) return;
+  if (Math.random() < player.dodge) {
+    // dodge!
+    game.damageNumbers.push({ x: player.x, y: player.y - 24, text: 'УКЛОН', life: 0.5, maxLife: 0.5, color: '#67e8f9', scale: 1.1 });
+    return;
+  }
+  let amount = Math.max(1, dmg - player.armor);
+  // guardian shield
+  if (player.guardianHp > 0) {
+    const absorbed = Math.min(player.guardianHp, amount);
+    player.guardianHp -= absorbed;
+    amount -= absorbed;
+  }
+  if (amount <= 0) return;
+  player.hp -= amount;
+  player.hitFlash = 0.2;
+  player.invuln = 0.25;
+  shake(5);
+  game.damageNumbers.push({
+    x: player.x + rand(-6, 6), y: player.y - 24,
+    text: '-' + Math.round(amount),
+    life: 0.6, maxLife: 0.6, color: '#ff2e88', scale: 1.2,
+  });
+  audio.beep(180, 0.12, 'square', 0.05, -60);
+
+  // thorns
+  // (handled in enemy collision)
+
+  if (player.hp <= 0) {
+    if (player.revive > 0) {
+      player.revive--;
+      player.hp = player.maxHp;
+      player.invuln = 2;
+      game.effects.push({ type: 'explosion', x: player.x, y: player.y, radius: 200, life: 0.6, maxLife: 0.6, color: '#fbbf24' });
+      for (const e of game.enemies) {
+        if (e.dead) continue;
+        if (dist(e, player) < 200) dealDamage(e, 60, false);
+      }
+      shake(15);
+      audio.beep(600, 0.4, 'sine', 0.1, 400);
+    } else {
+      player.alive = false;
+      gameOver();
+    }
+  }
+}
+
+function shake(amt) {
+  game.shakeAmt = Math.max(game.shakeAmt, amt);
+  game.shakeTime = Math.max(game.shakeTime, 0.25);
+}
+
+// ============================================================
+//  PICKUPS
+// ============================================================
+function spawnPickup(x, y, type, value) {
+  game.pickups.push({
+    x, y,
+    vx: rand(-60, 60), vy: rand(-60, 60),
+    type, value,
+    r: type === 'xp' ? 5 : 6,
+    life: 40,
+    magnetized: false,
+    magnetSpeed: 0,
+  });
+}
+
+function gainXP(amount) {
+  game.xp += amount;
+  while (game.xp >= game.xpNext) {
+    game.xp -= game.xpNext;
+    game.level++;
+    game.xpNext = Math.round(game.xpNext * 1.25 + 5);
+    game.pendingLevelUps++;
+  }
+  if (game.pendingLevelUps > 0 && game.state === 'playing') {
+    triggerLevelUp();
+  }
+}
+
+// ============================================================
+//  UPDATE
+// ============================================================
+function update(dt) {
+  if (!game.running || game.paused) return;
+  game.time += dt;
+  game.waveTime += dt;
+
+  updatePlayer(dt);
+  updateSpawner(dt);
+  updateEnemies(dt);
+  updateBullets(dt);
+  updateEnemyBullets(dt);
+  updatePickups(dt);
+  updateEffects(dt);
+  updateParticles(dt);
+  updateDamageNumbers(dt);
+
+  // cleanup
+  game.enemies = game.enemies.filter(e => !e.dead);
+  game.particles = game.particles.filter(p => p.life > 0);
+  game.damageNumbers = game.damageNumbers.filter(d => d.life > 0);
+
+  // Wave end
+  if (game.wave % 10 === 0) {
+    if (game.waveComplete) endWave();
+  } else if (game.waveTime >= game.waveDuration) {
+    endWave();
+  }
+
+  // shake decay
+  if (game.shakeTime > 0) {
+    game.shakeTime -= dt;
+    game.shakeAmt *= 0.9;
+  } else {
+    game.shakeAmt = 0;
+  }
+
+  // camera follow
+  const targetCx = player.x - W / 2;
+  const targetCy = player.y - H / 2;
+  game.camera.x = lerp(game.camera.x, targetCx, 1 - Math.pow(0.001, dt));
+  game.camera.y = lerp(game.camera.y, targetCy, 1 - Math.pow(0.001, dt));
+}
+
+function updatePlayer(dt) {
+  if (!player.alive) return;
+
+  // timers
+  player.invuln = Math.max(0, player.invuln - dt);
+  player.hitFlash = Math.max(0, player.hitFlash - dt);
+  player.dashCd = Math.max(0, player.dashCd - dt);
+
+  // regen
+  if (player.regen > 0) {
+    player.hp = Math.min(player.maxHp, player.hp + player.regen * dt);
+  }
+
+  // guardian shield
+  if (player.guardian) {
+    player.guardianTimer -= dt;
+    if (player.guardianTimer <= 0) {
+      player.guardianTimer = 8;
+      player.guardianHp = 20;
+    }
+  }
+
+  // movement
+  let dx = (keys['d'] ? 1 : 0) - (keys['a'] ? 1 : 0);
+  let dy = (keys['s'] ? 1 : 0) - (keys['w'] ? 1 : 0);
+  const len = Math.hypot(dx, dy);
+  if (len > 0) { dx /= len; dy /= len; }
+
+  // dash
+  if (keys['shift'] && player.dashCd <= 0 && player.dashTime <= 0 && (dx !== 0 || dy !== 0)) {
+    player.dashCd = player.dashMax;
+    player.dashTime = 0.16;
+    player.dashVx = dx * 900;
+    player.dashVy = dy * 900;
+    player.invuln = Math.max(player.invuln, 0.22);
+    audio.beep(500, 0.1, 'sine', 0.04, -300);
+  }
+
+  if (player.dashTime > 0) {
+    player.dashTime -= dt;
+    player.x += player.dashVx * dt;
+    player.y += player.dashVy * dt;
+    // dash trail
+    game.particles.push({
+      x: player.x, y: player.y,
+      vx: rand(-30, 30), vy: rand(-30, 30),
+      life: 0.3, maxLife: 0.3,
+      color: '#00f0ff', size: rand(3, 6),
+    });
+  } else {
+    player.x += dx * player.speed * dt;
+    player.y += dy * player.speed * dt;
+  }
+
+  // clamp to arena
+  player.x = clamp(player.x, player.r, ARENA.w - player.r);
+  player.y = clamp(player.y, player.r, ARENA.h - player.r);
+
+  // fire weapons
+  for (const w of player.weapons) {
+    w.timer -= dt;
+    if (w.timer <= 0) {
+      const target = findNearestEnemy(player.x, player.y, 1400);
+      if (target) {
+        fireWeapon(w, player);
+        w.timer = w.def.cd / player.attackSpeed;
+      }
+    }
+  }
+}
+
+function updateSpawner(dt) {
+  for (const s of game.spawnQueue) {
+    if (!s.spawned && game.waveTime >= s.time) {
+      s.spawned = true;
+      const pos = spawnPositionNearPlayer();
+      spawnEnemy(s.type, pos.x, pos.y);
+    }
+  }
+}
+
+function updateEnemies(dt) {
+  const sepRadius = 34;
+  for (const e of game.enemies) {
+    if (e.dead) continue;
+
+    // slow decay
+    if (e.slowTimer > 0) { e.slowTimer -= dt; if (e.slowTimer <= 0) e.slow = 0; }
+    if (e.dotTimer > 0) {
+      e.dotTimer -= dt;
+      e.hp -= e.dot * dt;
+      if (e.hp <= 0) { killEnemy(e); continue; }
+    }
+    if (e.hitFlash > 0) e.hitFlash -= dt;
+    if (e.attackCd > 0) e.attackCd -= dt;
+
+    const spd = e.speed * (1 - e.slow);
+    const dx = player.x - e.x;
+    const dy = player.y - e.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const nx = dx / d, ny = dy / d;
+
+    e.angle = Math.atan2(dy, dx);
+
+    // Boss special
+    if (e.isBoss) {
+      if (e.spawns) {
+        e.minionCd -= dt;
+        if (e.minionCd <= 0) {
+          e.minionCd = 3.5;
+          for (let i = 0; i < 2; i++) {
+            const a = Math.random() * Math.PI * 2;
+            spawnEnemy('spore', e.x + Math.cos(a) * 50, e.y + Math.sin(a) * 50, 1);
+          }
+        }
+      }
+      if (e.charger) {
+        e.chargeCd -= dt;
+        if (e.chargeCd <= 0 && d < 500) {
+          e.chargeCd = 3;
+          e.vx += nx * 700;
+          e.vy += ny * 700;
+        }
+      }
+      if (e.shootBoss) {
+        e.rangedCd -= dt;
+        if (e.rangedCd <= 0 && d < 600) {
+          e.rangedCd = e.fireCd;
+          for (let i = 0; i < 4; i++) {
+            const a = e.angle + (i - 1.5) * 0.18;
+            spawnEnemyBullet(e.x, e.y, a, 260, e.dmg * 0.8);
+          }
+        }
+      }
+    }
+
+    // ranged enemy
+    if (e.ranged) {
+      e.rangedCd -= dt;
+      if (e.rangedCd <= 0 && d < e.range) {
+        e.rangedCd = e.fireCd;
+        spawnEnemyBullet(e.x, e.y, e.angle, 300, e.dmg * 0.8);
+      }
+    }
+
+    // move toward player
+    if (e.ranged && d < e.range * 0.8) {
+      // keep distance
+      e.vx -= nx * spd * 0.4 * dt * 10;
+      e.vy -= ny * spd * 0.4 * dt * 10;
+    } else {
+      e.vx += nx * spd * dt * 8;
+      e.vy += ny * spd * dt * 8;
+    }
+    // friction / velocity damping
+    e.vx *= 0.94;
+    e.vy *= 0.94;
+
+    // separation
+    for (const o of game.enemies) {
+      if (o === e || o.dead) continue;
+      const dx2 = e.x - o.x, dy2 = e.y - o.y;
+      const dd = Math.hypot(dx2, dy2);
+      const minD = e.r + o.r + 4;
+      if (dd < minD && dd > 0.01) {
+        const push = (minD - dd) * 0.35;
+        e.vx += (dx2 / dd) * push * 12;
+        e.vy += (dy2 / dd) * push * 12;
+      }
+    }
+
+    // apply velocity
+    const spdCap = e.speed * 3.5;
+    const v = Math.hypot(e.vx, e.vy);
+    if (v > spdCap) { e.vx = e.vx / v * spdCap; e.vy = e.vy / v * spdCap; }
+    e.x += e.vx * dt;
+    e.y += e.vy * dt;
+
+    // clamp
+    e.x = clamp(e.x, e.r, ARENA.w - e.r);
+    e.y = clamp(e.y, e.r, ARENA.h - e.r);
+
+    // damage player on contact
+    if (dist(e, player) < e.r + player.r) {
+      if (e.attackCd <= 0) {
+        e.attackCd = 0.6;
+        damagePlayer(e.dmg);
+        // thorns
+        if (player.thorns > 0) {
+          dealDamage(e, e.dmg * player.thorns, false);
+        }
+        // knockback player
+        const a = Math.atan2(player.y - e.y, player.x - e.x);
+        player.x += Math.cos(a) * 12;
+        player.y += Math.sin(a) * 12;
+      }
+    }
+  }
+}
+
+function spawnEnemyBullet(x, y, angle, speed, dmg) {
+  game.enemyBullets.push({
+    x, y,
+    vx: Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed,
+    dmg, r: 5,
+    life: 3,
+    color: '#ff5555',
+  });
+}
+
+function updateBullets(dt) {
+  for (let i = game.bullets.length - 1; i >= 0; i--) {
+    const b = game.bullets[i];
+    b.life -= dt;
+    if (b.life <= 0) { game.bullets.splice(i, 1); continue; }
+
+    // homing
+    if (b.homing) {
+      let best = null, bestD = 500;
+      for (const e of game.enemies) {
+        if (e.dead || b.hit.includes(e)) continue;
+        const dd = dist(b, e);
+        if (dd < bestD) { bestD = dd; best = e; }
+      }
+      if (best) {
+        const a = Math.atan2(best.y - b.y, best.x - b.x);
+        const sp = Math.hypot(b.vx, b.vy);
+        b.vx = lerp(b.vx, Math.cos(a) * sp, 0.12);
+        b.vy = lerp(b.vy, Math.sin(a) * sp, 0.12);
+      }
+    }
+
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+
+    // out of arena
+    if (b.x < -100 || b.x > ARENA.w + 100 || b.y < -100 || b.y > ARENA.h + 100) {
+      game.bullets.splice(i, 1);
+      continue;
+    }
+
+    // collision
+    let removed = false;
+    for (const e of game.enemies) {
+      if (e.dead || b.hit.includes(e)) continue;
+      if (dist(b, e) < b.r + e.r) {
+        dealDamage(e, b.dmg, true);
+        b.hit.push(e);
+        if (b.slow) { e.slow = Math.max(e.slow, b.slow); e.slowTimer = 2; }
+        if (b.splash) {
+          game.effects.push({ type: 'explosion', x: b.x, y: b.y, radius: b.splash, life: 0.22, maxLife: 0.22, color: '#f97316' });
+          for (const o of game.enemies) {
+            if (o === e || o.dead || b.hit.includes(o)) continue;
+            if (dist(o, b) < b.splash) dealDamage(o, b.dmg * 0.5, false);
+          }
+          removed = true;
+        }
+        if (b.pierce > 0 && !removed) {
+          b.pierce--;
+        } else if (!removed) {
+          removed = true;
+        }
+        if (removed) break;
+      }
+    }
+    if (removed) {
+      game.bullets.splice(i, 1);
+    }
+  }
+}
+
+function updateEnemyBullets(dt) {
+  for (let i = game.enemyBullets.length - 1; i >= 0; i--) {
+    const b = game.enemyBullets[i];
+    b.life -= dt;
+    if (b.life <= 0) { game.enemyBullets.splice(i, 1); continue; }
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    if (dist(b, player) < b.r + player.r) {
+      damagePlayer(b.dmg);
+      game.enemyBullets.splice(i, 1);
+      continue;
+    }
+    if (b.x < -100 || b.x > ARENA.w + 100 || b.y < -100 || b.y > ARENA.h + 100) {
+      game.enemyBullets.splice(i, 1);
+    }
+  }
+}
+
+function updatePickups(dt) {
+  for (let i = game.pickups.length - 1; i >= 0; i--) {
+    const p = game.pickups[i];
+    p.life -= dt;
+    if (p.life <= 0) { game.pickups.splice(i, 1); continue; }
+
+    const d = dist(p, player);
+    if (d < player.pickupRange) {
+      p.magnetized = true;
+    }
+    if (p.magnetized) {
+      const a = Math.atan2(player.y - p.y, player.x - p.x);
+      const sp = 400 + (player.pickupRange - d) * 2;
+      p.x += Math.cos(a) * sp * dt;
+      p.y += Math.sin(a) * sp * dt;
+      if (d < player.r + 10) {
+        // collect
+        if (p.type === 'xp') {
+          gainXP(p.value);
+        } else if (p.type === 'coin') {
+          const amt = Math.round(p.value * (player.coinMult || 1));
+          game.coins += amt;
+          audio.beep(900, 0.05, 'sine', 0.03, 200);
+        }
+        game.pickups.splice(i, 1);
+        continue;
+      }
+    } else {
+      p.vx *= 0.9;
+      p.vy *= 0.9;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+  }
+}
+
+function updateEffects(dt) {
+  for (let i = game.effects.length - 1; i >= 0; i--) {
+    const ef = game.effects[i];
+    ef.life -= dt;
+    if (ef.life <= 0) { game.effects.splice(i, 1); continue; }
+
+    if (ef.type === 'vortex') {
+      ef.tickTimer = (ef.tickTimer || 0) - dt;
+      if (ef.tickTimer <= 0) {
+        ef.tickTimer = 0.15;
+        for (const e of game.enemies) {
+          if (e.dead) continue;
+          const d = dist(e, ef);
+          if (d < ef.radius + e.r) {
+            dealDamage(e, ef.dmg * 0.15, false);
+            // pull
+            const a = Math.atan2(ef.y - e.y, ef.x - e.x);
+            e.vx += Math.cos(a) * ef.pull * 0.3;
+            e.vy += Math.sin(a) * ef.pull * 0.3;
+          }
+        }
+      }
+    }
+  }
+}
+
+function updateParticles(dt) {
+  for (let i = game.particles.length - 1; i >= 0; i--) {
+    const p = game.particles[i];
+    p.life -= dt;
+    if (p.life <= 0) { game.particles.splice(i, 1); continue; }
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= 0.94;
+    p.vy *= 0.94;
+  }
+}
+
+function updateDamageNumbers(dt) {
+  for (let i = game.damageNumbers.length - 1; i >= 0; i--) {
+    const d = game.damageNumbers[i];
+    d.life -= dt;
+    d.y -= 40 * dt;
+    if (d.life <= 0) game.damageNumbers.splice(i, 1);
+  }
+}
+
+// ============================================================
+//  RENDERING
+// ============================================================
+function render() {
+  ctx.fillStyle = '#08080f';
+  ctx.fillRect(0, 0, W, H);
+
+  if (!game) return;
+
+  const camX = game.camera.x + (game.shakeTime > 0 ? rand(-game.shakeAmt, game.shakeAmt) : 0);
+  const camY = game.camera.y + (game.shakeTime > 0 ? rand(-game.shakeAmt, game.shakeAmt) : 0);
+
+  ctx.save();
+  ctx.translate(-camX, -camY);
+
+  drawArena();
+  drawPickups();
+  drawEnemies();
+  drawBullets();
+  drawEnemyBullets();
+  drawEffects();
+  drawParticles();
+  drawPlayer();
+  drawDamageNumbers();
+
+  ctx.restore();
+}
+
+function drawArena() {
+  // grid
+  const gridSize = 100;
+  const startX = Math.floor((game.camera.x - 200) / gridSize) * gridSize;
+  const startY = Math.floor((game.camera.y - 200) / gridSize) * gridSize;
+  const endX = game.camera.x + W + 200;
+  const endY = game.camera.y + H + 200;
+
+  ctx.strokeStyle = 'rgba(255, 46, 136, 0.08)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = startX; x < endX; x += gridSize) {
+    ctx.moveTo(x, startY);
+    ctx.lineTo(x, endY);
+  }
+  for (let y = startY; y < endY; y += gridSize) {
+    ctx.moveTo(startX, y);
+    ctx.lineTo(endX, y);
+  }
+  ctx.stroke();
+
+  // arena border
+  ctx.strokeStyle = '#ff2e88';
+  ctx.lineWidth = 4;
+  ctx.shadowColor = '#ff2e88';
+  ctx.shadowBlur = 20;
+  ctx.strokeRect(0, 0, ARENA.w, ARENA.h);
+  ctx.shadowBlur = 0;
+}
+
+function drawPlayer() {
+  if (!player.alive) return;
+  const p = player;
+
+  // glow / shield
+  if (p.guardianHp > 0) {
+    ctx.strokeStyle = '#67e8f9';
+    ctx.lineWidth = 3;
+    ctx.globalAlpha = 0.6;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r + 10, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // dash CD indicator
+  if (p.dashCd > 0) {
+    ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r + 6, -Math.PI / 2, -Math.PI / 2 + (1 - p.dashCd / p.dashMax) * Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // body
+  ctx.shadowColor = p.hitFlash > 0 ? '#ff2e88' : '#00f0ff';
+  ctx.shadowBlur = 15;
+  ctx.fillStyle = p.hitFlash > 0 ? '#ff2e88' : '#00f0ff';
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // inner
+  ctx.fillStyle = '#0a0a18';
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, p.r - 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // direction indicator (toward nearest enemy)
+  const target = findNearestEnemy(p.x, p.y, 800);
+  if (target) {
+    const a = Math.atan2(target.y - p.y, target.x - p.x);
+    ctx.strokeStyle = '#00f0ff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x + Math.cos(a) * (p.r + 8), p.y + Math.sin(a) * (p.r + 8));
+    ctx.stroke();
+  }
+
+  // hit flash overlay
+  if (p.hitFlash > 0) {
+    ctx.globalAlpha = p.hitFlash * 3;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawEnemies() {
+  for (const e of game.enemies) {
+    if (e.dead) continue;
+    // off-screen skip
+    if (e.x < game.camera.x - 100 || e.x > game.camera.x + W + 100 ||
+        e.y < game.camera.y - 100 || e.y > game.camera.y + H + 100) continue;
+
+    ctx.save();
+    ctx.translate(e.x, e.y);
+    ctx.rotate(e.angle);
+
+    ctx.shadowColor = e.color;
+    ctx.shadowBlur = e.isBoss ? 30 : 10;
+    ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : e.color;
+
+    if (e.isBoss) {
+      ctx.shadowBlur = 40;
+    }
+
+    if (e.shape === 'circle') {
+      ctx.beginPath();
+      ctx.arc(0, 0, e.r, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (e.shape === 'triangle') {
+      ctx.beginPath();
+      ctx.moveTo(e.r, 0);
+      ctx.lineTo(-e.r * 0.7, -e.r * 0.8);
+      ctx.lineTo(-e.r * 0.7, e.r * 0.8);
+      ctx.closePath();
+      ctx.fill();
+    } else if (e.shape === 'square') {
+      ctx.fillRect(-e.r, -e.r, e.r * 2, e.r * 2);
+    } else if (e.shape === 'diamond') {
+      ctx.beginPath();
+      ctx.moveTo(e.r, 0);
+      ctx.lineTo(0, -e.r);
+      ctx.lineTo(-e.r, 0);
+      ctx.lineTo(0, e.r);
+      ctx.closePath();
+      ctx.fill();
+    } else if (e.shape === 'pentagon') {
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        const px = Math.cos(a) * e.r, py = Math.sin(a) * e.r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    } else if (e.shape === 'hexagon') {
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const px = Math.cos(a) * e.r, py = Math.sin(a) * e.r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    ctx.restore();
+
+    // HP bar
+    if (e.hp < e.maxHp) {
+      const w = e.isBoss ? Math.max(80, e.r * 2) : e.r * 2;
+      const h = e.isBoss ? 6 : 4;
+      const bx = e.x - w / 2;
+      const by = e.y - e.r - 12;
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(bx - 1, by - 1, w + 2, h + 2);
+      ctx.fillStyle = e.isBoss ? '#f43f5e' : '#ff2e88';
+      ctx.fillRect(bx, by, w * (e.hp / e.maxHp), h);
+    }
+
+    // boss name
+    if (e.isBoss) {
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 14px Courier New';
+      ctx.textAlign = 'center';
+      ctx.shadowColor = '#f43f5e';
+      ctx.shadowBlur = 10;
+      ctx.fillText(e.name, e.x, e.y - e.r - 20);
+      ctx.shadowBlur = 0;
+      ctx.textAlign = 'left';
+    }
+  }
+}
+
+function drawBullets() {
+  for (const b of game.bullets) {
+    ctx.shadowColor = b.color;
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = b.color;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+}
+
+function drawEnemyBullets() {
+  for (const b of game.enemyBullets) {
+    ctx.shadowColor = '#ff5555';
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = '#ff5555';
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+}
+
+function drawEffects() {
+  for (const ef of game.effects) {
+    const t = ef.life / ef.maxLife;
+    ctx.globalAlpha = t;
+
+    if (ef.type === 'melee') {
+      ctx.fillStyle = ef.color;
+      ctx.beginPath();
+      ctx.moveTo(ef.x, ef.y);
+      ctx.arc(ef.x, ef.y, ef.range, ef.angle - ef.arc / 2, ef.angle + ef.arc / 2);
+      ctx.closePath();
+      ctx.fill();
+    } else if (ef.type === 'beam') {
+      ctx.strokeStyle = ef.color;
+      ctx.lineWidth = ef.thick * t;
+      ctx.shadowColor = ef.color;
+      ctx.shadowBlur = 20;
+      ctx.beginPath();
+      ctx.moveTo(ef.x1, ef.y1);
+      ctx.lineTo(ef.x2, ef.y2);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    } else if (ef.type === 'explosion') {
+      const r = ef.radius * (1 - t * 0.6);
+      ctx.strokeStyle = ef.color;
+      ctx.lineWidth = 4 * t + 2;
+      ctx.shadowColor = ef.color;
+      ctx.shadowBlur = 25;
+      ctx.beginPath();
+      ctx.arc(ef.x, ef.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = ef.color;
+      ctx.globalAlpha = t * 0.25;
+      ctx.beginPath();
+      ctx.arc(ef.x, ef.y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    } else if (ef.type === 'chain') {
+      ctx.strokeStyle = ef.color;
+      ctx.lineWidth = 3;
+      ctx.shadowColor = ef.color;
+      ctx.shadowBlur = 15;
+      ctx.beginPath();
+      for (let i = 0; i < ef.points.length - 1; i++) {
+        const a = ef.points[i];
+        const b = ef.points[i + 1];
+        ctx.moveTo(a.x, a.y);
+        // jagged
+        const segs = 4;
+        for (let s = 1; s <= segs; s++) {
+          const tt = s / segs;
+          const jx = lerp(a.x, b.x, tt) + (s < segs ? rand(-10, 10) : 0);
+          const jy = lerp(a.y, b.y, tt) + (s < segs ? rand(-10, 10) : 0);
+          ctx.lineTo(jx, jy);
+        }
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    } else if (ef.type === 'cone') {
+      ctx.fillStyle = ef.color;
+      ctx.globalAlpha = t * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(ef.x, ef.y);
+      ctx.arc(ef.x, ef.y, ef.range, ef.angle - ef.spread / 2, ef.angle + ef.spread / 2);
+      ctx.closePath();
+      ctx.fill();
+    } else if (ef.type === 'vortex') {
+      ctx.strokeStyle = ef.color;
+      ctx.lineWidth = 3;
+      ctx.shadowColor = ef.color;
+      ctx.shadowBlur = 25;
+      for (let i = 0; i < 4; i++) {
+        const r = ef.radius * (0.4 + i * 0.15);
+        const rot = (1 - t) * Math.PI * 4 + i;
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, r, rot, rot + Math.PI * 1.5);
+        ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawParticles() {
+  for (const p of game.particles) {
+    const t = p.life / p.maxLife;
+    ctx.globalAlpha = t;
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * t, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+}
+
+function drawPickups() {
+  for (const p of game.pickups) {
+    const pulse = 1 + Math.sin(game.time * 8 + p.x) * 0.15;
+    if (p.type === 'xp') {
+      ctx.shadowColor = '#00f0ff';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = '#00f0ff';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * pulse, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.type === 'coin') {
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#92400e';
+      ctx.font = 'bold 8px Courier New';
+      ctx.textAlign = 'center';
+      ctx.fillText('$', p.x, p.y + 3);
+      ctx.textAlign = 'left';
+    }
+    ctx.shadowBlur = 0;
+  }
+}
+
+function drawDamageNumbers() {
+  for (const d of game.damageNumbers) {
+    const t = d.life / d.maxLife;
+    ctx.globalAlpha = t;
+    ctx.fillStyle = d.color;
+    ctx.font = `bold ${Math.round(14 * (d.scale || 1))}px Courier New`;
+    ctx.textAlign = 'center';
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 3;
+    ctx.strokeText(d.text, d.x, d.y);
+    ctx.fillText(d.text, d.x, d.y);
+    ctx.textAlign = 'left';
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ============================================================
+//  HUD
+// ============================================================
+function showHud() { document.getElementById('hud').classList.remove('hidden'); }
+function hideHud() { document.getElementById('hud').classList.add('hidden'); }
+
+function updateHUD() {
+  if (!game || !player) return;
+  const hpPct = clamp(player.hp / player.maxHp, 0, 1) * 100;
+  document.getElementById('hp-fill').style.width = hpPct + '%';
+  const xpPct = clamp(game.xp / game.xpNext, 0, 1) * 100;
+  document.getElementById('xp-fill').style.width = xpPct + '%';
+  document.getElementById('xp-txt').textContent = Math.floor(game.xp) + ' / ' + game.xpNext;
+  const isBossWave = game.wave % 10 === 0 && game.wave > 0;
+  let timerTxt;
+  if (isBossWave) {
+    timerTxt = game.bossActive ? 'БОСС' : '—';
+  } else {
+    const remain = Math.max(0, game.waveDuration - game.waveTime);
+    timerTxt = Math.ceil(remain) + 'с';
+  }
+  document.getElementById('wave-txt').textContent = game.wave;
+  document.getElementById('timer-txt').textContent = timerTxt;
+  document.getElementById('lv-txt').textContent = game.level;
+  document.getElementById('kill-txt').textContent = game.kills;
+  document.getElementById('coin-txt').textContent = game.coins;
+}
+
+// ============================================================
+//  UI OVERLAYS
+// ============================================================
+const overlay = document.getElementById('overlay');
+function showOverlay(html) {
+  overlay.innerHTML = html;
+  overlay.classList.add('active');
+}
+function hideOverlay() {
+  overlay.classList.remove('active');
+  overlay.innerHTML = '';
+}
+
+// ============================================================
+//  TITLE
+// ============================================================
+function showTitle() {
+  hideHud();
+  game = createGame();
+  player = createPlayer();
+  const scores = loadScores();
+  let scoreHtml = '';
+  if (scores.length) {
+    scoreHtml = '<h2>ТАБЛИЦА РЕКОРДОВ</h2><div>' +
+      scores.slice(0, 5).map((s, i) =>
+        `<div class="score-row"><span>#${i + 1} Волна ${s.wave} — Ур. ${s.level}</span><span>Убийств: ${s.kills} · ${s.date}</span></div>`
+      ).join('') + '</div>';
+  }
+  const builds = loadBuilds();
+  let buildHtml = '';
+  if (builds.length) {
+    buildHtml = '<h2>ПОСЛЕДНИЕ БИЛДЫ</h2><div>' +
+      builds.slice(0, 5).map(b =>
+        `<div class="score-row"><span>Волна ${b.wave} · Ур. ${b.level}</span><span>${b.weapons.join(', ')}</span></div>`
+      ).join('') + '</div>';
+  }
+  showOverlay(`
+    <div class="panel">
+      <h1>NEON NOMAD</h1>
+      <p class="center" style="font-size:15px;color:#9aa0b4">Кибер-путник против корпоративных дронов. Выживай как можно дольше.</p>
+      <div class="center" style="margin:20px 0">
+        <button onclick="showWeaponSelect()" style="font-size:20px;padding:14px 40px">▶ НАЧАТЬ ЗАБЕГ</button>
+      </div>
+      <p class="center" style="font-size:12px;color:#666">WASD — движение · SHIFT — рывок · Оружие стреляет само</p>
+      <div class="sep"></div>
+      ${scoreHtml}
+      ${buildHtml}
+    </div>
+  `);
+}
+
+// ============================================================
+//  WEAPON SELECT
+// ============================================================
+function showWeaponSelect() {
+  audio.init();
+  game.state = 'weaponSelect';
+  const choices = [];
+  const commons = WEAPONS.filter(w => w.rarity === 'common');
+  const uncommons = WEAPONS.filter(w => w.rarity === 'uncommon');
+  const rares = WEAPONS.filter(w => w.rarity === 'rare');
+  const epics = WEAPONS.filter(w => w.rarity === 'epic');
+  for (let i = 0; i < 3; i++) choices.push(pick(commons.filter(c => !choices.includes(c))));
+  for (let i = 0; i < 2; i++) choices.push(pick(uncommons.filter(c => !choices.includes(c))));
+  choices.push(pick(rares));
+  shuffle(choices);
+
+  const cards = choices.map(w => {
+    const r = RARITY[w.rarity];
+    return `
+      <div class="card rarity-${w.rarity}" onclick="startRun('${w.id}')">
+        <div class="rar" style="color:${r.color}">${r.name}</div>
+        <h3>${w.name}</h3>
+        <p class="desc">${w.desc || ''}</p>
+        <p class="desc" style="color:#c8d0e0;margin-top:6px">Урон: ${w.dmg} · КД: ${w.cd}с</p>
+      </div>
+    `;
+  }).join('');
+
+  showOverlay(`
+    <div class="panel">
+      <h2 class="center">ВЫБЕРИ СТАРТОВОЕ ОРУЖИЕ</h2>
+      <div class="grid" style="grid-template-columns:repeat(3,1fr)">${cards}</div>
+      <div class="center" style="margin-top:16px">
+        <button onclick="showTitle()" class="danger">← Назад</button>
+      </div>
+    </div>
+  `);
+}
+
+// ============================================================
+//  LEVEL UP
+// ============================================================
+function triggerLevelUp() {
+  if (game.pendingLevelUps <= 0) return;
+  game.paused = true;
+  game.state = 'levelup';
+  showLevelUp();
+}
+
+function showLevelUp() {
+  // pick 3 upgrades weighted by rarity
+  const pool = [...UPGRADES];
+  const chosen = [];
+  for (let i = 0; i < 3; i++) {
+    const roll = weightedRarity();
+    let candidates = pool.filter(u => u.rarity === roll);
+    if (!candidates.length) candidates = pool.filter(u => u.rarity === 'common');
+    const pickIdx = Math.floor(Math.random() * candidates.length);
+    const u = candidates[pickIdx];
+    chosen.push(u);
+    // remove from pool to avoid duplicates (optional)
+    const idx = pool.indexOf(u);
+    if (idx >= 0) pool.splice(idx, 1);
+  }
+
+  const cards = chosen.map((u, i) => {
+    const r = RARITY[u.rarity];
+    return `
+      <div class="card rarity-${u.rarity}" onclick="chooseUpgrade(${i})">
+        <div class="rar" style="color:${r.color}">${r.name}</div>
+        <h3>${u.name}</h3>
+      </div>
+    `;
+  }).join('');
+
+  window._levelChoices = chosen;
+  showOverlay(`
+    <div class="panel">
+      <h1 style="font-size:36px">УРОВЕНЬ ${game.level}</h1>
+      <p class="center">Выбери улучшение</p>
+      <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:16px">${cards}</div>
+      <p class="center" style="margin-top:14px;color:#666;font-size:12px">Осталось уровней: ${game.pendingLevelUps - 1}</p>
+    </div>
+  `);
+}
+
+window.chooseUpgrade = function(i) {
+  const u = window._levelChoices[i];
+  u.apply(player);
+  game.pendingLevelUps--;
+  audio.beep(700, 0.1, 'sine', 0.05, 300);
+  if (game.pendingLevelUps > 0) {
+    showLevelUp();
+  } else {
+    hideOverlay();
+    game.paused = false;
+    game.state = 'playing';
+  }
+};
+
+// ============================================================
+//  WAVE END → SHOP
+// ============================================================
+function endWave() {
+  if (game.state !== 'playing') return;
+  game.paused = true;
+  game.state = 'shop';
+
+  // Wave bonus
+  const bonus = game.wave * 15 + 25;
+  game.coins += bonus;
+
+  // Generate shop stock
+  const stock = [];
+  const stockCount = 4;
+  for (let i = 0; i < stockCount; i++) {
+    // weapons
+    const roll = weightedRarity();
+    let candidates = WEAPONS.filter(w => w.rarity === roll);
+    if (!candidates.length) candidates = WEAPONS.filter(w => w.rarity === 'common');
+    const w = pick(candidates);
+    stock.push({
+      kind: 'weapon',
+      def: w,
+      price: Math.round(20 * RARITY[w.rarity].priceMult),
+    });
+  }
+  for (let i = 0; i < stockCount; i++) {
+    const roll = weightedRarity();
+    let candidates = ARTIFACTS.filter(a => a.rarity === roll);
+    if (!candidates.length) candidates = ARTIFACTS.filter(a => a.rarity === 'common');
+    const a = pick(candidates);
+    stock.push({
+      kind: 'artifact',
+      def: a,
+      price: a.price,
+    });
+  }
+  game.shopStock = stock;
+
+  showShop();
+}
+
+function showShop() {
+  const stockHtml = game.shopStock.map((s, i) => {
+    const r = RARITY[s.def.rarity];
+    const canAfford = game.coins >= s.price;
+    const owned = s.kind === 'weapon' && player.weapons.some(w => w.def.id === s.def.id);
+    const sold = s.sold;
+    const cls = sold || owned ? 'card owned' : 'card rarity-' + s.def.rarity;
+    const disabled = sold || owned || !canAfford;
+    return `
+      <div class="${cls}" onclick="${disabled ? '' : `buyItem(${i})`}">
+        <div class="rar" style="color:${r.color}">${r.name} · ${s.kind === 'weapon' ? 'ОРУЖИЕ' : 'АРТЕФАКТ'}</div>
+        <h3>${s.def.name}</h3>
+        <p class="desc">${s.def.desc || ''}</p>
+        ${s.kind === 'weapon' ? `<p class="desc" style="color:#c8d0e0;margin-top:4px">Урон: ${s.def.dmg} · КД: ${s.def.cd}с</p>` : ''}
+        <div class="price" style="${!canAfford ? 'color:#ff2e88' : ''}">${sold ? 'ПРОДАНО' : owned ? 'УЖЕ ЕСТЬ' : s.price + ' $'}</div>
+      </div>
+    `;
+  }).join('');
+
+  const weaponsHtml = player.weapons.map((w, i) => {
+    const r = RARITY[w.def.rarity];
+    const sellPrice = Math.round(20 * r.priceMult * 0.5);
+    return `<div class="weapon-slot">
+      <span style="color:${r.color}">●</span> ${w.def.name}
+      <button onclick="sellWeapon(${i})" class="danger" style="padding:2px 8px;font-size:11px">-${sellPrice}$</button>
+    </div>`;
+  }).join('');
+
+  const artifactsCount = {};
+  for (const aid of player.artifacts) artifactsCount[aid] = (artifactsCount[aid] || 0) + 1;
+  const artifactsHtml = Object.entries(artifactsCount).map(([aid, count]) => {
+    const a = ARTIFACT_BY_ID[aid];
+    if (!a) return '';
+    const r = RARITY[a.rarity];
+    return `<div class="weapon-slot" title="${a.desc}">
+      <span style="color:${r.color}">●</span> ${a.name}${count > 1 ? ' ×' + count : ''}
+    </div>`;
+  }).join('');
+
+  showOverlay(`
+    <div class="panel" style="max-width:1150px">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 style="margin:0">МАГАЗИН · ВОЛНА ${game.wave}</h2>
+        <div style="font-size:20px;color:#fbbf24">💰 ${game.coins} $</div>
+      </div>
+      <p style="font-size:12px;margin-top:6px">Бонус за волну: +${game.wave * 15 + 25} $</p>
+      <div class="sep"></div>
+      <h2>ТОВАРЫ</h2>
+      <div class="grid" style="grid-template-columns:repeat(4,1fr)">${stockHtml}</div>
+      <div class="sep"></div>
+      <div class="row" style="gap:30px;align-items:flex-start">
+        <div style="flex:1">
+          <h2>ОРУЖИЕ (${player.weapons.length}/6)</h2>
+          <div>${weaponsHtml || '<p>Нет оружия</p>'}</div>
+        </div>
+        <div style="flex:1">
+          <h2>АРТЕФАКТЫ (${player.artifacts.length})</h2>
+          <div>${artifactsHtml || '<p>Нет артефактов</p>'}</div>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="row" style="justify-content:space-between">
+        <div style="font-size:13px;color:#9aa0b4">
+          Следующая волна: ${game.wave + 1}${(game.wave + 1) % 10 === 0 ? ' — <span style="color:#f43f5e;font-weight:bold">БОСС</span>' : ''}
+        </div>
+        <button onclick="continueFromShop()" style="font-size:18px;padding:12px 36px">ПРОДОЛЖИТЬ →</button>
+      </div>
+    </div>
+  `);
+}
+
+window.buyItem = function(i) {
+  const s = game.shopStock[i];
+  if (s.sold) return;
+  if (game.coins < s.price) return;
+  if (s.kind === 'weapon') {
+    if (player.weapons.length >= 6) return;
+    if (player.weapons.some(w => w.def.id === s.def.id)) return;
+    player.weapons.push({ def: s.def, timer: 0.2 });
+    game.buildWeapons.push(s.def.id);
+  } else if (s.kind === 'artifact') {
+    player.artifacts.push(s.def.id);
+    game.buildArtifacts.push(s.def.id);
+    s.def.apply(player);
+  }
+  game.coins -= s.price;
+  s.sold = true;
+  audio.beep(800, 0.1, 'sine', 0.05, 400);
+  showShop();
+};
+
+window.sellWeapon = function(i) {
+  const w = player.weapons[i];
+  if (!w) return;
+  if (player.weapons.length <= 1) return; // keep at least one
+  const r = RARITY[w.def.rarity];
+  const price = Math.round(20 * r.priceMult * 0.5);
+  game.coins += price;
+  player.weapons.splice(i, 1);
+  const widx = game.buildWeapons.indexOf(w.def.id);
+  if (widx >= 0) game.buildWeapons.splice(widx, 1);
+  audio.beep(500, 0.1, 'sine', 0.04, -200);
+  showShop();
+};
+
+window.continueFromShop = function() {
+  hideOverlay();
+  // level up if needed
+  if (game.pendingLevelUps > 0) {
+    triggerLevelUp();
+  } else {
+    startWave();
+  }
+};
+
+// ============================================================
+//  GAME OVER
+// ============================================================
+function gameOver() {
+  game.running = false;
+  game.state = 'gameover';
+  hideHud();
+
+  // Save score
+  const score = {
+    wave: game.wave,
+    level: game.level,
+    kills: game.kills,
+    time: Math.round(game.time),
+    date: new Date().toLocaleDateString('ru-RU'),
+  };
+  saveScore(score);
+
+  // Save build
+  const build = {
+    wave: game.wave,
+    level: game.level,
+    kills: game.kills,
+    weapons: game.buildWeapons.map(id => WEAPON_BY_ID[id] ? WEAPON_BY_ID[id].name : id),
+    artifacts: game.buildArtifacts.map(id => ARTIFACT_BY_ID[id] ? ARTIFACT_BY_ID[id].name : id),
+    date: new Date().toLocaleDateString('ru-RU'),
+  };
+  saveBuild(build);
+
+  audio.beep(200, 0.8, 'sawtooth', 0.1, -150);
+
+  showOverlay(`
+    <div class="panel" style="max-width:700px">
+      <h1 style="color:#f43f5e;text-shadow:0 0 20px #f43f5e">ВЫ ПОГИБЛИ</h1>
+      <div class="center" style="margin:16px 0">
+        <div class="stat-line" style="font-size:18px"><span>Достигнута волна</span><span>${game.wave}</span></div>
+        <div class="stat-line" style="font-size:18px"><span>Уровень</span><span>${game.level}</span></div>
+        <div class="stat-line" style="font-size:18px"><span>Убийств</span><span>${game.kills}</span></div>
+        <div class="stat-line" style="font-size:18px"><span>Время</span><span>${Math.floor(game.time)}с</span></div>
+        <div class="stat-line" style="font-size:18px"><span>Нанесено урона</span><span>${Math.round(game.totalDamage)}</span></div>
+      </div>
+      <h2>ФИНАЛЬНЫЙ БИЛД</h2>
+      <div class="row">${game.buildWeapons.map(id => {
+        const w = WEAPON_BY_ID[id];
+        const r = RARITY[w.rarity];
+        return `<div class="weapon-slot"><span style="color:${r.color}">●</span> ${w.name}</div>`;
+      }).join('')}</div>
+      <div class="row" style="margin-top:8px">${game.buildArtifacts.length ? game.buildArtifacts.map(id => {
+        const a = ARTIFACT_BY_ID[id];
+        const r = RARITY[a.rarity];
+        return `<div class="weapon-slot"><span style="color:${r.color}">●</span> ${a.name}</div>`;
+      }).join('') : '<p>Без артефактов</p>'}</div>
+      <div class="center" style="margin-top:20px;display:flex;gap:12px;justify-content:center">
+        <button onclick="showTitle()">В МЕНЮ</button>
+        <button onclick="showWeaponSelect()" class="danger">НОВЫЙ ЗАБЕГ</button>
+      </div>
+    </div>
+  `);
+}
+
+// ============================================================
+//  STORAGE
+// ============================================================
+function saveScore(score) {
+  try {
+    const key = 'neonNomad_scores';
+    let arr = JSON.parse(localStorage.getItem(key) || '[]');
+    arr.push(score);
+    arr.sort((a, b) => b.wave - a.wave || b.level - a.level || b.kills - a.kills);
+    arr = arr.slice(0, 20);
+    localStorage.setItem(key, JSON.stringify(arr));
+  } catch (e) {}
+}
+function loadScores() {
+  try {
+    return JSON.parse(localStorage.getItem('neonNomad_scores') || '[]');
+  } catch (e) { return []; }
+}
+function saveBuild(build) {
+  try {
+    const key = 'neonNomad_builds';
+    let arr = JSON.parse(localStorage.getItem(key) || '[]');
+    arr.unshift(build);
+    arr = arr.slice(0, 15);
+    localStorage.setItem(key, JSON.stringify(arr));
+  } catch (e) {}
+}
+function loadBuilds() {
+  try {
+    return JSON.parse(localStorage.getItem('neonNomad_builds') || '[]');
+  } catch (e) { return []; }
+}
+
+// ============================================================
+//  MAIN LOOP
+// ============================================================
+function loop(now) {
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+
+  if (game && game.running && !game.paused) {
+    update(dt);
+  }
+  render();
+  updateHUD();
+
+  rafId = requestAnimationFrame(loop);
+}
+
+// ============================================================
+//  START
+// ============================================================
+showTitle();
+lastTime = performance.now();
+rafId = requestAnimationFrame(loop);
+</script>
+</body>
+</html>

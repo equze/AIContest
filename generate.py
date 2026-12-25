@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 CONTESTS_DIR = ROOT / "contests"
 OUTPUT_FILE = ROOT / "contests-index.json"
 
-TIME_TOKEN = re.compile(
+TIME_TOKEN = re.compile(    
     r"(\d+)\s*(ч(?:ас(?:а|ов)?)?|h(?:r|ours?)?|м(?:ин(?:ут(?:а|ы)?)?)?|m(?:in(?:ute)?s?)?|с(?:ек(?:унд(?:а|ы)?)?)?|s(?:ec(?:ond)?s?)?)",
     re.IGNORECASE,
 )
@@ -27,7 +27,7 @@ TEXT_EXTENSIONS = {
     ".h", ".hpp", ".cs", ".go", ".rs", ".rb", ".php", ".sql", ".sh", ".bash", ".zsh",
     ".ps1", ".bat", ".cmd", ".ini", ".toml", ".conf", ".config", ".env", ".svelte", ".vue",
     ".astro", ".swift", ".kt", ".kts", ".dart", ".lua", ".r", ".tex", ".graphql", ".gql",
-}
+}   
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".svg", ".ico", ".tif", ".tiff"}
 AUDIO_EXTENSIONS = {".mp3", ".wav", ".ogg", ".m4a", ".aac", ".flac", ".opus"}
 VIDEO_EXTENSIONS = {".mp4", ".webm", ".mov", ".m4v", ".ogv"}
